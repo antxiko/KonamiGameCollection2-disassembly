@@ -1,0 +1,4 @@
+# a mano
+0x4089   # rutina de cada cuadro, la llama el gancho (call 0x4089 en 0xC81C)
+0x4782   # sigue de corrido hasta 0x479E (ninguna instruccion del disco nombra 0x4782)
+0x5BF6   # el motor de sonido de la ROM, sin cartucho SCC (jp z,0x5BF6 en 0xC8B8)

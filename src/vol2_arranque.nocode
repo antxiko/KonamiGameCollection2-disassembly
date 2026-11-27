@@ -1,0 +1,2 @@
+0xC000 0xC01E   # cabecera del sector de arranque (BPB): salto de PC, nombre, geometria
+0xC100 0xC200   # la otra mitad del sector, a cero: aqui lee el cargador (sectores 1-8)

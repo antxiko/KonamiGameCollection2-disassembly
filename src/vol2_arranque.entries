@@ -1,0 +1,4 @@
+# a mano
+0xC01E   # entrada del sector de arranque (la llama el Disk BASIC)
+0xC02D   # lo que se ejecuta por H.STKE (0xFEDA: jp 0xC02D, copiado de 0xC02A)
+!ajeno 0xC05C   # jp 0xC100: al cargador que se acaba de leer (otro modulo)

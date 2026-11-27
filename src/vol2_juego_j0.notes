@@ -1,0 +1,3218 @@
+# --- HEREDADO (hereda_notas.py) de CART: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0x4026 A, al puerto de datos del VDP, fijando antes la direccion
+L 0x4026 escribe_una_casilla  Escribe A en el puerto de datos del VDP, fijando antes la direccion
+C 0x402E HL += A, sin signo; el `ret nc` se ahorra el acarreo
+L 0x402E suma_a_hl  HL += A, sin signo
+C 0x4033 lo mismo con DE
+L 0x4033 suma_a_de  DE += A, sin signo
+C 0x4038 el puerto de datos del VDP en C. Nadie llama aqui
+C 0x403D leer el estado del VDP es lo que baja la peticion de interrupcion
+L 0x403D gancho_de_interrupcion  Lo que hace el cartucho en cada cuadro. INIT lo cuelga de H.KEYI (0xFD9A)
+C 0x4041 el sonido, siempre, aunque el cuadro anterior no haya acabado
+C 0x4044 el cerrojo: si el cuadro anterior sigue dentro, no se entra otra vez
+C 0x404B se echa el cerrojo
+C 0x404C y a partir de aqui ya se puede interrumpir
+C 0x4051 los dos juegos de sprites, uno en cada banco de registros
+C 0x405B el reloj y la escena que toque
+C 0x405F y se levanta el cerrojo
+C 0x4067 si el VDP dice que hubo colision, el sonido otra vez
+C 0x406C A por dos, que las entradas son palabras
+L 0x406C despacha  Salta a la entrada A de la tabla de palabras que sigue al `call`: saca de la pila la direccion de retorno, que ES la tabla
+C 0x406D la direccion de retorno ES la tabla
+C 0x4071 la entrada que toca, a HL
+C 0x4075 y se salta ahi sin volver
+C 0x4076 mascara a cero: borrar
+L 0x4076 borra_texto  Como pinta_texto pero con la mascara a 0x00: escribe ceros donde el otro escribe las casillas, o sea que BORRA el mismo rotulo
+C 0x407A mascara a 0xFF: escribir
+L 0x407A pinta_texto  Guion de rotulos: palabra con la direccion de VRAM, codigos de casilla, 0xFE para cambiar de sitio y 0xFF para acabar
+L 0x407C pinta_texto_con_mascara  El cuerpo comun a los dos: C ya trae la mascara
+C 0x407D los dos primeros bytes son la direccion de VRAM
+C 0x4081 y el guion sigue detras
+C 0x4082 el codigo de casilla que toca
+L 0x4082 byte_del_guion  Cada vuelta lee un codigo del guion
+C 0x408A aqui es donde la mascara decide si se escribe o se borra
+C 0x408E la casilla siguiente
+C 0x4092 en que ranura primaria estamos
+C 0x409C EXPTBL, para saber si la ranura esta expandida
+C 0x40AC deja el cartucho fijo en la pagina 2
+C 0x40B4 un `jp` en H.KEYI (0xFD9A)...
+C 0x40BD la pila, justo debajo de las variables
+C 0x40C0 y las variables, a cero de golpe
+C 0x40CB el cerrojo, echado, para que el primer cuadro no entre a medias
+C 0x40CE los registros del VDP y la pantalla en negro
+C 0x40D5 se lee el VDP antes de abrir
+C 0x40D9 y aqui se queda: lo demas pasa en la interrupcion
+C 0x40DB el contador de cuadros, que casi todo el cartucho consulta
+L 0x40DB avanza_el_reloj  Baja los tres temporizadores y despacha la escena
+C 0x40E0 los tres temporizadores solo bajan una vez cada 32 cuadros
+C 0x40EE (0xE1FE), el aviso de que el de la derecha ha pegado
+C 0x40F2 a cero no baja mas
+C 0x40F5 y uno menos cada cuadro
+C 0x40F8 (0xE22E)
+C 0x40FC a cero no baja mas
+C 0x40FF y uno menos cada cuadro
+C 0x4102 con el bit 6 de (0xE002) puesto se vuelve a 0x419F al acabar...
+C 0x410C ...y si no, a 0x4502
+C 0x410F (0xE000) es la escena y (0xE001) el paso dentro de ella
+C 0x4114 la escena 3 es la unica que no lleva vuelta de hoja
+C 0x4118 la direccion de vuelta, a la pila
+C 0x4119 y a la escena que toque, de la tabla de once que va detras
+C 0x4132 paso 1: bajar el cartel
+C 0x4134 el contador de cuadros
+C 0x4137 uno de cada dos
+C 0x4139 baja el cartel un paso; vuelve con Z cuando ya no queda
+C 0x413D y al acabar, el rotulo de KONAMI SOFTWARE
+C 0x4143 el paso siguiente arranca en cero
+C 0x4146 paso 2: esperar
+C 0x4148 el temporizador de la escena
+C 0x414D al agotarse, el guion corto de 0x5D59
+C 0x4159 paso 3
+C 0x415B si devuelve acarreo, todavia no toca
+C 0x4162 paso 4 en adelante
+C 0x416B espera al gatillo; vuelve con el signo puesto si no lo hay
+C 0x4177 la escena 1
+C 0x417A su temporizador
+C 0x4182 borra la marca de 0xE210
+C 0x4187 la escena 2 es el juego: paso 1, montar
+C 0x4189 y de ahi en adelante, el bucle de cada cuadro
+C 0x418F espera al gatillo
+C 0x4196 0x20 cuadros de espera
+C 0x4198 el temporizador de la escena
+C 0x419B y un paso mas
+C 0x41A0 la escena 4
+C 0x41AA 0x20 cuadros
+C 0x41AF a la escena siguiente
+C 0x41B3 y su paso, a cero
+C 0x41B8 el telon, un paso mas
+C 0x41BB mientras siga bajando, nada
+C 0x41BC a la escena 2, la demostracion
+C 0x41C1 la escena 5 es el bucle de cada cuadro otra vez
+C 0x41C4 la escena 6 espera a que 0xE313 se calle
+C 0x41D6 "GAME  OVER"
+C 0x41DE y se pasa a la escena 6... que es esta misma
+C 0x41E4 la escena 4, desde fuera
+C 0x41E6 la escena
+C 0x41E9 y 32 cuadros de temporizador
+C 0x41F0 la escena 10
+C 0x41FA la escena 7
+C 0x4200 la 7 es la unica que mira su temporizador aqui
+C 0x4208 apaga los bits 0 y 6 de (0xE002)
+C 0x420C y suena el 0x2B
+C 0x4211 el temporizador de la escena
+L 0x4211 espera_y_quita_dos_bits  
+C 0x4215 mientras corra, nada
+C 0x4216 y al acabar se le quitan los bits 0 y 6 a (DE)
+C 0x421A y al paso siguiente
+C 0x421D 0xFF bytes desde 0xE210, a cero
+L 0x421D borra_de_0xe210_en_adelante  
+C 0x4223 el `ldir` que se copia a si mismo: HL a cero, DE = HL+1
+L 0x4223 rellena_de_ceros  Pone a cero BC+1 bytes desde HL, con el `ldir` que se copia a si mismo
+C 0x422B la escena 8 espera a que 0xE321 se calle
+C 0x4230 (0xE206) y (0xE207): el asalto y el rival
+C 0x4238 los dos de abajo
+C 0x423A un rival mas
+C 0x423B con el 2...
+C 0x423F ...se salta al siguiente grupo de dieciseis
+C 0x4245 el rival siguiente
+C 0x4248 y un asalto mas
+C 0x424B (0xE050), la cuenta de partidas
+C 0x424F con menos de cinco, dos pasos en vez de uno
+C 0x425B y la cuenta de 0xE051, en BCD
+C 0x4260 (0xE00D) a cero
+C 0x4264 borra la zona de trabajo
+C 0x426A se prepara otra partida
+C 0x4270 la escena 3
+C 0x4272 el temporizador de la escena
+C 0x4278 el bit 3 del temporizador hace parpadear
+C 0x427D el cursor
+C 0x4280 dos casillas mas alla
+C 0x4282 y veinticinco a cero
+C 0x4289 suena el 0xA2 y se esperan 0x50 cuadros
+C 0x4296 la presentacion entera
+C 0x4299 el guion de 0x5C5D
+C 0x429C el guion de 0x5C5D
+C 0x42A2 la escena 9
+C 0x42A5 lo que dio un mando
+C 0x42A6 lo que dio el otro mando
+C 0x42A9 los dos juntos
+C 0x42AA con 0x10 o mas, se acabo
+C 0x42AE la pantalla, apagada
+C 0x42B1 el color 0xCF
+C 0x42B3 el sonido 0xCF
+C 0x42B9 "PUSH SPACE KEY"...
+C 0x42BF ...que parpadea con el bit 4 del contador de cuadros:
+C 0x42C6 con el bit puesto, la mascara a cero, o sea BORRAR
+C 0x42C9 y al pintor que toque
+C 0x42CA el cartel de KONAMI
+L 0x42CA monta_la_presentacion  
+C 0x42CD y la letra
+C 0x42D0 la fuente, a la VRAM en 0x3600
+L 0x42D0 monta_la_fuente_en_0x3600  
+C 0x42D9 y su color, blanco sobre negro, en 0x1600
+C 0x42E4 el guion gordo de la presentacion
+L 0x42E4 monta_el_fondo_de_la_presentacion  
+C 0x42F5 la zona de trabajo, a cero
+L 0x42F5 prepara_la_partida  
+C 0x42FE (0xE207), el rival, y (0xE208)
+C 0x4301 (0xE208) sera 0x41...
+C 0x4303 el bit 4 de (0xE002) cambia el reparto
+C 0x430B con el 0x71 exacto...
+C 0x430D ...el rival 1 y (0xE206) a cero
+C 0x430F y si no, el 0x10 y un 3
+C 0x4317 (0xE206), lo duro que juega
+C 0x431B (0xE208), en su sitio
+C 0x431C los tres registros de cuatro, a 0xE100
+C 0x4327 (0xE051), una partida mas
+C 0x4338 el reparto de los sprites
+C 0x433B los registros de dibujo
+C 0x433E el de la izquierda
+C 0x4341 el marcador de arriba
+C 0x4344 las figurillas del asalto
+C 0x4347 los mandos
+C 0x4350 (0xE22D) marca que hay algo pendiente
+C 0x4354 sin nada pendiente, se acaba aqui
+C 0x4355 los golpes que entran
+C 0x4358 el castigo
+C 0x435B las barras
+L 0x4361 prepara_y_monta_el_combate  
+C 0x4364 (0xE206), lo duro que juega
+C 0x4367 con lo que traiga B
+C 0x4368 y a montar el cuadrilatero
+C 0x436B los dos contadores, 0xE003 y 0xE004
+L 0x436B baja_el_telon  
+C 0x436E el contador de cuadros
+C 0x4371 con el segundo por debajo de cero, se acabo
+C 0x4373 la columna que toca, contada al reves
+C 0x4378 las 24 filas
+C 0x437B casilla a cero
+C 0x437E la fila de abajo esta 0x20 mas alla
+C 0x4384 los 0x80 bytes de la tabla de sprites...
+L 0x4384 apaga_todos_los_sprites  
+C 0x4387 ...a 0xCF, que es una Y fuera de la pantalla: los apaga todos
+C 0x438C a la vez, los 128 bytes
+C 0x438F y sale con Z
+C 0x4391 el fondo de la presentacion
+L 0x4391 monta_la_presentacion_entera  
+C 0x4394 (0xE00A), la columna, a cero
+C 0x4398 y se monta a trozos hasta que deje de pedir mas
+L 0x439E monta_una_columna_del_fondo  
+C 0x43A1 y R1 con el bit 6: encendida
+C 0x43A4 por que columna vamos
+C 0x43A7 la columna
+C 0x43A8 y la siguiente para la proxima
+C 0x43A9 pasadas dieciseis, el rotulo y a otra cosa
+C 0x43AD la fila 0, columna 8
+C 0x43B0 la columna, a C
+C 0x43B1 la columna, sumada
+C 0x43B3 y a B
+C 0x43B6 siete por columna
+C 0x43BA mas 0x89: de ahi sale el primer codigo de casilla
+C 0x43BC el codigo, a C
+C 0x43BD ocho casillas hacia abajo
+C 0x43BF desde cero
+C 0x43C1 la casilla
+C 0x43C5 la de abajo, 0x20 mas alla
+C 0x43CA el codigo de casilla
+C 0x43CB y la siguiente, una mas
+C 0x43CE acarreo: todavia queda
+C 0x43D0 al acabar, el rotulo de la presentacion
+C 0x43D3 se pinta
+C 0x43D6 y sale sin acarreo: no queda nada
+C 0x43D8 el temporizador de la escena
+C 0x43DB las dos casillas del cursor
+C 0x43DE su bit 3
+C 0x43E2 y con el a cero, dos ceros: se borra
+L 0x43E2 borra_el_cursor  
+C 0x43E5 dos casillas seguidas, la de 0xE042
+L 0x43E5 pinta_el_cursor  
+C 0x43E8 la primera...
+C 0x43EC ...y la segunda al lado
+L 0x43F2 donde_va_el_cursor  
+C 0x43F5 mas veinte...
+C 0x43F7 ...entre cuatro
+C 0x43FD el registro 7 del PSG: el mezclador
+L 0x43FD arranca_el_psg_y_el_vdp  
+C 0x4406 y el motor de sonido se entera
+C 0x4409 el sonido 0x2B, que es el silencio
+C 0x440E los 16 KB de VRAM, a cero
+C 0x4418 los ocho registros salen de la tabla de 0x4429
+L 0x4418 pon_los_registros_del_vdp  Los ocho registros del VDP, de la tabla de 0x4429
+C 0x441F uno por vuelta, R0 a R7
+L 0x4431 enciende_la_pantalla  
+L 0x4437 apaga_la_pantalla  
+C 0x443C el bit 7 de (0xE002) dice a quien le toca
+L 0x443C lee_el_mando  
+C 0x443F el byte de banderas de la partida
+C 0x4440 cambia de puerto en cada llamada
+C 0x4442 y se deja cambiado para la proxima
+C 0x4443 puesto quiere decir puerto 2
+C 0x4445 0x8F para el puerto 1...
+C 0x4449 ...y con el bit 6 puesto, para el 2
+C 0x444B registro 15: elegir
+L 0x444B lee_un_puerto_del_psg  
+C 0x4450 registro 14: leer
+C 0x4456 el PSG no se puede tocar con la interrupcion suelta
+C 0x4457 los bits llegan al reves
+C 0x4458 y solo interesan los seis de abajo
+C 0x445A con un bit por direccion y dos botones
+C 0x445B el mando
+L 0x445B lee_los_mandos_de_uno  
+C 0x445F y el teclado
+C 0x4462 el bloque de los tres bytes viaja en HL'
+C 0x4465 los dos a la vez
+C 0x4467 el segundo boton...
+C 0x4469 ...se suma al primero, que es el bit 4
+C 0x446B cuatro direcciones y un boton
+C 0x446E hay izquierda o derecha?
+C 0x4470 la lectura, otra vez
+C 0x4473 con una diagonal, se dejan las dos direcciones
+C 0x4476 el bloque de 0xE009 acaba en 9, el de 0xE300 en 0
+C 0x4478 y de vuelta a la lectura
+C 0x4479 al primero no se le hace nada
+C 0x447B arriba+izquierda y arriba+derecha se corrigen
+C 0x447F ...o golpe+derecha
+C 0x4483 ...se cambian el uno por el otro: el segundo boxeador mira al reves
+C 0x4486 la lectura del cuadro anterior
+C 0x4488 lo de antes, para saber que es nuevo
+C 0x4489 y se guarda la de ahora
+C 0x448B si ha cambiado, todavia no vale: hace falta que repita
+C 0x448E lo ha repetido: esta vez si vale
+C 0x448F lo que se dio por bueno la ultima vez
+C 0x4490 y pasa a ser lo ultimo dado por bueno
+C 0x4492 llevaba el boton puesto?
+C 0x4496 si era el boton a secas...
+C 0x449B ...y ahora tambien, no es nuevo
+C 0x44A0 y si no ha cambiado nada, tampoco
+C 0x44A4 nada nuevo este cuadro
+C 0x44A6 lo nuevo va a (HL'-1)
+C 0x44A8 el mismo bit que eligio el puerto del mando
+L 0x44A8 lee_el_teclado  
+C 0x44AD puesto: el segundo juego de teclas
+C 0x44AF fila 7 del teclado
+C 0x44B4 su bit 6 es SELECT...
+C 0x44B5 ...que hace de segundo boton
+C 0x44B8 fila 8: el cursor, y ESPACIO en el bit 0
+C 0x44BD dos a la derecha, que las teclas no caen donde el mando
+C 0x44C0 IZQUIERDA
+C 0x44C8 DERECHA, y ESPACIO como boton
+C 0x44CD y dos mas
+C 0x44CE ARRIBA y ABAJO
+C 0x44D0 todo junto
+C 0x44D2 fila 5: la S en el bit 0
+L 0x44D2 el_segundo_juego_de_teclas  
+C 0x44D7 solo la S
+C 0x44D9 la S es IZQUIERDA
+C 0x44DC fila 6: SHIFT en el bit 0
+C 0x44E1 el bit 0 al acarreo
+C 0x44E4 SHIFT es el boton
+C 0x44E6 fila 3: C, D, E y F en los bits 0 a 3
+C 0x44EB el bit 0 al acarreo: la C
+C 0x44EE la C es ABAJO
+C 0x44F1 la D queda en medio y no se usa
+C 0x44F2 la E es ARRIBA
+C 0x44F6 y una mas
+C 0x44F7 la F es DERECHA
+C 0x44FB las cuatro son el rombo alrededor de la D
+L 0x44FD lee_una_fila_del_teclado  
+C 0x4500 la matriz devuelve los bits al reves
+C 0x4502 el puerto 1...
+L 0x4502 lee_el_menu  
+C 0x4508 ...y el puerto 2
+C 0x450F y el teclado encima
+C 0x4513 el bloque del menu, que no es de nadie en concreto
+C 0x4516 lo de antes
+C 0x4517 y lo de ahora en su sitio
+C 0x451B lo que ha cambiado...
+C 0x451C solo lo que se acaba de pulsar
+C 0x451D si no hay nada nuevo, no hay nada que hacer
+C 0x4520 el temporizador de la escena, a cero
+C 0x4524 estamos en la escena 1, la del menu?
+C 0x4528 si no, es la portada: entrar al menu
+C 0x452B sin el boton, se mueve la eleccion
+C 0x452F la tabla de 0x4563
+C 0x4532 la opcion elegida, de 0 a 3
+C 0x4538 el byte que le toca
+C 0x4539 su byte de flags, que manda el resto de la partida
+C 0x453C escena 3, paso 0
+C 0x4543 a la escena 1
+C 0x4544 el marco del menu
+C 0x4547 los patrones del texto
+C 0x454A y el cartel
+L 0x454D mueve_la_eleccion  
+C 0x454E borra el cursor de donde estaba
+C 0x4551 lo que se acaba de pulsar
+C 0x4552 la opcion
+C 0x4556 arriba
+C 0x455A abajo
+C 0x455F cuatro opciones, y da la vuelta
+C 0x4567 los sprites, fuera
+L 0x4567 borra_la_pantalla  
+C 0x456D las 768 casillas
+C 0x4570 a cero
+L 0x4571 rellena_la_vram  Escribe A en BC posiciones de VRAM desde HL
+C 0x4574 se entra aqui con el byte ya en A'
+C 0x4576 el puerto de datos vive en C'
+C 0x457B una casilla menos
+C 0x457D hasta que no quede ninguna
+C 0x4582 este si avanza en la tabla
+L 0x4582 saca_el_siguiente_y_escribe  
+L 0x4586 vuelca_en_la_vram  Copia BC bytes de (DE) a la VRAM desde HL
+C 0x4589 byte de la tabla...
+L 0x4589 vuelca_en_la_vram_sin_fijar  
+C 0x458A ...y al puerto de datos
+C 0x458F uno menos
+C 0x4591 hasta acabar
+C 0x4595 con la pantalla apagada
+L 0x4595 monta_la_letra  
+C 0x4598 el guion de los patrones de la letra
+C 0x45A1 blanco sobre transparente
+C 0x45A3 los colores de las mismas casillas
+C 0x45A9 los tres tercios de la pantalla
+L 0x45A9 rellena_los_tres_bancos  Lo mismo en los tres tercios de la pantalla, 0x800 en 0x800
+C 0x45AB destino y cuenta, que el bucle se los come
+C 0x45B0 el siguiente tercio esta 0x800 mas alla
+C 0x45B6 tres veces
+C 0x45BA los tres tercios
+L 0x45BA descomprime_en_tres_bancos  Un guion comprimido en los tres tercios
+C 0x45C1 igual, un tercio mas alla
+C 0x45C7 tres veces
+C 0x45CA el contador va en B', que aqui no se toca
+L 0x45CA vuelca_en_los_tres_bancos  
+C 0x45D0 un tercio
+C 0x45D3 y el siguiente 0x800 mas alla
+C 0x45DA tres veces
+C 0x45DD la palabra de delante es el destino
+L 0x45DD descomprime_desde_palabra  Guion comprimido que empieza por la direccion de VRAM
+C 0x45E0 a HL, que es donde va a escribir
+C 0x45E2 y el guion empieza detras
+L 0x45E3 descomprime  Guion comprimido con la direccion de VRAM ya fijada en HL
+C 0x45E6 el codigo: cuantos bytes
+L 0x45E6 sigue_descomprimiendo  El cuerpo del bucle: se entra aqui para continuar donde lo dejo el anterior
+C 0x45E7 los siete de abajo son la cuenta
+C 0x45EA y el byte entero otra vez, que el bit 7 es el modo
+C 0x45EC cuenta distinta de cero: guion normal
+C 0x45F1 y 0x00 acaba el guion
+C 0x45F2 la cuenta cabe de sobra en C
+C 0x45F4 con el bit 7 puesto son bytes seguidos...
+C 0x45F6 ...y se copian tal cual
+C 0x45FA y sin el, un solo byte repetido C veces
+C 0x45FD y a por el siguiente
+C 0x45FF la que fija A no se pierde
+L 0x45FF prepara_la_escritura  SETWRT y el puerto de datos del VDP en C
+C 0x4604 el puerto de datos del VDP, de la tabla de la BIOS
+C 0x4607 y se queda en C'
+C 0x460B los catorce pasos que va a subir
+L 0x460B monta_el_cartel  
+C 0x4610 fila 21, columna 10
+C 0x4616 el guion de 0x465C
+C 0x4619 patrones, casilla 1
+C 0x461F los colores de las 26 casillas
+C 0x4622 26 casillas de ocho bytes
+C 0x4625 blanco sobre transparente
+C 0x462A donde estaba
+L 0x462A sube_el_cartel  
+C 0x462D una fila mas arriba
+C 0x4631 y se apunta donde ha quedado
+C 0x4634 las casillas van del 1 al 26, seguidas
+C 0x4636 la primera fila, tres
+C 0x463B la segunda, once
+C 0x4641 la tercera, doce
+C 0x4645 y la de debajo se borra
+C 0x4649 un paso menos
+L 0x464E escribe_una_fila_del_cartel  
+C 0x464F casilla a casilla
+C 0x4653 y son correlativas
+C 0x4657 al acabar, HL a la fila de abajo
+C 0x46F3 el bloque del rival esta en 0xE232
+L 0x46F3 el_cuadro_del_de_la_derecha  
+C 0x46F9 once bytes a la zona de trabajo
+C 0x46FF el bloque, para devolverlo luego
+C 0x4702 once bytes a la zona de trabajo de 0xE221
+C 0x4704 y ahi se hace el cuadro
+C 0x470A de vuelta a su sitio
+C 0x470D el cero que va a escribir la linea siguiente
+L 0x470D el_cuadro_del_de_la_izquierda  
+C 0x4711 baja dos temporizadores mas
+C 0x4717 HL era 0xE282, asi que ahora es 0xE251
+C 0x471C y el jugador, que esta en 0xE255
+C 0x471F y este trabaja el bloque de 0xE255
+C 0x4723 baja uno si no esta ya a cero
+L 0x4723 baja_un_temporizador  
+C 0x4724 ya esta a cero?
+C 0x4727 y no pasa de cero
+C 0x4729 la accion del rival, que se guarda en E
+L 0x4729 el_cuadro_de_un_boxeador  
+C 0x472A (0xE22F) alterna entre 0 y 1 en cada cuadro
+C 0x472D lo de antes
+C 0x472E 0 el de la izquierda, 1 el de la derecha
+C 0x4730 y queda apuntado para el otro
+C 0x4731 D es el lado, y no se vuelve a tocar
+C 0x4732 la accion, en (0xE228)
+C 0x4734 la accion
+C 0x4735 de 0x11 en adelante no hay nada que hacer
+C 0x4737 de 0x11 en adelante no hay nada que hacer
+C 0x473B por debajo de 9, al mando
+C 0x4742 0x0E
+C 0x4747 0x0F
+C 0x474C 0x10
+C 0x4751 0x0D
+C 0x4756 con el temporizador todavia corriendo, no se mueve
+C 0x475E (0xE270)
+C 0x4761 hay algo en (0xE270)?
+C 0x4762 con (0xE270) puesto no se hace caso al mando
+C 0x4764 (0xE22D), lo que quedo pendiente
+C 0x4767 hay algo pendiente?
+C 0x4768 sin nada pendiente, al mando
+C 0x476A la accion del rival
+C 0x476B si esta en la 0x0D...
+C 0x476F ...o en la 0x10, tampoco
+C 0x4773 (0xE22C)
+C 0x4776 hay algo en (0xE22C)?
+C 0x4777 entonces no se mira el mando
+C 0x477A (0xE211)
+C 0x477D y si no, se mira el mando
+C 0x4780 el lado, mas uno...
+C 0x4781 el 0 o el 1 de antes, por cuatro
+C 0x4782 ...por cuatro: 4 el de la izquierda y 8 el de la derecha
+C 0x4784 y esa es la entrada de la tabla
+C 0x4788 el de la izquierda, no
+C 0x478C la columna del de la derecha
+C 0x478F la 19
+C 0x4793 la entrada 4 de la tabla
+C 0x4797 la columna del de la izquierda
+C 0x479A la 5
+C 0x479C la 8
+C 0x47A3 de que lado es
+L 0x47A3 lee_lo_que_pide_el_mando  
+C 0x47A5 el de la derecha, por su lado
+C 0x47A7 lo que se acaba de pulsar
+C 0x47AB si hay algo nuevo, con eso basta
+C 0x47AE y si no, lo que sigue pulsado
+C 0x47B1 golpe+izquierda...
+C 0x47B5 ...o golpe+derecha
+C 0x47B9 se le quita el golpe y queda andar
+C 0x47BC el bit 0 de las banderas: con el puesto, juegan dos
+C 0x47BF el bit 0, al acarreo
+C 0x47C0 y entonces no hay nada que pensar
+C 0x47C3 la accion del rival, que L_4A6B no respeta
+C 0x47C4 con un jugador solo, aqui decide la maquina
+C 0x47CA por debajo de 2...
+C 0x47CE ...y (0xE051), las veces que se ha empezado, por debajo de 3
+C 0x47D5 y se le pone el golpe
+C 0x47D9 el nibble alto...
+C 0x47E0 ...que vale 1 con el golpe puesto
+C 0x47E2 y el bajo es la direccion
+C 0x47E4 de 9 para arriba, o sea con derecha
+C 0x47ED y se suma a (0xE254)
+C 0x47EF solo el nibble bajo sigue
+C 0x47F2 golpe con direccion, de 5 a 8
+C 0x47FA uno mas en la cuenta de 0xE26F
+C 0x47FF a los seis...
+C 0x4803 ...vuelve a cero
+C 0x4805 y se borran (0xE265) y (0xE243)
+C 0x480C la accion pedida
+C 0x480F lo que se acaba de pulsar
+L 0x480F lo_que_pide_el_de_la_derecha  
+C 0x4813 hay algo nuevo?
+C 0x4816 y si no, lo mantenido
+C 0x4819 golpe+izquierda...
+C 0x481D ...o golpe+derecha
+C 0x4821 se le quita el golpe...
+C 0x4823 ...y se deshace el cambio de lado que hizo 0x4483
+C 0x4826 la escena 2
+C 0x4829 la del combate contra la maquina
+C 0x482D entonces manda ella: la entrada 4
+C 0x482F el contador de cuadros
+C 0x4832 uno de cada ocho, mas o menos
+C 0x4836 y lo que salga del registro de refresco
+C 0x4838 cinco bits: las cuatro direcciones y el golpe
+C 0x483A con el golpe siempre puesto
+C 0x483C golpe+izquierda no, que ahi se anda
+C 0x4840 golpe+abajo en su lugar
+C 0x4843 lo pedido
+C 0x4848 la 1, agacharse...
+C 0x484B ...y la 3
+C 0x484F ...y con cualquier otra cosa se borra (0xE247)
+C 0x4853 estan cerca?
+C 0x4857 lejos
+C 0x4859 lejos y con el golpe a secas
+C 0x485D se apunta en (0xE230)
+C 0x4861 golpe+izquierda, no
+C 0x4865 y sin golpe tampoco
+C 0x4869 el ultimo golpe, en (0xE200)
+C 0x486D y lo de ahora
+C 0x486F y (0xE201) cuenta uno mas
+C 0x4870 si repite, se deja
+C 0x4873 el tope de (0xE202)...
+C 0x4876 ...comparado con la cuenta de 0xE201
+C 0x4879 y si no, la cuenta a cero
+C 0x487D la entrada 0 de la tabla, que no es nada
+L 0x487D no_hace_nada  
+L 0x487F traduce_lo_pulsado  
+C 0x4880 la tabla de 32 entradas
+C 0x4886 la accion que le toca
+C 0x4887 la accion 0, nada
+C 0x4888 y (0xE228) es donde vive
+C 0x488F de la 4 a la 8, que son los golpes...
+C 0x4893 ...hasta la 8
+C 0x4897 ...y solo las del de la derecha
+C 0x489B y se apunta un 4 en (0xE1FE)
+C 0x48A1 la 4
+C 0x48A5 la 1...
+C 0x48A9 ...y la 3
+C 0x48B3 uno u otro segun el lado
+C 0x48B6 agacharse deja el bit 1
+C 0x48BB de pie...
+C 0x48BF ...o agachado
+C 0x48C2 y (0xE228) se queda con los dos de abajo
+L 0x48C7 empieza_la_accion  
+C 0x48C8 la 0x0A...
+C 0x48CC ...y la 9 son andar
+C 0x48D0 se apunta en (0xE225)...
+C 0x48D3 ...y en (0xE221)
+C 0x48D6 y a la accion se le suman cuatro: de la 9 a la 0x0C
+C 0x48D9 la 0x0C
+C 0x48DB cuatro cuadros...
+C 0x48DF ...y seis las demas
+C 0x48E3 el de la izquierda, no
+C 0x48E8 con dos jugando, tampoco
+C 0x48ED y si no, lo que trajera C
+L 0x48EF entra_en_la_accion_4  
+C 0x48F2 la accion 4, tal cual
+C 0x48F3 el de la derecha, siempre
+C 0x48F7 y el de la izquierda solo con dos jugando
+C 0x48FD diez cuadros
+L 0x4900 anda  
+C 0x4903 lo que hace ahora
+C 0x4904 de la 4 en adelante no se anda
+C 0x490D con el temporizador corriendo, tampoco
+C 0x490F estan cerca?
+C 0x4912 lejos, tres cuadros por paso...
+C 0x4918 ...y cerca, ocho
+C 0x491A el de la izquierda
+C 0x491C la accion
+C 0x491F una columna a la derecha, ocho pixeles
+C 0x4922 la 0x0A es andar a la derecha
+C 0x4926 estan cerca?
+C 0x4929 y la 9 a la izquierda
+C 0x492C pero no si estan pegados
+C 0x492E la columna
+C 0x4933 la 22 es el tope de la derecha
+C 0x4937 la columna nueva
+C 0x4939 y el pixel va detras
+C 0x493C el temporizador largo, en (0xE22B)
+C 0x4940 uno menos
+C 0x4943 mientras no de la vuelta, nada mas
+C 0x4944 al llegar a cero, 32 cuadros mas
+C 0x4946 hay algo pendiente en (0xE22D)?
+C 0x494A no
+C 0x494C y con (0xE22D) puesto, de 12 a 27 al azar
+C 0x4953 el bit que dejo 0x48AF
+C 0x4957 el de su lado
+C 0x495A (0xE228)
+C 0x495D de pie...
+C 0x4961 ...o agachado
+C 0x4964 y el bit 0 alterna en cada cuadro
+C 0x4966 y el bit 0 cambia en cada vuelta
+C 0x496A una columna a la izquierda
+L 0x496A anda_el_de_la_izquierda  
+C 0x496D la 0x0A es a la derecha
+C 0x4974 y entonces suma
+C 0x4977 pero no si estan pegados
+C 0x4979 la columna
+C 0x497E la 2 es el tope de la izquierda
+L 0x4984 encaja_el_golpe  
+C 0x4985 mientras corra, quieto
+C 0x4986 de que lado es
+C 0x4988 el byte 0 del de la derecha...
+C 0x498D ...o el del de la izquierda: siempre el del OTRO
+C 0x4990 catorce cuadros
+C 0x4992 con un 8 ahi
+C 0x4996 y dieciseis con lo demas
+C 0x4998 el temporizador, puesto
+C 0x4999 y luego la accion 0x0F
+C 0x499D mientras corra el temporizador, quieto
+L 0x499D retrocede  
+C 0x499F de que lado es
+C 0x49A1 el de la izquierda anda a la izquierda...
+C 0x49A3 el byte 0 del otro
+C 0x49A8 ...y el de la derecha a la derecha: los dos se apartan
+C 0x49AC HL a (0xE228)
+C 0x49AD la accion 0, quieto
+C 0x49AF y con un 7 en el byte 0 del otro...
+C 0x49B2 ...ocho cuadros
+C 0x49B8 y se echa a andar
+C 0x49BC mientras corra el temporizador, quieto
+L 0x49BC acaba_el_golpe  
+C 0x49BE doce cuadros...
+C 0x49C0 (0xE206), lo duro que juega
+C 0x49C3 ...o catorce por debajo de 8
+C 0x49C9 el temporizador, puesto
+C 0x49CA (0xE225), la accion de antes
+C 0x49CD guardada
+C 0x49CE y se vuelve a ella
+C 0x49D1 del 5 al 8...
+C 0x49D3 ...la tabla de 0x6854: 3, 2, 1 y 1
+C 0x49D9 lo que cansa
+C 0x49DA de que lado es
+C 0x49DB el castigo del de la derecha...
+C 0x49E1 ...o el del de la izquierda, que es el suyo
+C 0x49E3 su nivel
+C 0x49E4 del 7 en adelante ya no sube mas
+C 0x49E9 el golpe
+C 0x49EA el 8 suena distinto
+C 0x49F2 y suena
+C 0x49F5 (0xE24C) o (0xE24D)
+C 0x49F8 la de su lado
+C 0x49FB 0xC0: la ventana en que el golpe toca
+C 0x49FE mientras corra el temporizador, quieto
+L 0x49FE cae_al_suelo  
+C 0x4A00 diez cuadros
+C 0x4A03 y luego la accion 0x0D, esperar
+C 0x4A05 de que lado es
+C 0x4A06 la casilla y el paso, para la cuenta
+C 0x4A0F columna 2, pixel 40 al OTRO...
+C 0x4A17 ...o columna 22, pixel 200: cada uno a su esquina
+C 0x4A1D y la otra pareja
+C 0x4A1F el pixel del de la derecha
+L 0x4A1F coloca_la_cuenta  
+C 0x4A22 de que lado es
+C 0x4A26 0x90...
+C 0x4A2A ...o 0x50 y el pixel del de la izquierda
+C 0x4A2E con el pixel por encima...
+C 0x4A31 ...se cambia de pareja
+C 0x4A33 el pixel del caido
+C 0x4A34 entre ocho: la columna
+C 0x4A3A mas lo que traiga C
+C 0x4A3B y ahi va la cuenta, en (0xE26C)
+C 0x4A3F el paso, en (0xE26D)
+C 0x4A41 y (0xE26E) a cero
+C 0x4A43 (0xE24F)
+C 0x4A47 con el sonido 0x53, el de la cuenta
+C 0x4A4C la accion, en (0xE228)
+L 0x4A4C espera_a_levantarse  
+C 0x4A4D (0xE234)...
+C 0x4A52 ...(0xE257)...
+C 0x4A57 ...y (0xE224): mientras alguno tenga algo, se sigue esperando
+C 0x4A5C y al quedar los tres a cero, a la accion 0
+L 0x4A5F mide_la_distancia  
+C 0x4A60 el pixel del de la izquierda
+C 0x4A63 menos el del de la derecha
+C 0x4A67 0x41 pixeles es la raya
+C 0x4A6B (0xE26B), su temporizador corto
+L 0x4A6B decide_la_maquina  
+C 0x4A71 lo que esta haciendo el humano
+C 0x4A78 sin nada apuntado ahi, se decide de cero
+C 0x4A7B (0xE212)
+C 0x4A7E con 0x30 exacto, a apartarse
+C 0x4A83 acercarse
+C 0x4A85 la distancia
+C 0x4A88 a mas de 0x49, andando
+C 0x4A8B y si no, quieto
+C 0x4A8D (0xE26B)
+C 0x4A8F mientras corra, nada
+C 0x4A98 y vuelta a (0xE26B)
+C 0x4A99 ocho cuadros de espera
+C 0x4A9E estan cerca?
+L 0x4A9E decide_de_cero  
+C 0x4AA1 (0xE230)
+C 0x4AA3 lejos, a lo suyo
+C 0x4AA6 cerca: se borra
+C 0x4AA8 esta contra su cuerda?
+C 0x4AAD o casi, por debajo de la columna 5
+C 0x4AB4 entonces quieto
+C 0x4AB6 (0xE26B)
+C 0x4AB9 su temporizador
+C 0x4ABB con el temporizador a cero, ocho cuadros
+C 0x4ABE lo que hace el humano
+L 0x4ABE le_pega_o_se_aparta  
+C 0x4ABF de la 0x0D en adelante...
+C 0x4AC4 ...o por debajo de la 5
+C 0x4AC9 contra la cuerda?
+C 0x4ACE y sin llevar castigo
+C 0x4AD3 (0xE206), lo duro que juega
+C 0x4AD6 los cinco de 0x4DFD...
+C 0x4AD9 por debajo de 0x20...
+C 0x4AE3 el numero que toca
+C 0x4AE4 el contador de cuadros
+C 0x4AE7 siete bits, que da la vuelta cada dos segundos
+C 0x4AE9 con el por debajo, se golpea; asi cuanto mas baja la rampa, mas
+C 0x4AEA con el por encima, no
+C 0x4AEC (0xE201), los golpes contados
+C 0x4AF1 contra el tope de (0xE202)
+C 0x4AF6 agacharse
+C 0x4AF8 lo que hace el humano
+C 0x4AF9 si anda a la derecha...
+C 0x4AFC ...o pega bajo, agachado se queda
+C 0x4AFF (0xE203), la marca de que ha decidido
+C 0x4B07 con algo apuntado, otra cosa
+C 0x4B09 la accion 4
+C 0x4B0B lo que hace el humano
+C 0x4B0C de la 9 en adelante
+C 0x4B11 el sonido que suena ahora
+C 0x4B14 si ya es el 3, no se repite
+C 0x4B17 y si no, el 3
+C 0x4B1C la accion 3
+L 0x4B1C espera_su_turno  
+C 0x4B20 contra la cuerda?
+C 0x4B23 entonces no
+C 0x4B24 ocho cuadros...
+C 0x4B2C (0xE26B), otra vez
+C 0x4B2F la accion 3
+C 0x4B31 la columna del de la izquierda
+C 0x4B34 de la 5 en adelante...
+C 0x4B39 ...andar a la izquierda, que es apartarse
+C 0x4B3C (0xE230), lo que apunto 0x485D
+L 0x4B3C esta_lejos  
+C 0x4B3D hay algo?
+C 0x4B3E sin nada, se mira el castigo
+C 0x4B40 acercarse
+C 0x4B42 (0xE218)
+C 0x4B44 lo de (0xE218)
+C 0x4B47 contra (0xE21A)
+C 0x4B48 por debajo, se acerca
+C 0x4B49 y si no, quieto
+C 0x4B4B el contador de cuadros
+C 0x4B4E uno de cada 64...
+C 0x4B51 ...borra (0xE230)
+L 0x4B55 mira_lo_apuntado  
+C 0x4B58 hay algo?
+C 0x4B5B se gasta
+C 0x4B5D y se aparta
+C 0x4B5F (0xE243)
+L 0x4B5F lleva_castigo  
+C 0x4B62 acercarse
+C 0x4B64 con dos o mas, ya no
+C 0x4B67 y (0xE265), que cuenta hasta 3
+C 0x4B6D lleva castigo?
+C 0x4B70 sin castigo, otra cosa
+C 0x4B72 quieto
+C 0x4B74 (0xE282), el temporizador que baja 0x4711
+C 0x4B78 mientras corra, quieto
+C 0x4B79 y si no, acercarse
+C 0x4B7C la columna del de la izquierda
+L 0x4B7C descansa  
+C 0x4B7F de la 5 en adelante, nada
+C 0x4B82 quieto
+C 0x4B84 el contador de cuadros
+C 0x4B87 uno de cada 128...
+C 0x4B8B ...borra (0xE243)...
+C 0x4B8E ...y (0xE265)
+C 0x4B92 (0xE251), la pausa que baja 0x4717
+L 0x4B92 se_toma_su_tiempo  
+C 0x4B96 mientras corra, quieto
+C 0x4B99 del registro de refresco
+C 0x4B9B de 0 a 15
+C 0x4B9E (0xE1FE), que pone 0x489B cuando el de la derecha golpea
+C 0x4BA2 lo duro que juega
+C 0x4BA5 con algo apuntado, se salta el ruido
+C 0x4BA7 (0xE215)
+C 0x4BAA 0x32...
+C 0x4BAE ...o 0x36
+C 0x4BB2 (0xE313)
+C 0x4BB5 tres valores lo callan
+C 0x4BBF y si no, el sonido 1 o el 2 al azar
+C 0x4BC3 el 1 o el 2
+C 0x4BC8 y se sigue con 0x10
+C 0x4BCA los cinco de 0x4DFD...
+C 0x4BD1 ...o la rampa de 0x4DDE
+C 0x4BD7 la escena 2, la demostracion
+C 0x4BDE ahi la pausa es fija, 0x50 mas
+C 0x4BE0 la de la tabla...
+C 0x4BE1 ...mas lo del azar
+C 0x4BE2 y esa es la pausa
+C 0x4BE5 (0xE203), lo que dejo 0x4AFF
+C 0x4BE9 hay algo?
+C 0x4BEC se gasta
+C 0x4BF2 de cuatro en cuatro
+C 0x4BF8 la accion 6, pegar bajo
+C 0x4BFA lo que hace el humano
+C 0x4BFB la 0, la 1...
+C 0x4BFF ...y de la 2 a la 4 se pega bajo y se acabo
+L 0x4C02 saca_el_golpe_del_guion  
+C 0x4C05 los pasos que quedan
+C 0x4C07 con el guion empezado, se sigue
+C 0x4C09 tres pasos
+C 0x4C0B los guiones de 0x6858
+C 0x4C0E (0xE207), que sale del menu
+C 0x4C11 cuatro juegos...
+C 0x4C13 por ocho...
+C 0x4C16 ...y por tres
+C 0x4C17 ...de 24 bytes cada uno
+C 0x4C1C (0xE254), lo que se acumulo andando
+C 0x4C1F ocho guiones...
+C 0x4C22 por dos...
+C 0x4C23 ...de tres bytes
+C 0x4C27 y ahi queda el puntero
+C 0x4C2B un paso menos
+C 0x4C2C (0xE21A)
+C 0x4C2F de 4 en adelante...
+C 0x4C33 ...el golpe sale de los ocho de 0x68A0
+C 0x4C36 al azar
+C 0x4C40 el paso en que va
+C 0x4C41 el puntero del guion
+C 0x4C44 en los pasos pares, el byte tal cual
+C 0x4C47 en los impares se echa a suertes
+C 0x4C4C y (0xE21B) decide si el de antes...
+C 0x4C50 el de antes...
+C 0x4C53 ...o el de despues
+C 0x4C55 el golpe
+C 0x4C57 y el puntero avanza
+C 0x4C5A el nibble bajo es la accion
+C 0x4C5D la 9, andar
+C 0x4C60 la columna del de la derecha
+C 0x4C63 de la 5 en adelante, nada
+C 0x4C66 y si no, 15 cuadros en (0xE282)
+C 0x4C6C la columna del de la izquierda
+L 0x4C6C esta_contra_la_cuerda  
+C 0x4C6F el tope es la 2, asi que por debajo de 3 esta pegado
+C 0x4C92 (0xE241), dos temporizadores mas
+L 0x4C92 mira_si_entra_el_golpe  
+C 0x4C9D con cualquiera de los cuatro puesto no se mira nada:
+C 0x4CA2 (0xE257)...
+C 0x4CA7 ...(0xE22C)...
+C 0x4CAC ...y (0xE211)
+C 0x4CB1 la accion del de la derecha, copiada a (0xE23F)
+C 0x4CB7 y la del de la izquierda a (0xE262)
+C 0x4CBD (0xE23E)...
+C 0x4CC0 ...mas (0xE261)
+C 0x4CC4 la paridad de la suma decide quien pega primero
+C 0x4CC7 el de la derecha
+C 0x4CCA y luego el de la izquierda
+C 0x4CCC o al reves
+C 0x4CCF (0xE24D), que se va gastando bit a bit
+L 0x4CCF pega_el_de_la_derecha  
+C 0x4CD4 sin acarreo, este cuadro no le toca
+C 0x4CD5 pega el de la derecha...
+C 0x4CD9 ...y recibe el de la izquierda
+C 0x4CDD donde se apunta el castigo
+C 0x4CE0 y (0xE21A), lo que lleva encajado
+C 0x4CE2 tienen que estar cerca
+C 0x4CE8 (0xE24C)
+L 0x4CE8 pega_el_de_la_izquierda  
+C 0x4CED sin acarreo, este cuadro no le toca
+C 0x4CEE pega el de la izquierda...
+C 0x4CF2 ...y recibe el de la derecha
+C 0x4CF6 donde se apunta el castigo
+C 0x4CF9 y (0xE218)
+C 0x4CFB tienen que estar cerca
+C 0x4CFF la accion del que pega
+L 0x4CFF el_golpe_toca  
+C 0x4D02 de la 5 a la 8 son los golpes
+C 0x4D05 de la 9 en adelante, no
+C 0x4D08 y el que recibe no puede estar ya encajando
+C 0x4D0E el golpe 6, que es el bajo
+C 0x4D13 lo que hace el que recibe
+C 0x4D18 agachado, el golpe bajo no le da
+C 0x4D1F y contra los otros, agacharse...
+C 0x4D23 ...o estar de pie no vale
+C 0x4D27 la accion 4 es la guardia
+C 0x4D2C EL GOLPE ENTRA: el que recibe pasa a encajarlo
+C 0x4D30 y uno mas en su cuenta de 0xE233
+C 0x4D33 si no se pasa
+C 0x4D39 la tabla de 0x4DFE
+C 0x4D3D el golpe...
+C 0x4D42 ...que elige el ruido
+C 0x4D47 y suena
+C 0x4D4A dos cuentas mas para el que pega
+C 0x4D50 cuatro cuadros al que recibe
+C 0x4D54 el golpe, otra vez
+C 0x4D59 la tabla de 0x6850: 12, 10, 9 y 2
+C 0x4D5F y ese es el castigo del golpe
+C 0x4D61 lo que lleva encajado
+C 0x4D62 por debajo de 5 no pasa nada
+C 0x4D65 de 8 en adelante el tope es 2
+C 0x4D6B y entre medias sale de 0x5445
+C 0x4D74 y el tope, en el byte de al lado
+C 0x4D75 el castigo del golpe...
+C 0x4D76 ...mas lo que ya llevaba
+C 0x4D78 contra el tope
+C 0x4D7B por debajo, aguanta
+C 0x4D7D la accion del que pega
+C 0x4D80 y no pasa de 0x10
+C 0x4D83 el golpe 8 nunca tumba
+C 0x4D89 con 0x1C justo...
+C 0x4D8C ...se tumba de todas formas
+C 0x4D8E la cuenta de encajados
+C 0x4D8F seis
+C 0x4D92 mas 0, 1 o 2 al azar
+C 0x4D9B lo que llevaba encajado
+C 0x4D9C por debajo de 7, ese
+C 0x4DA0 y si no, 0x010A
+C 0x4DA3 una caida mas para el que recibe
+C 0x4DA9 a la tercera...
+C 0x4DAD ...se acaba: 0x0100
+C 0x4DB0 y se apunta en (0xE24E) y (0xE24F)
+C 0x4DB6 la accion del que recibe
+C 0x4DB9 la 0x10, que es caer
+C 0x4DBC y su temporizador tambien
+C 0x4DC0 (ix-3) a cero
+C 0x4DC3 y los dos bytes de DE quedan delante
+C 0x4DC6 (0xE22C) avisa de que hay alguien en el suelo
+C 0x4DCC el ruido 0x4B
+L 0x4DCC suena_el_bloqueo  
+C 0x4DD1 (0xE247), que solo cuenta uno
+L 0x4DD1 apunta_el_fallo  
+C 0x4DD6 se pone a uno
+C 0x4DDA y uno mas en la cuenta del que pega
+C 0x4E02 (0xE210)
+L 0x4E02 pinta_el_marcador  
+C 0x4E05 con 3 exacto se mira otra cosa
+C 0x4E09 (0xE258), el de la izquierda
+C 0x4E0F y (0xE235), el de la derecha
+C 0x4E15 con cualquiera de los dos tocado...
+C 0x4E1A (0xE257), el de la izquierda
+C 0x4E1E ...no se pinta nada
+C 0x4E1F el contador de cuadros
+C 0x4E23 uno de cada 32...
+C 0x4E25 ...se repasan las tarjetas
+C 0x4E29 y el bit 4 las hace parpadear
+C 0x4E2D la del de la izquierda...
+C 0x4E30 ...en la fila 16, columna 7
+C 0x4E36 y la del de la derecha...
+C 0x4E39 ...en la columna 23
+C 0x4E3E el castigo del de la derecha
+L 0x4E3E repasa_las_tarjetas  
+C 0x4E41 0xFF, que es lo que espera 0x53F9
+C 0x4E43 (0xE235)
+C 0x4E49 lo que lleva encajado
+C 0x4E4A con cinco o mas encajados, no
+C 0x4E51 y el castigo del de la izquierda
+C 0x4E55 (0xE258)
+C 0x4E5C igual con cinco
+C 0x4E62 la columna 7...
+L 0x4E62 borra_las_tarjetas  
+C 0x4E68 ...y la 23
+C 0x4E6A dos casillas
+L 0x4E6A borra_dos_casillas  
+C 0x4E6D en blanco
+C 0x4E72 fila 18, columna 28
+L 0x4E72 pinta_el_asalto  
+C 0x4E75 las veces que se ha empezado
+C 0x4E78 las cifras de 0x30, que son las normales
+L 0x4E78 pinta_dos_cifras  
+C 0x4E7C y las de 0x90, que son las otras
+L 0x4E7C pinta_dos_cifras_grandes  
+C 0x4E7E el numero, en BCD
+C 0x4E7F la cifra de las decenas
+C 0x4E85 si es cero...
+C 0x4E86 cero, en blanco
+C 0x4E88 ...se deja en blanco, y si no va con su juego
+C 0x4E8E y las unidades siempre
+C 0x4E90 con su juego de cifras
+C 0x4E94 el castigo del de la derecha
+L 0x4E94 puntua_el_asalto  
+C 0x4E98 y el de la izquierda
+C 0x4E9B las dos tarjetas, en (0xE21E) y (0xE21F)
+C 0x4E9E quien lleva mas?
+C 0x4EA1 se ordenan: A el mayor, B el menor
+C 0x4EA4 y la tarjeta, la del que peor esta
+C 0x4EA5 la diferencia
+C 0x4EA6 con tres o mas...
+C 0x4EAA ...una falta para el mas castigado
+C 0x4EAD la tarjeta del mas castigado, otra vez
+C 0x4EAF los golpes acertados por el de la izquierda
+C 0x4EB3 y los del de la derecha
+C 0x4EB6 iguales, nada
+C 0x4EB9 quien menos acerto...
+C 0x4EBB y si no, la del otro
+C 0x4EBC ...se lleva la falta
+C 0x4EBD las dos tarjetas
+C 0x4EBF (0xE23E), del de la derecha
+C 0x4EC2 vale doble
+C 0x4EC3 a su tarjeta
+C 0x4EC6 y (0xE261), del de la izquierda
+C 0x4EC9 tambien doble
+C 0x4ECA a la suya
+C 0x4ECD las faltas de la derecha
+C 0x4ECE diez menos las faltas
+C 0x4ED2 la de la derecha, para luego
+C 0x4ED4 y lo mismo con la izquierda
+C 0x4ED9 si una quedo en diez, ya esta
+C 0x4EDD la de la derecha
+C 0x4EE0 estaba a diez?
+C 0x4EE3 y si no, suben las dos a la vez...
+C 0x4EE6 ...hasta que una llegue al diez
+C 0x4EEA y hasta que la otra tambien llegue
+C 0x4EED la de la derecha
+C 0x4EEE y las dos notas, a BCD
+C 0x4EF4 y la de la izquierda
+C 0x4EF9 la columna 26...
+C 0x4EFC ...y la 9
+C 0x4EFF el de la derecha, tocado?
+C 0x4F05 o el de la izquierda?
+C 0x4F09 ninguno: al reparto normal
+C 0x4F0B y entonces se cambian
+C 0x4F0C el tocado se queda en 00
+L 0x4F0C pinta_el_ko  
+C 0x4F10 y en la otra cifra...
+C 0x4F11 (0xE24F)
+C 0x4F17 ...la T de TKO
+C 0x4F1D la K...
+C 0x4F23 ...y la O
+C 0x4F28 (0xE21C), el acumulado del de la izquierda
+L 0x4F28 suma_las_tarjetas  
+C 0x4F2B su nota de este asalto
+C 0x4F2F en BCD
+C 0x4F32 y (0xE21D), el de la derecha
+C 0x4F39 la columna 9...
+C 0x4F40 ...y la 26
+C 0x4F45 el contador de cuadros
+L 0x4F45 prepara_el_dibujo  
+C 0x4F48 uno de cada dos
+C 0x4F4B la columna del de la derecha
+C 0x4F4E apuntada en (0xE271)
+C 0x4F51 los cuatro bytes de 0xE248...
+C 0x4F54 ...a 0xE278
+C 0x4F5F y luego 0xE25C a 0xE27C
+C 0x4F61 y el destino, 0xE27C
+C 0x4F66 el contador de cuadros
+L 0x4F66 pinta_una_figura  
+C 0x4F69 los tres de abajo
+C 0x4F6B y el bit 0 aparte
+C 0x4F6C en los impares, solo los sprites
+C 0x4F70 el sonido de la campana y demas
+C 0x4F75 palabras
+C 0x4F76 las cuatro direcciones de VRAM de 0x52BC
+C 0x4F7C la que toca
+C 0x4F7F a DE
+C 0x4F81 sin el bit 13: la misma direccion en los patrones
+C 0x4F87 la tabla del primer archivo de figuras
+C 0x4F8A el bit 0, al acarreo
+C 0x4F8B en los pares, la del boxeador
+C 0x4F8D y en los impares una de las cuatro de 0x52C9
+C 0x4F90 (0xE207)
+C 0x4F93 cuatro tablas
+C 0x4F99 y esa es la tabla
+C 0x4F9C (0xE27C), la accion copiada
+C 0x4FA1 la 0x12
+C 0x4FA5 el contador de cuadros
+C 0x4FA8 uno de cada dos
+C 0x4FAA columna 22, pixel 200...
+C 0x4FAF ...o columna 2, pixel 40
+C 0x4FB2 en (0xE27D)
+C 0x4FB7 palabras
+C 0x4FB8 la figura que toca
+C 0x4FBB y su direccion
+C 0x4FBF la direccion, para la siguiente
+C 0x4FC0 a HL, que es donde escribe
+C 0x4FC1 el primer puntero de la figura
+C 0x4FC5 el fondo, en las casillas
+C 0x4FC9 el segundo puntero
+C 0x4FCD el puntero
+C 0x4FD1 y este en los colores, sin fijar direccion
+C 0x4FD5 el tercero
+C 0x4FDA a HL
+C 0x4FDB el puntero
+C 0x4FE0 otra vez casillas
+C 0x4FE4 y el cuarto
+C 0x4FE8 el puntero
+C 0x4FEC y colores
+C 0x4FF0 detras de los cuatro punteros va la cuenta de piezas
+C 0x4FF2 donde se quedo, a (0xE278)...
+C 0x4FF9 ...con un 1 detras
+C 0x4FFB a HL
+C 0x4FFC N, las piezas moviles
+C 0x4FFE el contador de cuadros
+C 0x5001 el bit 1, al acarreo
+C 0x5003 en el turno del rival -bit 1 puesto-...
+C 0x5005 ...la figura lleva un registro mas: la pieza de la segunda vuelta
+C 0x5006 saltarse la cuenta
+C 0x5007 los registros son de tres bytes
+C 0x500C y detras hay ocho que no se leen aqui
+C 0x5012 los punteros a las piezas
+C 0x5013 el contador de cuadros
+C 0x5019 el bit 1 del contador de cuadros
+C 0x501E o media pantalla mas alla
+C 0x5021 y el bit 2
+C 0x5025 y el bit 2 la sube otras 0xC0
+C 0x502F el desplazamiento de color, a A'
+C 0x5032 el jugador: todas las piezas seguidas
+C 0x5034 el rival: (0xE207) decide que se hace con la primera pieza
+C 0x5037 el bit 4: la segunda vuelta
+C 0x503B y el bit 0: CHINA KHAN
+C 0x5040 SANCHESS y MOAI Jr.: tras la primera pieza se salta un puntero, la primera SUSTITUYE a la segunda
+C 0x5045 CHINA KHAN las pinta todas: la primera es su coleta
+C 0x5048 y en la primera vuelta la primera pieza se salta
+C 0x504A pieza por pieza
+C 0x504B el puntero de la pieza
+C 0x504E y se pinta
+C 0x5052 palabras
+C 0x5055 el desplazamiento, otra vez
+C 0x5058 y se limpia para la siguiente
+C 0x505A pieza a pieza
+C 0x505D aqui se fija la direccion de VRAM
+L 0x505D vuelca_un_guion_con_direccion  
+C 0x5060 el puerto de datos del VDP
+L 0x5060 vuelca_un_guion  
+C 0x5064 el codigo: cuantos bytes
+C 0x5065 los siete de abajo
+C 0x5067 cero, se acabo
+C 0x5069 y el bit 7 dice como
+C 0x506A compara el byte crudo con la cuenta
+C 0x506B sin el, un byte repetido
+C 0x506D con el, bytes seguidos
+C 0x506E cada uno puede cambiar de color
+C 0x5073 byte a byte
+C 0x5078 el byte a repetir
+C 0x507C los dos `nop` dan tiempo al VDP entre escrituras
+C 0x5082 y a por el siguiente codigo
+C 0x5085 (0xE278), donde se quedo pinta_una_figura
+L 0x5085 pinta_los_sprites  
+C 0x5088 la palabra que dejo apuntada
+C 0x508B sin nada apuntado, no hay sprites
+C 0x508E a HL
+C 0x508F la cuenta de piezas
+C 0x5091 la tabla de atributos
+C 0x5094 el contador de cuadros
+C 0x5097 el bit 1
+C 0x5099 la parte baja
+C 0x509C el bit 1 mueve seis sprites mas alla
+C 0x50A1 el contador de cuadros
+C 0x50A4 y el bit 2, otros seis
+C 0x50AB el desplazamiento de color, a A'
+C 0x50AF la columna de donde se pinta
+C 0x50B3 y ahi van los sprites
+C 0x50B7 (0xE274) o (0xE248)
+C 0x50BB la tabla de atributos, otra vez
+C 0x50BE la columna del de la derecha
+C 0x50C1 el contador de cuadros
+C 0x50C4 el bit 1
+C 0x50C9 en los pares se cambia de sitio...
+C 0x50CB ...y de boxeador: el de la izquierda
+C 0x50D4 y el bit 2
+C 0x50D8 seis sprites mas alla
+C 0x50DD el contador de cuadros
+C 0x50E0 el bit 2
+C 0x50E4 seis sprites mas alla
+C 0x50E7 el desplazamiento de color
+C 0x50E8 y ahi van los del otro
+C 0x50EC el puntero de la figura
+C 0x50EF con la parte alta a cero no hay figura
+C 0x50F4 la cuenta de piezas
+C 0x50F5 y sus sprites
+C 0x50F8 (0xE22D)
+C 0x50FC con algo apuntado, las nueve tiras de 0x5254
+C 0x50FE fila 14, columna 17
+C 0x5101 dos casillas
+C 0x5104 en blanco
+C 0x510B fila 7, columna 3
+C 0x510E nueve tiras
+C 0x5110 las ternas de 0x5254
+C 0x5113 el puerto de datos del VDP
+C 0x5118 cuantas casillas
+C 0x511B y donde
+C 0x511E la misma casilla, repetida
+C 0x5124 el tercer byte dice cuanto se baja
+C 0x512C la campana y el arbitro
+C 0x5130 a DE
+C 0x5131 la cuenta del arbitro
+C 0x5134 (0xE274) o (0xE248)
+C 0x5137 el puntero
+C 0x513A nada que pintar
+C 0x513D la cuenta de piezas
+C 0x513E el contador de cuadros
+C 0x5141 el bit 1, al acarreo
+C 0x5143 en el turno del rival...
+C 0x5145 ...un registro mas, el de la segunda vuelta
+C 0x5147 los registros son de tres bytes
+C 0x514C a DE
+C 0x514D el contador de cuadros
+C 0x5150 de 0 a 7
+C 0x5153 entre dos: de 0 a 3
+C 0x5155 los cuatro de 0x52C4
+C 0x515B y ese es el patron de partida
+C 0x515D la columna apuntada en (0xE271)
+C 0x5164 la pila, en su sitio
+L 0x5164 no_habia_figura  
+C 0x5166 (0xE22D)
+L 0x5166 mira_si_toca_otra_cosa  
+C 0x516A con algo apuntado, nada
+C 0x516B (0xE210)
+C 0x516F a cero, nada
+C 0x5170 y (0xE27F)
+C 0x5174 a cero, el sonido de la campana
+C 0x5178 al otro juego de registros
+L 0x5178 monta_los_sprites_de_una_figura  
+C 0x5179 el desplazamiento de color
+C 0x517A el desplazamiento, a L
+C 0x517B los tres de arriba
+C 0x517E y de vuelta a A
+C 0x517F sin paso entre registros
+C 0x5182 el desplazamiento, de vuelta a A'
+C 0x5185 el jugador: todos los registros seguidos
+C 0x5187 el rival: (0xE207) decide, igual que en 0x5034
+C 0x518A el bit 4: la segunda vuelta
+C 0x518E y el bit 0: CHINA KHAN
+C 0x5193 SANCHESS y MOAI Jr.: tras el primer registro se salta el segundo
+C 0x5198 CHINA KHAN: un sprite mas, la coleta
+C 0x519B primera vuelta: el primer registro se salta
+C 0x519E seis sprites en total...
+C 0x51A0 ...menos los que se van a pintar
+C 0x51A2 el puerto de datos del VDP
+C 0x51A6 la fila del registro
+C 0x51A7 la fila, con 0x3F de margen
+C 0x51AA y al puerto
+C 0x51AC el byte siguiente del registro
+C 0x51AD la columna del boxeador...
+C 0x51AE ...mas la del registro
+C 0x51B1 el patron, que va en A'
+C 0x51B5 cada sprite se come cuatro patrones
+C 0x51BA por debajo del patron 0x30, el color tal cual
+C 0x51BE y de los del rival solo MOAI Jr.: bits 4 y 1 de (0xE207)
+C 0x51C9 su color 4, el azul del moai...
+C 0x51CC ...se cambia por el 0x0C, verde
+C 0x51D1 y ese es el color
+C 0x51D3 al otro juego
+C 0x51D4 el paso entre registros
+C 0x51D8 al registro siguiente
+C 0x51DB sprite a sprite
+C 0x51DD y uno mas al acabar
+C 0x51DE los que sobran
+C 0x51E0 ninguno, se acabo
+C 0x51E2 la fila 0xCF, que esta fuera de la pantalla
+C 0x51E4 cuatro bytes por sprite...
+C 0x51F0 ...y el resto, aparcados
+C 0x51F3 (0xE274)
+L 0x51F3 elige_el_bloque_de_registros  
+C 0x51F6 el contador de cuadros
+C 0x51FB uno de cada cuatro se queda con ese...
+C 0x51FC ...y los demas con (0xE248)
+C 0x51FF al otro juego de registros
+L 0x51FF prepara_la_cuenta  
+C 0x5200 el contador de cuadros
+C 0x5203 de 0 a 7
+C 0x5205 entre dos
+C 0x5207 los cuatro de 0x52C5
+C 0x520D el patron de partida
+C 0x520F y la columna de (0xE27D)
+C 0x5213 la tabla de nombres, fila 8
+C 0x5215 el puerto de datos del VDP
+C 0x521B ocho filas
+C 0x521F el nibble alto: donde empieza
+C 0x5226 de 8 en adelante, esa fila se salta
+C 0x522A la columna
+C 0x522F el nibble bajo: cuantas casillas
+C 0x5233 esas van al patron
+C 0x5234 el patron
+C 0x5235 correlativas
+C 0x523A y sigue por donde iba
+C 0x523C la casilla siguiente
+C 0x523E la fila de abajo
+C 0x5243 ocho veces
+C 0x5246 (HL) a HL, que es lo que hacen todas las tablas de punteros
+L 0x5246 saca_la_palabra  
+C 0x526F el contador de cuadros
+L 0x526F saca_el_byte_con_el_color_cambiado  
+C 0x5272 el bit 1
+C 0x5276 (0xE207)
+C 0x5279 el bit 4
+C 0x527D los dos de abajo
+C 0x527F solo con el 2: el archivo del moai, o sea MOAI Jr.
+C 0x5283 el byte
+C 0x5284 el fondo
+C 0x5287 el 4...
+C 0x528B ...pasa a 0x0C
+C 0x528D y la tinta
+C 0x5290 el 4...
+C 0x5296 y se juntan
+C 0x5298 el byte, sin tocar
+L 0x5298 saca_el_byte_tal_cual  
+C 0x529A aqui se fija la direccion de VRAM
+L 0x529A vuelca_un_guion_de_pieza_con_direccion  
+C 0x529D el puerto de datos del VDP
+L 0x529D vuelca_un_guion_de_pieza  
+C 0x52A1 el codigo: cuantos bytes
+C 0x52A2 los siete de abajo
+C 0x52A4 cero, se acabo
+C 0x52A6 y el bit 7 dice como
+C 0x52A8 el bit 7, al acarreo
+C 0x52A9 con el puesto, bytes seguidos
+C 0x52AB sin el, la misma repetida
+C 0x52B0 el byte a repetir
+C 0x52B3 `outi` va con HL, asi que se cambian
+C 0x52B4 dos bytes por vuelta
+C 0x52B9 y se devuelven
+C 0x52CF (0xE283), la marca de que ya sono
+L 0x52CF toca_la_campana  
+C 0x52D3 sin poner todavia?
+C 0x52D4 con ella puesta, se sigue con lo de despues
+C 0x52D6 (0xE210)
+C 0x52DC y (0xE27F)
+C 0x52E0 a cero, todavia no
+C 0x52E1 (0xE1FF)
+C 0x52E5 con algo, tampoco
+C 0x52E6 y con un sonido sonando...
+C 0x52EA ...se espera a que acabe
+C 0x52EB la marca, puesta
+C 0x52ED sesenta cuadros a los dos boxeadores
+C 0x52F5 y un 4 en (0xE26D)
+C 0x52FA y un 1 en (0xE12B)
+C 0x5300 (0xE25A), el temporizador del de la izquierda
+L 0x5300 ya_sono_la_campana  
+C 0x5303 por debajo de 0x10...
+C 0x5307 ...se apunta un 1 en (0xE22D)
+C 0x530C con alguien en el suelo, nada
+C 0x5311 el contador de cuadros
+C 0x5314 uno de cada 16
+C 0x5317 (0xE26D)
+C 0x531A a cero...
+C 0x531E ...se pone a 4
+C 0x5321 y si vale 4...
+C 0x5324 ...sube a 5
+C 0x5326 el contador de cuadros
+L 0x5326 pinta_al_arbitro  
+C 0x5329 uno de cada 32
+C 0x532C (0xE140), que alterna entre 0 y 1
+C 0x5330 y cambia
+C 0x5333 y solo con el sonido 0x53 sonando, que es el de la cuenta
+C 0x5339 (0xE211)
+C 0x533C su bit 0
+C 0x533F el contador de cuadros
+C 0x5342 el bit 6 reparte los dos dibujos
+C 0x5345 uno de cada dos, al otro lado
+C 0x534C (0xE258), el de la izquierda
+C 0x5350 sin tocar, se mira el otro
+C 0x5352 fila 1, columna 16
+C 0x5355 el guion por filas de 0x680C
+C 0x535B (0xE140) elige uno de los dos guiones cortos
+C 0x5361 fila 4, columna 18
+C 0x5367 y el otro va con el contrario
+C 0x536F fila 3, columna 25
+C 0x5375 (0xE235)
+L 0x5375 mira_al_de_la_derecha  
+C 0x5379 sin tocar, nada
+C 0x537A el otro dibujo grande
+L 0x537A pinta_al_arbitro_al_otro_lado  
+C 0x537D (0xE140), igual que arriba
+C 0x5383 fila 4, columna 9
+C 0x5389 y el contrario
+C 0x5391 fila 3, columna 2
+C 0x5397 fila 1, columna 0
+L 0x5397 el_arbitro_a_la_izquierda  
+C 0x539A el guion por filas de 0x67C8
+C 0x539D sin desplazar
+L 0x539D pinta_por_filas  Guion por filas: 0xFF baja una fila, 0x00 acaba, y B desplaza el codigo de casilla
+C 0x539F el sonido que suena
+C 0x53A2 con el sonido de la cuenta...
+C 0x53A6 el contador de cuadros
+C 0x53A9 y su bit 5
+C 0x53AD ...las casillas se desplazan 0x2A
+C 0x53AF el puerto de datos del VDP
+C 0x53B3 una fila mas abajo
+C 0x53BB la casilla
+C 0x53BF 0xFF baja una fila
+C 0x53C3 y las demas van con su desplazamiento
+C 0x53C8 (0xE140)
+L 0x53C8 elige_guion_corto  
+C 0x53C9 palabras
+L 0x53C9 elige_guion_corto_con_a  
+C 0x53CA los dos punteros de 0x53D5
+C 0x53D3 y el guion, a DE
+C 0x53E6 (0xE216), lo que le entro al de la derecha
+L 0x53E6 aplica_los_golpes_encajados  
+C 0x53EA y se vacia
+C 0x53EC su castigo esta en (0xE218)
+C 0x53F1 (0xE217), lo del de la izquierda
+C 0x53F7 y el suyo en (0xE21A)
+C 0x53F9 sin tocar DE ni HL
+L 0x53F9 suma_castigo  
+C 0x5401 el nivel
+L 0x5401 suma_castigo_de_verdad  
+C 0x5402 el 8 es el tope, y no se pasa de ahi
+C 0x5405 por debajo del 5...
+C 0x5407 ...el tope es 0x10
+C 0x540B y del 5 al 7 sale de la tabla
+C 0x5417 el tope, a C
+C 0x5418 lo acumulado
+C 0x5419 mas lo que entra
+C 0x541C si no se ha ido por debajo de cero
+C 0x541F el nivel
+C 0x5421 ya a cero, no baja mas
+C 0x5423 y si no, un nivel menos
+C 0x5424 con su tope
+C 0x5427 por debajo del 5, el 0x10 de siempre
+C 0x5435 lo acumulado
+C 0x5436 lo que sobraba, en negativo
+C 0x543A y se cuenta desde el tope del nivel de abajo
+C 0x543E lo acumulado
+C 0x543F llega al tope?
+C 0x5440 no, y ahi se queda
+C 0x5441 si: se le quita el tope...
+C 0x5443 ...y sube un nivel
+C 0x5448 las 22 casillas de 0x54A1...
+L 0x5448 pinta_las_barras  
+C 0x544B ...a 0xE2B0
+C 0x5454 desde el principio
+C 0x545A el castigo del de la izquierda
+C 0x545D y su parpadeo en 0xE2B6
+C 0x5463 y ahora desde el final
+C 0x5468 el castigo del de la derecha
+C 0x5471 fila 22, columna 5
+C 0x5474 las 22
+C 0x547A sin castigo, entera
+L 0x547A come_casillas_de_la_barra  
+C 0x547C del nivel 8...
+C 0x5480 ...no se pasa
+C 0x5483 por debajo del 6, sin parpadeo
+C 0x5489 el contador de cuadros
+C 0x548C y su bit 4 lo hace parpadear
+C 0x5490 dos casillas mas alla
+C 0x5493 las dos que avisan
+C 0x5498 tantas casillas como el nivel
+C 0x5499 borradas
+C 0x549B y de una en una o hacia atras, segun C
+C 0x54B7 el contador de cuadros
+L 0x54B7 pinta_al_de_la_izquierda  
+C 0x54BA uno de cada dos
+C 0x54BD su columna...
+C 0x54C0 ...a (0xE271)
+C 0x54C3 los cuatro de 0xE274...
+C 0x54C6 ...a 0xE278
+C 0x54D1 y su accion, columna y pixel
+C 0x54D7 tres bytes
+C 0x54DC a la zona de trabajo
+C 0x54DE y ahi se pinta
+C 0x54E4 lo de antes, de vuelta
+C 0x54E9 y los otros cuatro tambien
+C 0x54EC aqui se fija la direccion de VRAM
+L 0x54EC pinta_una_pieza_con_direccion  
+L 0x54F1 pinta_una_pieza  
+C 0x54F2 32 bytes por pieza
+C 0x54F4 el puerto de datos del VDP
+C 0x54F8 el byte
+C 0x54F9 el cero es la marca de hueco
+C 0x54FC y los demas van tal cual
+C 0x54FE byte a byte
+C 0x5503 el byte siguiente dice cuantos
+C 0x5506 tantos ceros
+C 0x5508 el hueco cuenta como bytes escritos
+C 0x5509 hasta acabar el hueco
+C 0x550E (0xE26E)
+L 0x550E pinta_la_campana  
+C 0x5512 con algo, nada
+C 0x5514 (0xE26D)
+C 0x5516 el 5...
+C 0x551B ...pone el bit 0 de (0xE26E)
+C 0x551E palabras
+C 0x5520 las parejas de 0x68A8
+C 0x5526 los dos bytes...
+C 0x552A ...a DE
+C 0x552C (0xE26C) dice donde
+C 0x552E fila 0 de la tabla de nombres
+C 0x5530 el puerto de datos del VDP
+C 0x5534 siete filas
+C 0x553A de seis casillas
+C 0x5542 y una fila mas abajo
+C 0x554B R1 sin el bit 6: la pantalla, apagada
+L 0x554B monta_el_combate  
+C 0x5554 la fuente
+C 0x555A el borde
+C 0x5560 y lo que sigue
+C 0x5566 el guion gordo del cuadrilatero
+C 0x556C que sigue por donde acabo
+C 0x5572 patrones
+C 0x5575 la cola de 0x6632
+C 0x557B y lo que sigue
+C 0x5581 (0xE207), el rival
+C 0x5584 con el bit 4 puesto...
+C 0x5588 ...tres mas
+C 0x558A de 0 a 15
+C 0x558C palabras
+C 0x558D los seis punteros de 0x5661
+C 0x5593 su nombre
+C 0x5597 fila 1, columna 2
+C 0x559D fila 1, columna 23
+C 0x55A0 y "RYU", el del jugador
+C 0x55A6 el guion de 0x6710
+C 0x55A9 fila 2, columna 16
+C 0x55AF el reparto de colores
+C 0x55B2 (0xE208)
+C 0x55B5 fila 18, columna 26
+C 0x55BB y el asalto al lado
+C 0x55BE (0xE21C), lo que lleva sumado el de la izquierda
+C 0x55C1 fila 20, columna 26
+C 0x55C7 y (0xE21D), el de la derecha
+C 0x55CA fila 20, columna 9
+C 0x55D0 (0xE202), el tope de golpes
+C 0x55D3 tres...
+C 0x55D5 (0xE206), lo duro que juega
+C 0x55D8 por debajo de 7...
+C 0x55DC ...dos, y por debajo de 0x0F...
+C 0x55E1 ...uno
+L 0x55E3 borra_la_zona_de_trabajo  
+C 0x55EC y un 3 en (0xE1FF)
+C 0x55F1 columna 2, pixel 40 para el de la izquierda
+C 0x55F7 columna 22, pixel 200 para el de la derecha
+C 0x55FD fila 0 en (0xE26C), donde empieza la campana
+C 0x5602 (0xE210), el asalto
+C 0x5605 uno mas, en ASCII
+C 0x5608 fila 18, columna 10
+C 0x560E los cinco de 0x561F...
+C 0x5611 ...a 0xE211
+C 0x5619 y R1 otra vez con el bit 6: se enciende
+C 0x5624 aqui se fija la direccion
+L 0x5624 descomprime_cambiando_el_color  
+C 0x5627 el puerto de datos del VDP
+C 0x562B el codigo
+C 0x562C los siete de abajo
+C 0x562E cero, se acabo
+C 0x5630 y el byte entero
+C 0x5631 con el bit 7 puesto, bytes seguidos
+C 0x5634 byte a byte
+C 0x5635 cada uno con su cambio de color
+C 0x5638 y al puerto
+C 0x563F y si no, el mismo repetido
+C 0x5643 los dos `nop` dan tiempo al VDP
+C 0x5645 y al puerto
+C 0x5649 y a por el siguiente codigo
+C 0x564C el byte
+L 0x564C cambia_el_color_6_por_el_9  
+C 0x564D el fondo
+C 0x5650 el 6...
+C 0x5654 ...pasa a 9
+C 0x5656 y la tinta
+C 0x5659 el 6...
+C 0x565D ...pasa a 9
+C 0x565F y se juntan
+C 0x56B4 con nadie en el suelo, nada
+L 0x56B4 apaga_la_campana  
+C 0x56B9 el contador de cuadros
+C 0x56BC uno de cada 16
+C 0x56BF y se quita el bit 1 de (0xE26D)
+C 0x56C5 los sprites del jugador
+L 0x56C5 lleva_el_asalto  
+C 0x56C8 (0xE211)
+C 0x56CB su bit 0
+C 0x56CC (0xE1FF), el paso en que va
+C 0x56CF con el bit puesto, otra cosa
+C 0x56D2 y con el paso empezado, tampoco
+C 0x56D5 el paso 1
+C 0x56D9 y a mirar quien esta en el suelo
+C 0x56DA (0xE22C), el que cuenta la caida
+C 0x56DE a cero, nadie en el suelo
+C 0x56E1 el 4...
+C 0x56E5 ...y (0xE23E) o (0xE261) a 3
+C 0x56EC o (0xE261)
+C 0x56F3 de 0x0B en adelante...
+C 0x56F7 ...se salta al 0x0C, que acaba la cuenta
+C 0x56FB la accion del de la izquierda
+C 0x56FE la 0x10, caer
+C 0x5702 o la 0x0D
+C 0x5706 y la del de la derecha
+C 0x5711 un 5 en (0xE26D)
+C 0x5716 (0xE24B) a cero
+C 0x571A y suena la campana
+C 0x571F (0xE24F)
+C 0x5723 con algo, no se cuenta
+C 0x5725 el numero de la cuenta
+C 0x5727 los diez de 0x5950
+C 0x572D el sonido que le toca
+C 0x5731 y uno mas
+C 0x5732 con el bit 1 de (0xE26D) puesto
+L 0x5737 baja_los_temporizadores  
+C 0x5738 (0xE258), el del de la izquierda
+C 0x573B ya a cero?
+C 0x573E no: uno menos
+C 0x573F (0xE211)
+C 0x5742 con su bit 1, nada mas
+C 0x5747 y entonces (0xE257)
+C 0x5749 con algo, se acaba aqui
+C 0x574B (0xE235), el del de la derecha
+C 0x574E ya a cero?
+C 0x5751 uno menos
+C 0x5752 (0xE211)
+C 0x5755 con su bit 1, nada mas
+C 0x575A y entonces (0xE234)
+C 0x575C con algo, se acaba aqui
+C 0x575E las tarjetas, al dia
+L 0x575E baja_el_reloj  
+C 0x5761 (0xE211)
+C 0x5764 con su bit 1, el reloj no corre
+C 0x5768 las unidades de segundo
+C 0x576C la cifra
+C 0x576E una menos...
+C 0x5771 ...en BCD
+C 0x5773 y de vuelta a ASCII
+C 0x5776 si quedo en '0', puede que se acabe
+C 0x577A y si dio la vuelta a '9'...
+C 0x577E ...se lleva una de las decenas
+C 0x5782 una menos
+C 0x5784 mientras no den la vuelta, se sigue
+C 0x5786 y al pasar de '0' vuelven a '5': sesenta segundos
+C 0x578D (0xE212), los minutos
+C 0x5790 a '0' no quedan mas
+C 0x5794 las decenas
+C 0x5795 y a los minutos
+C 0x5797 y un minuto menos
+C 0x5798 las cuatro casillas...
+L 0x5798 pinta_el_reloj  
+C 0x579B ...de 0xE212...
+C 0x579E ...a la fila 1, columna 14
+C 0x57A4 las decenas...
+L 0x57A4 mira_si_se_acabo_el_tiempo  
+C 0x57A5 ...tambien a '0'?
+C 0x57A8 y los minutos
+C 0x57AA ...tambien?
+C 0x57AD se pinta el 0:00
+C 0x57B0 (0xE210), el asalto
+L 0x57B0 acaba_el_asalto  
+C 0x57B3 su bit 1
+C 0x57B6 ya estaba puesto
+C 0x57B8 se pone en (0xE211)
+C 0x57BA (0xE258)...
+C 0x57BF ...y (0xE235) a cero
+C 0x57C4 el bit 0 de (0xE211)
+C 0x57C7 y un asalto mas
+C 0x57C8 se puntua
+C 0x57CB el paso 8
+C 0x57D0 y un 1 en (0xE12B)
+C 0x57D8 la accion 0x12 al que toque
+L 0x57D8 pon_la_accion_0x12  
+C 0x57DA en (0xE26D)
+L 0x57DA suena_la_campana  
+C 0x57DE y (0xE26E) a cero
+C 0x57E3 el sonido que suena
+L 0x57E3 espera_al_sonido  
+C 0x57E6 el 0x1F...
+C 0x57EA ...con (0xE311) a 0x20
+C 0x57F1 (0xE24E)
+C 0x57F7 mientras corra, nada
+C 0x57F9 y al acabar, un 1 en (0xE12B)
+C 0x57FE la accion del de la derecha
+L 0x57FE mira_quien_esta_en_el_suelo  
+C 0x5801 la 0x10, caer
+C 0x5804 y la del de la izquierda
+C 0x580A (0xE284), que solo entra una vez
+C 0x5811 y se echa el cerrojo
+C 0x5812 (0xE257), el de la izquierda
+C 0x5816 tocado, el 2
+C 0x581A (0xE234), el de la derecha
+C 0x581E tocado, el 3
+C 0x5822 (0xE210), el asalto
+C 0x5825 solo en el tercero
+C 0x5829 la campana, a la fila 0
+C 0x582E (0xE21C) contra (0xE21D)
+C 0x5833 columna 5, pixel 64
+C 0x5836 para el de la izquierda
+C 0x5839 y la accion del de la derecha
+C 0x583C y la 3
+C 0x583E gana el de la derecha
+C 0x5840 columna 19, pixel 176
+C 0x5843 para el de la derecha
+C 0x5846 y la accion del de la izquierda
+C 0x584B gana el de la izquierda
+C 0x584D empate
+C 0x5850 (0xE280), lo ultimo que sono
+L 0x5850 pon_el_sonido_final  
+C 0x5854 el 0x53 ya esta puesto
+C 0x5858 con algo sonando, se espera
+C 0x585D y con (0xE12B) tambien
+C 0x5862 el 0x53, la cuenta
+C 0x5868 (0xE234)...
+C 0x586E ...o (0xE257)
+C 0x5874 (0xE210), el asalto
+C 0x5877 el tercero
+C 0x587B en (0xE270)
+L 0x587B para_a_los_dos  
+C 0x587E la accion del de la derecha
+C 0x5882 la 0x12...
+C 0x5886 ...o la 0x0D se dejan
+C 0x588A y a las demas, la 0x11
+C 0x588C la del de la izquierda
+C 0x5898 igual
+C 0x589A (0xE1FF)
+L 0x589A elige_la_escena_siguiente  
+C 0x589E con algo, solo el marcador
+C 0x58A1 (0xE22C)
+C 0x58A4 la campana
+C 0x58A7 y las tarjetas, en blanco
+C 0x58AA la escena de ahora
+C 0x58AD la 2, la demostracion...
+C 0x58AF ...vuelve a la 7
+C 0x58B3 (0xE234), el de la derecha
+C 0x58B7 tocado, la 6
+C 0x58BB (0xE257), el de la izquierda
+C 0x58C1 (0xE210), el asalto
+C 0x58C4 antes del tercero...
+C 0x58C6 ...la 0x0A
+C 0x58CA y en el tercero, a cero
+C 0x58CE (0xE21C) contra (0xE21D)
+C 0x58D4 el que menos puntos lleva, la 6
+C 0x58D8 el bit 0 de las banderas: con dos jugando...
+C 0x58DE ...la 8
+C 0x58E0 y esa es la escena
+C 0x58E4 la 8
+C 0x58E8 (0xE207), el rival
+C 0x58EB los dos de abajo
+C 0x58ED solo con el 2
+C 0x58F0 (0xE257)
+C 0x58F9 (0xE102), la fila del primero
+C 0x58FD a 0xB4 no se baja mas
+C 0x5901 doce
+C 0x5904 a 0x9C...
+C 0x5908 ...seis
+C 0x590C la fila...
+C 0x590D ...doce pixeles mas abajo
+C 0x5910 y el registro siguiente
+C 0x5916 el sonido 0xA5
+C 0x591A la escena 6...
+C 0x591D ...suena el 0xA8
+C 0x5922 el sonido 0x56
+L 0x5922 suena_la_campana_y_pinta  
+C 0x5927 un 0x0C en (0xE22C)
+L 0x5927 pon_la_cuenta_a_doce  
+C 0x592C fila 1, columna 16
+L 0x592C pinta_al_arbitro_en_medio  
+C 0x592F el guion por filas de 0x680C
+C 0x5935 y el otro a la izquierda
+C 0x5938 el color 0x58
+L 0x5938 pinta_los_tres_sprites  
+C 0x593A los tres registros de 0xE100
+L 0x593A pinta_los_tres_sprites_con_el_color_de_c  
+C 0x593E tres
+C 0x5940 el color, en su sitio
+C 0x5941 cuatro bytes por registro
+C 0x5947 la tabla de sprites, sprite 12
+C 0x594B doce bytes
+C 0x595A la fila 0xCF, fuera de la pantalla
+L 0x595A pinta_la_cuenta  
+C 0x595C (0xE22C)
+C 0x5960 por debajo de 2 no hay cuenta
+C 0x5963 el 0x0C la acaba...
+C 0x5967 ...y se borra
+C 0x596B el numero, a E
+C 0x596C (0xE26E)
+C 0x596F con algo, nada
+C 0x5971 (0xE26C), donde esta la campana
+C 0x5974 sesenta casillas mas arriba
+C 0x5978 la tabla de nombres
+C 0x597A el numero
+C 0x597B desde cero
+C 0x597C a BCD
+C 0x597F y se pinta
+C 0x5982 la columna
+C 0x5983 de 0 a 31
+C 0x5985 por ocho: el pixel
+C 0x5988 menos ocho
+C 0x598A el patron 0x25
+C 0x598C los registros de sprite, en 0xE150
+C 0x5990 el patron
+C 0x5992 la fila
+C 0x5993 el segundo va ocho pixeles mas alla
+C 0x5997 columna 0xC0
+C 0x599A color 1
+C 0x599D el mismo patron
+C 0x599F (0xE22C)
+C 0x59A2 en el 0x0B...
+C 0x59A7 ...ocho pixeles mas
+C 0x59A9 la fila
+C 0x59AB columna 0xC4
+C 0x59AE color 1
+C 0x59B1 la tabla de sprites, sprite 30
+C 0x59B4 ocho bytes
+C 0x59BA el 0x10 son dos cifras
+L 0x59BA pinta_la_cifra_de_la_cuenta  
+C 0x59BF y una sola con las casillas de 0x30
+C 0x695A mientras se monta, sin interrupciones
+L 0x695A pide_un_sonido  
+C 0x695C la escena
+C 0x695F en la 2, la demostracion, no suena nada
+C 0x6980 ...una sola voz
+C 0x6981 la tercera
+C 0x6985 el estado de la primera
+C 0x6986 seis bits
+C 0x6989 el 0x16 exacto...
+C 0x698D ...con el 0x13 pedido se deja
+C 0x6992 y si no, la tercera se calla
+C 0x6996 y suena el pedido
+C 0x699B el pedido
+C 0x699E contra el que suena
+C 0x699F con menos numero no se cuela: el numero es la prioridad
+C 0x69A1 palabras
+C 0x69A2 la tabla de guiones de 0x6BBC
+C 0x69A8 al principio del bloque de la voz
+C 0x69AA el contador, a uno
+C 0x69AD y la duracion tambien
+C 0x69B0 el numero, que queda de estado
+C 0x69B2 el puntero del guion
+C 0x69B8 cinco bytes mas alla
+C 0x69BE las vueltas del repetidor, a cero
+C 0x69C4 las voces de un sonido van seguidas en la tabla
+C 0x69C5 una, dos o tres
+C 0x69C7 lo que se guardo al entrar
+C 0x69CA y se sueltan las interrupciones
+L 0x69CC repite_un_trozo  
+C 0x69CD cuantas vueltas lleva
+C 0x69D1 contra las que pide el guion
+C 0x69D2 si ya estan hechas, se sigue de largo
+C 0x69DB y si no, se vuelve a la direccion que trae el guion
+C 0x69E7 dos bytes de la orden
+C 0x69EA la cuenta se reinicia
+C 0x69F0 una nota mas
+C 0x69F5 la copia del registro 7
+L 0x69F5 enciende_o_apaga_el_ruido  
+C 0x69F9 c es 1, 3 o 5: la voz
+C 0x6A02 con D a uno...
+C 0x6A05 el bit se quita y el ruido suena
+C 0x6A09 ...el bit se pone y el ruido calla
+L 0x6A0A escribe_el_mezclador  
+C 0x6A0E el registro 7 del PSG es el mezclador
+C 0x6A13 primero el mezclador, tal como quedo
+L 0x6A13 suena_el_cuadro  
+C 0x6A19 la voz A, que en el PSG es el registro 1
+C 0x6A1B y su bloque de catorce bytes
+C 0x6A20 tres voces
+C 0x6A22 catorce bytes de una a otra
+C 0x6A26 si la voz esta callada...
+C 0x6A2C ...se apaga
+C 0x6A31 y si no, suena
+C 0x6A34 c va 1, 3, 5: son los registros de periodo de las tres voces
+C 0x6A37 y ix salta al siguiente bloque
+C 0x6A3C el bit 6 del estado
+L 0x6A3C calla_el_ruido_si_lo_pide_el_estado  
+C 0x6A3E apagar
+C 0x6A43 el estado de la voz
+L 0x6A43 sigue_el_guion  
+C 0x6A47 con el bit 7 puesto, la envolvente
+C 0x6A4A el 0x1F espera...
+C 0x6A4E ...a que el cuadro anterior haya salido
+C 0x6A53 la nota sigue sonando: solo baja el contador
+C 0x6A57 el puntero del guion
+L 0x6A57 paso_del_guion  
+C 0x6A5D el byte
+C 0x6A5E 0xFE: repetir un trozo
+C 0x6A66 con el bit 7 puesto, lo que viene es una orden larga
+C 0x6A6D el 0x20 monta la envolvente del PSG
+C 0x6A72 un cuadro de ataque
+C 0x6A77 el registro 12, la parte alta del periodo
+C 0x6A7F el 11, la baja
+C 0x6A87 y el 13, la forma
+C 0x6A91 y detras, la duracion
+C 0x6A97 el nibble alto
+C 0x6A99 el 0x2n cambia la duracion de base
+C 0x6A9E la nueva duracion
+C 0x6AA0 en +1
+C 0x6AA3 y sigue el byte de despues
+C 0x6AA5 el byte, guardado
+C 0x6AA6 el nibble alto
+C 0x6AA8 0x1n: el ruido
+C 0x6AAC su periodo
+C 0x6AAF por dos
+C 0x6AB1 el registro 6 del PSG es el periodo del ruido
+C 0x6AB6 encender
+C 0x6AB8 y la voz entra en el mezclador
+C 0x6ABC y sigue el byte de despues
+C 0x6ABD el cero es un silencio
+C 0x6AC0 todo a cero
+C 0x6AC5 el nibble alto es el semitono
+C 0x6AC8 lo que queda es el desplazamiento
+C 0x6ACB y detras va el segundo byte de la nota
+C 0x6ACC el guion avanza
+C 0x6AD0 se escribe el periodo en el PSG
+C 0x6AD3 el nibble alto de la nota
+C 0x6AD4 el nibble bajo, bajado
+C 0x6AD8 lo que queda de ataque
+C 0x6ADD al acabarlo, 0x10 mas de volumen
+C 0x6AE2 el volumen, sin mas
+L 0x6AE2 arranca_la_nota  
+C 0x6AE3 la duracion de base
+C 0x6AE9 y tres mas para la bajada
+C 0x6AF1 apagar el ruido
+L 0x6AF1 calla_la_voz  
+C 0x6AF6 y a cero todo
+C 0x6AF7 el estado, a cero
+C 0x6AFA y las dos cuentas tambien
+C 0x6B00 volumen cero
+C 0x6B03 la nota se acaba
+L 0x6B03 envolvente  
+C 0x6B06 al llegar a cero, el guion sigue
+C 0x6B09 el volumen baja
+C 0x6B0F hasta el sostenido
+C 0x6B14 por debajo de 3 ya no
+C 0x6B19 uno mas, que va al doble
+C 0x6B1C el volumen de ahora
+C 0x6B1F uno menos cada vez
+C 0x6B20 y por debajo de cero, nada
+C 0x6B25 c es 1, 3 o 5
+L 0x6B25 escribe_el_volumen  
+C 0x6B26 una rotacion y sumar 0x88 los convierte en los registros 8, 9 y 10, que son los tres volumenes: un truco para no llevar tabla
+C 0x6B29 el volumen, en E
+C 0x6B2D el byte
+L 0x6B2D orden_larga  
+C 0x6B2E el nibble alto
+C 0x6B30 0xDn fija el paso del volumen
+C 0x6B37 en +0x0A
+C 0x6B3B y sigue
+C 0x6B3C 0xFn, el sostenido
+C 0x6B42 en +6
+C 0x6B47 0xEn
+C 0x6B4D con el bit 3, el desafine...
+C 0x6B51 ...en +0x0C, y se vuelve a mirar
+C 0x6B57 y sin el, la octava
+C 0x6B5C y lo que queda es cuantas veces se suma el paso del volumen
+C 0x6B5F el paso
+C 0x6B62 ninguna vez, el paso tal cual
+C 0x6B64 de ahi sale el volumen de arranque
+C 0x6B69 en +1
+C 0x6B6C y detras, ya, la nota
+C 0x6B6D el guion avanza
+C 0x6B70 el nibble alto: el semitono
+C 0x6B76 guardado
+C 0x6B77 el semitono 0x0C deja el volumen a cero: es el silencio
+C 0x6B7B y si no, el sostenido
+C 0x6B7E el volumen de arranque
+C 0x6B81 y a sonar
+C 0x6B84 el semitono
+C 0x6B85 la tabla de periodos de 0x6BB2
+C 0x6B8B el periodo de esa nota, en la octava mas alta
+C 0x6B8E y la octava
+C 0x6B95 doblar el periodo es bajar una octava exacta
+C 0x6B98 el desafine
+L 0x6B98 pon_el_periodo  
+C 0x6B9E con esto se le suma uno, para desafinar a proposito
+C 0x6B9F c es el registro alto del periodo
+L 0x6B9F escribe_las_dos_mitades_del_tono  
+C 0x6BA4 el mismo registro
+C 0x6BA5 y c-1 el bajo
+C 0x6BAA el guion avanza un byte
+L 0x6BAA avanza_el_guion  
+C 0x6BAB y queda apuntado
+C 0x6F59 (0xE111), la espera
+L 0x6F59 anda_hacia_el_cuadrilatero  
+C 0x6F5D ya a cero?
+C 0x6F60 mientras corra, quieto
+C 0x6F62 (0xE112), la columna
+C 0x6F63 dos pixeles...
+C 0x6F65 la columna
+C 0x6F66 ...hasta la 0x72
+C 0x6F6A (0xE110), las vueltas
+C 0x6F6C una mas
+C 0x6F6E a la cuarta ya no se para
+C 0x6F74 y si no, se vuelve dos pixeles
+C 0x6F76 el primer guion
+C 0x6F78 24 cuadros de espera
+C 0x6F7A las vueltas impares...
+C 0x6F7D ...van con el segundo guion
+C 0x6F7F y 48 de espera
+C 0x6F81 con el sonido 0x5C
+C 0x6F86 el guion que toca
+C 0x6F87 la espera
+C 0x6F8B la columna 0xE0 es el final
+C 0x6F8F se apunta en (0xE27F)
+C 0x6F92 el sonido 0x2B, el silencio
+C 0x6F97 la columna...
+C 0x6F9B ...y las vueltas, a cero
+C 0x6F9C y el paso 1 en (0xE1FF)
+C 0x6FA0 el guion 3
+C 0x6FA4 el sonido que suena
+C 0x6FA7 el 0x19 ya esta puesto
+C 0x6FAB y si no, se pide
+C 0x6FB0 el guion 0...
+C 0x6FB1 el bit 4 de la columna alterna los dos guiones del paso
+C 0x6FB6 la tabla de guiones de 0x7013
+C 0x6FB9 el que toca...
+C 0x6FBA ...contado de dos en dos
+C 0x6FBF y su direccion
+C 0x6FC2 los registros de sprite, en 0xE114
+C 0x6FC7 veintidos bytes
+C 0x6FC9 a la fila 0xCF, o sea aparcados
+C 0x6FD0 la columna de ahora
+C 0x6FD4 el guion
+C 0x6FD9 la fila, con 0x78 de margen
+C 0x6FDE la columna del guion...
+C 0x6FDF ...mas la de ahora
+C 0x6FE3 el patron
+C 0x6FE7 y el color
+C 0x6FED los registros montados
+C 0x6FEE la tabla de sprites, sprite 20
+C 0x6FF1 veintidos bytes
+C 0x6FF7 (0xE110)
+L 0x6FF7 pinta_la_marca_del_asalto  
+C 0x6FFA su bit 0
+C 0x6FFC (0xE210), el asalto
+C 0x7000 contado desde cero
+C 0x7002 palabras
+C 0x7003 las dos parejas de 0x7011
+C 0x7009 dos casillas
+C 0x700C fila 14, columna 17
+C 0x704C las cuatro casillas de 0x7082
+L 0x704C pinta_las_figurillas  
+C 0x704F (0xE12B), el paso
+C 0x7053 ya a cero?
+C 0x7054 a cero, nada
+C 0x7055 uno mas
+C 0x7056 en el 1 se pintan
+C 0x7059 y en el 4...
+C 0x705C ...se acaba
+C 0x705E con el sonido 0x1F
+C 0x7063 y las otras cuatro casillas
+C 0x7066 fila 18, columna 17
+C 0x7069 dos casillas
+C 0x706C la primera
+C 0x7070 0x21 mas alla
+C 0x7075 y 0x20 mas
+C 0x7077 donde toca
+L 0x7077 pinta_cuatro_casillas  
+C 0x707A una casilla mas
+C 0x4085 0xFF: se acabo
+C 0x4087 0xFE: cambia de sitio y vuelve a leer la direccion
+C 0x40B2 modo 1: la interrupcion entra por 0x0038 y de ahi a H.KEYI
+C 0x4165 R4 = 0x07: los patrones en 0x2000
+C 0x4739 de 0x09 a 0x0C, el bloque de 0x49BC
+C 0x4519 lo anterior queda en 0xE041
+C 0x456A la tabla de nombres, 0x3800 en 14 bits
+C 0x459B patrones, casilla 0x30
+C 0x45EE cuenta cero, o sea una marca: 0x00 o 0x80
+C 0x45EF 0x80 cambia el destino en la VRAM
+C 0x4738 HL a (0xE227)
+C 0x473D de 9 a 0x0C, andar
+C 0x475A y el otro, en (0xE226)
+C 0x47C7 (0xE207), que 0x42F5 deja en 0, 1 o 0x10 segun la opcion del menu
+C 0x4844 0x14, 0x01 y 0x03...
+C 0x48AF (0xE272) el de la izquierda, (0xE273) el de la derecha
+C 0x48E2 el temporizador, en (0xE227)
+C 0x4909 (0xE226)
+C 0x4A75 (0xE26A)
+C 0x4A92 dos golpes a (0xE26A)
+C 0x4ADD ...o la rampa de 0x4DDE, que baja de 0x4C a 0x0C
+C 0x4B04 (0xE204)
+C 0x4B06 hay algo en (0xE204)?
+C 0x4B1E (0xE204) tiene que valer 1
+C 0x4B2A ...y un 0x0A en (0xE26A)
+C 0x4BB9 0x55...
+C 0x4BBC ...o 0x54
+C 0x4BEF y (0xE204) sube uno
+C 0x4C98 y (0xE264)
+C 0x5016 la tabla de sprites, en 0x3800+0x2000
+C 0x5294 ...pasa a 0x0C
+C 0x53BC 0x00 acaba
+C 0x5457 casilla 0x62, de una en una
+C 0x5465 casilla 0x63, hacia atras
+C 0x546B y el suyo en 0xE2BE
+C 0x5551 patrones, casilla 0x30
+C 0x58F6 los tres sprites, al color 0x58
+C 0x590A en (0xE103)
+C 0x696A el numero de sonido
+C 0x696B dos voces
+C 0x696D el estado de la primera voz
+C 0x6970 seis bits
+C 0x6972 por debajo del 7...
+C 0x6976 del 7 al 0x12, dos voces
+C 0x697A y el 0x13 se apunta aparte
+C 0x697D del 0x13 en adelante, tres
+C 0x69D4 el 0x00 quiere decir para siempre
+C 0x69FF tres rotaciones dejan 0x08, 0x10 o 0x20, los bits de ruido
+C 0x6A63 0xFF: se acabo la voz
+C 0x6FD5 el 0xFF acaba
+C 0x49B5 (0xE226) a cero
+C 0x4220 los 0xFF de 0xE210 a 0xE30F
+C 0x430A ...o 0x42 con el bit 4 puesto
+C 0x43FA fila 0x1A de la tabla de nombres
+# --- bloques y datos del cartucho, por el mapa byte a byte ---
+D 0x4010 0x4025 cabecera_del_game_master  la SEGUNDA cabecera, la vieja: "AB" 07 36 y los 19 bytes que el Konami Game Master se lleva tal cual de 0x4012 a 0xD300
+F 0x4010 2,19
+D 0xBFF0 0xC000 marca_oculta_de_konami  el numero de catalogo y el titulo en katakana, escondidos detras del relleno 0xFF
+F 0xBFF0 16
+D 0x465C 0x46F3 guion_del_cartel_de_konami  Guion comprimido: 216 bytes en los TRES bancos desde 0x2008. Lo vuelca monta_el_cartel (0x4616)
+F 0x465C 16
+D 0x59C4 0x5AF4 guion_de_la_fuente  Guion comprimido: 368 bytes desde 0x2180, que son CUARENTA Y SEIS casillas de ocho filas, los codigos 0x30 a 0x5D. Casi ASCII, con tres cambios medidos dibujandola: 0x3A es un circulo, 0x40 un guion, 0x51 un PUNTO MEDIO en vez de la Q y 0x5A (la Z) esta en blanco
+F 0x59C4 16
+D 0x5AF4 0x5B18 guion_del_borde  Guion comprimido de 40 bytes, volcado por monta_el_combate (0x555A)
+F 0x5AF4 16
+D 0x5B18 0x5B29 rotulo_push_space_key  "PUSH SPACE KEY" en la fila 16, columna 9. Parpadea: 0x42BF alterna pinta_texto y borra_texto con el bit 4 del contador de cuadros
+F 0x5B18 17
+D 0x5B29 0x5BAF rotulo_de_la_presentacion  Guion de rotulos de 110 casillas en OCHO tramos, el cartel de la presentacion
+F 0x5B29 16
+D 0x5BAF 0x5BBC rotulo_game_over  "GAME  OVER" en la fila 11, columna 11
+F 0x5BAF 13
+D 0x5BBC 0x5BD6 rotulo_konami_software  Doce casillas del logotipo en la fila 10 y "SOFTWARE" debajo, en la fila 11
+F 0x5BBC 13
+D 0x5BD6 0x5D59 guion_de_la_presentacion  Guion comprimido de 896 bytes. Lo vuelca 0x42E4
+F 0x5BD6 16
+D 0x5D59 0x5D60 guion_de_siete_bytes  Guion comprimido cortisimo: siete bytes que escriben 160. Lo vuelca 0x414D
+F 0x5D59 7
+D 0x5D60 0x66CB guion_del_cuadrilatero  El guion gordo: 4552 bytes en VEINTE tramos, la pantalla de combate entera. La cola desde 0x6632 se vuelve a leer sola para rehacer solo lo que cambia
+F 0x5D60 16
+D 0x66CB 0x670E guion_del_cuadrilatero_2  La continuacion, leida sin volver a fijar la VRAM: 64 bytes mas. Su cola, desde 0x66DC, tambien se relee sola
+F 0x66CB 16
+D 0x670E 0x67C3 guion_de_los_marcadores  216 bytes desde 0x0300
+F 0x670E 16
+D 0x67C3 0x67C8 guion_de_cinco_bytes  Cinco bytes que escriben 127
+F 0x67C3 5
+D 0x67C8 0x680C panel_izquierdo  Guion por filas: 64 casillas en CUATRO filas de dieciseis, en la fila 1 columna 0
+F 0x67C8 17
+D 0x680C 0x6850 panel_derecho  El otro, igual de medido: 64 casillas en cuatro filas de dieciseis, en la fila 1 columna 16
+F 0x680C 17
+D 0x7086 0x70AC punteros_del_archivo_1  Las 19 figuras del archivo 1. La tabla la cierra su entrada mas baja, y los cuatro archivos dan 19 clavadas
+F 0x7086 w
+D 0x70AC 0x70CC cabecera_de_la_figura_70AC  Archivo 1: cuatro punteros de fondo, 3 piezas de tres bytes y sus 3 punteros; mide 17 + 5*3 = 32
+F 0x70AC 8
+D 0x70CC 0x711B guiones_70CC  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x70CC 16
+D 0x711B 0x7146 guiones_711B  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x711B 16
+D 0x7146 0x7162 guiones_7146  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7146 16
+D 0x7162 0x717C guiones_7162  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7162 16
+D 0x717C 0x719C cabecera_de_la_figura_717C  Archivo 1: cuatro punteros de fondo, 3 piezas de tres bytes y sus 3 punteros; mide 17 + 5*3 = 32
+F 0x717C 8
+D 0x719C 0x71ED guiones_719C  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x719C 16
+D 0x71ED 0x721E guiones_71ED  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x71ED 16
+D 0x721E 0x7243 cabecera_de_la_figura_721E  Archivo 1: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0x721E 8
+D 0x7243 0x72EE guiones_7243  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x7243 16
+D 0x72EE 0x7335 guiones_72EE  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x72EE 16
+D 0x7335 0x7351 guiones_7335  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7335 16
+D 0x7351 0x7356 guiones_7351  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7351 16
+D 0x7356 0x7370 guiones_7356  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7356 16
+D 0x7370 0x7382 guiones_7370  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7370 16
+D 0x7382 0x73A2 cabecera_de_la_figura_7382  Archivo 1: cuatro punteros de fondo, 3 piezas de tres bytes y sus 3 punteros; mide 17 + 5*3 = 32
+F 0x7382 8
+D 0x73A2 0x7453 guiones_73A2  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x73A2 16
+D 0x7453 0x74A4 guiones_7453  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x7453 16
+D 0x74A4 0x74BB guiones_74A4  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x74A4 16
+D 0x74BB 0x74E0 cabecera_de_la_figura_74BB  Archivo 1: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0x74BB 8
+D 0x74E0 0x752E guiones_74E0  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x74E0 16
+D 0x752E 0x755B guiones_752E  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x752E 16
+D 0x755B 0x757C guiones_755B  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x755B 16
+D 0x757C 0x758F guiones_757C  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x757C 16
+D 0x758F 0x75A7 guiones_758F  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x758F 16
+D 0x75A7 0x75CC cabecera_de_la_figura_75A7  Archivo 1: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0x75A7 8
+D 0x75CC 0x767E guiones_75CC  4 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x75CC 16
+D 0x767E 0x76E9 guiones_767E  5 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x767E 16
+D 0x76E9 0x7702 guiones_76E9  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x76E9 16
+D 0x7702 0x771F guiones_7702  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7702 16
+D 0x771F 0x773F guiones_771F  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x771F 16
+D 0x773F 0x7764 cabecera_de_la_figura_773F  Archivo 1: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0x773F 8
+D 0x7764 0x77A7 guiones_7764  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x7764 16
+D 0x77A7 0x77E1 guiones_77A7  2 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x77A7 16
+D 0x77E1 0x77FB guiones_77E1  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x77E1 16
+D 0x77FB 0x7803 guiones_77FB  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x77FB 16
+D 0x7803 0x7832 cabecera_de_la_figura_7803  Archivo 1: cuatro punteros de fondo, 6 piezas de tres bytes y sus 6 punteros; mide 17 + 5*6 = 47
+F 0x7803 8
+D 0x7832 0x78F3 guiones_7832  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x7832 16
+D 0x78F3 0x7945 guiones_78F3  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x78F3 16
+D 0x7945 0x795B guiones_7945  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7945 16
+D 0x795B 0x7968 guiones_795B  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x795B 16
+D 0x7968 0x797D guiones_7968  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7968 16
+D 0x797D 0x798B guiones_797D  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x797D 16
+D 0x798B 0x79A8 guiones_798B  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x798B 16
+D 0x79A8 0x79D2 cabecera_de_la_figura_79A8  Archivo 1: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0x79A8 8
+D 0x79D2 0x7A88 guiones_79D2  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x79D2 16
+D 0x7A88 0x7AF2 guiones_7A88  4 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7A88 16
+D 0x7AF2 0x7AFE guiones_7AF2  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7AF2 16
+D 0x7AFE 0x7B06 guiones_7AFE  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7AFE 16
+D 0x7B06 0x7B1B guiones_7B06  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7B06 16
+D 0x7B1B 0x7B40 cabecera_de_la_figura_7B1B  Archivo 1: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0x7B1B 8
+D 0x7B40 0x7BA3 guiones_7B40  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x7B40 16
+D 0x7BA3 0x7BD9 guiones_7BA3  2 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7BA3 16
+D 0x7BD9 0x7BF2 guiones_7BD9  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7BD9 16
+D 0x7BF2 0x7C17 cabecera_de_la_figura_7BF2  Archivo 1: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0x7BF2 8
+D 0x7C17 0x7C77 guiones_7C17  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x7C17 16
+D 0x7C77 0x7CB2 guiones_7C77  2 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7C77 16
+D 0x7CB2 0x7CD1 guiones_7CB2  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7CB2 16
+D 0x7CD1 0x7CF1 cabecera_de_la_figura_7CD1  Archivo 1: cuatro punteros de fondo, 3 piezas de tres bytes y sus 3 punteros; mide 17 + 5*3 = 32
+F 0x7CD1 8
+D 0x7CF1 0x7D44 guiones_7CF1  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x7CF1 16
+D 0x7D44 0x7D81 guiones_7D44  2 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7D44 16
+D 0x7D81 0x7DA6 cabecera_de_la_figura_7D81  Archivo 1: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0x7D81 8
+D 0x7DA6 0x7E46 guiones_7DA6  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x7DA6 16
+D 0x7E46 0x7E8B guiones_7E46  3 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7E46 16
+D 0x7E8B 0x7EA8 guiones_7E8B  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7E8B 16
+D 0x7EA8 0x7EB5 guiones_7EA8  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7EA8 16
+D 0x7EB5 0x7EBB guiones_7EB5  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x7EB5 16
+D 0x7EBB 0x7EE0 cabecera_de_la_figura_7EBB  Archivo 1: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0x7EBB 8
+D 0x7EE0 0x7FB7 guiones_7EE0  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x7EE0 16
+D 0x7FB7 0x8018 guiones_7FB7  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x7FB7 16
+D 0x8018 0x804C guiones_8018  2 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8018 16
+D 0x804C 0x8064 guiones_804C  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x804C 16
+D 0x8064 0x8078 guiones_8064  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8064 16
+D 0x8078 0x808E guiones_8078  2 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8078 16
+D 0x808E 0x819F guiones_808E  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x808E 16
+D 0x819F 0x822E guiones_819F  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x819F 16
+D 0x822E 0x8244 guiones_822E  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x822E 16
+D 0x8244 0x825A cabecera_de_la_figura_8244  Archivo 1: cuatro punteros de fondo, 1 piezas de tres bytes y sus 1 punteros; mide 17 + 5*1 = 22
+F 0x8244 8
+D 0x825A 0x825C guiones_825A  2 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x825A 16
+D 0x825C 0x8282 punteros_del_archivo_2  Las 19 figuras del archivo 2. La tabla la cierra su entrada mas baja, y los cuatro archivos dan 19 clavadas
+F 0x825C w
+D 0x8282 0x82A7 cabecera_de_la_figura_8282  Archivo 2: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0x8282 8
+D 0x82A7 0x8338 guiones_82A7  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x82A7 16
+D 0x8338 0x838B guiones_8338  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x8338 16
+D 0x838B 0x83A4 guiones_838B  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x838B 16
+D 0x83A4 0x83BF guiones_83A4  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x83A4 16
+D 0x83BF 0x83D0 guiones_83BF  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x83BF 16
+D 0x83D0 0x83F0 cabecera_de_la_figura_83D0  Archivo 2: cuatro punteros de fondo, 3 piezas de tres bytes y sus 3 punteros; mide 17 + 5*3 = 32
+F 0x83D0 8
+D 0x83F0 0x8479 guiones_83F0  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x83F0 16
+D 0x8479 0x84D3 guiones_8479  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x8479 16
+D 0x84D3 0x84FD cabecera_de_la_figura_84D3  Archivo 2: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0x84D3 8
+D 0x84FD 0x8543 guiones_84FD  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x84FD 16
+D 0x8543 0x858A guiones_8543  2 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8543 16
+D 0x858A 0x85A1 guiones_858A  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x858A 16
+D 0x85A1 0x85AA guiones_85A1  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x85A1 16
+D 0x85AA 0x85CF cabecera_de_la_figura_85AA  Archivo 2: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0x85AA 8
+D 0x85CF 0x8619 guiones_85CF  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x85CF 16
+D 0x8619 0x864E guiones_8619  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x8619 16
+D 0x864E 0x867D cabecera_de_la_figura_864E  Archivo 2: cuatro punteros de fondo, 6 piezas de tres bytes y sus 6 punteros; mide 17 + 5*6 = 47
+F 0x864E 8
+D 0x867D 0x8737 guiones_867D  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x867D 16
+D 0x8737 0x87A3 guiones_8737  4 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8737 16
+D 0x87A3 0x87BE guiones_87A3  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x87A3 16
+D 0x87BE 0x87D4 guiones_87BE  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x87BE 16
+D 0x87D4 0x87E8 guiones_87D4  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x87D4 16
+D 0x87E8 0x8801 guiones_87E8  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x87E8 16
+D 0x8801 0x8830 cabecera_de_la_figura_8801  Archivo 2: cuatro punteros de fondo, 6 piezas de tres bytes y sus 6 punteros; mide 17 + 5*6 = 47
+F 0x8801 8
+D 0x8830 0x88C4 guiones_8830  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x8830 16
+D 0x88C4 0x8932 guiones_88C4  4 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x88C4 16
+D 0x8932 0x894C guiones_8932  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8932 16
+D 0x894C 0x8959 guiones_894C  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x894C 16
+D 0x8959 0x8975 guiones_8959  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8959 16
+D 0x8975 0x897C guiones_8975  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8975 16
+D 0x897C 0x89A6 cabecera_de_la_figura_897C  Archivo 2: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0x897C 8
+D 0x89A6 0x8A53 guiones_89A6  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x89A6 16
+D 0x8A53 0x8AC5 guiones_8A53  4 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8A53 16
+D 0x8AC5 0x8ACF guiones_8AC5  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8AC5 16
+D 0x8ACF 0x8AE3 guiones_8ACF  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8ACF 16
+D 0x8AE3 0x8B0D cabecera_de_la_figura_8AE3  Archivo 2: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0x8AE3 8
+D 0x8B0D 0x8BCD guiones_8B0D  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x8B0D 16
+D 0x8BCD 0x8C36 guiones_8BCD  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x8BCD 16
+D 0x8C36 0x8C4E guiones_8C36  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8C36 16
+D 0x8C4E 0x8C64 guiones_8C4E  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8C4E 16
+D 0x8C64 0x8C6C guiones_8C64  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8C64 16
+D 0x8C6C 0x8C82 guiones_8C6C  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8C6C 16
+D 0x8C82 0x8CB1 cabecera_de_la_figura_8C82  Archivo 2: cuatro punteros de fondo, 6 piezas de tres bytes y sus 6 punteros; mide 17 + 5*6 = 47
+F 0x8C82 8
+D 0x8CB1 0x8CFF guiones_8CB1  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x8CB1 16
+D 0x8CFF 0x8D34 guiones_8CFF  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x8CFF 16
+D 0x8D34 0x8D4C guiones_8D34  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8D34 16
+D 0x8D4C 0x8D56 guiones_8D4C  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8D4C 16
+D 0x8D56 0x8D85 cabecera_de_la_figura_8D56  Archivo 2: cuatro punteros de fondo, 6 piezas de tres bytes y sus 6 punteros; mide 17 + 5*6 = 47
+F 0x8D56 8
+D 0x8D85 0x8DD2 guiones_8D85  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x8D85 16
+D 0x8DD2 0x8E12 guiones_8DD2  2 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8DD2 16
+D 0x8E12 0x8E29 guiones_8E12  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8E12 16
+D 0x8E29 0x8E53 cabecera_de_la_figura_8E29  Archivo 2: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0x8E29 8
+D 0x8E53 0x8EAB guiones_8E53  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x8E53 16
+D 0x8EAB 0x8EDE guiones_8EAB  2 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8EAB 16
+D 0x8EDE 0x8EEB guiones_8EDE  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x8EDE 16
+D 0x8EEB 0x8F1A cabecera_de_la_figura_8EEB  Archivo 2: cuatro punteros de fondo, 6 piezas de tres bytes y sus 6 punteros; mide 17 + 5*6 = 47
+F 0x8EEB 8
+D 0x8F1A 0x8FD4 guiones_8F1A  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x8F1A 16
+D 0x8FD4 0x9033 guiones_8FD4  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x8FD4 16
+D 0x9033 0x9053 guiones_9033  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9033 16
+D 0x9053 0x9060 guiones_9053  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9053 16
+D 0x9060 0x9077 guiones_9060  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9060 16
+D 0x9077 0x9086 guiones_9077  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9077 16
+D 0x9086 0x90A1 guiones_9086  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9086 16
+D 0x90A1 0x90CB cabecera_de_la_figura_90A1  Archivo 2: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0x90A1 8
+D 0x90CB 0x9186 guiones_90CB  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x90CB 16
+D 0x9186 0x91F1 guiones_9186  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x9186 16
+D 0x91F1 0x9212 guiones_91F1  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x91F1 16
+D 0x9212 0x921E guiones_9212  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9212 16
+D 0x921E 0x9234 guiones_921E  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x921E 16
+D 0x9234 0x9257 guiones_9234  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9234 16
+D 0x9257 0x9286 cabecera_de_la_figura_9257  Archivo 2: cuatro punteros de fondo, 6 piezas de tres bytes y sus 6 punteros; mide 17 + 5*6 = 47
+F 0x9257 8
+D 0x9286 0x92DC guiones_9286  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x9286 16
+D 0x92DC 0x9337 guiones_92DC  2 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x92DC 16
+D 0x9337 0x934D guiones_9337  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9337 16
+D 0x934D 0x9362 guiones_934D  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x934D 16
+D 0x9362 0x937D cabecera_de_la_figura_9362  Archivo 2: cuatro punteros de fondo, 2 piezas de tres bytes y sus 2 punteros; mide 17 + 5*2 = 27
+F 0x9362 8
+D 0x937D 0x948E guiones_937D  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x937D 16
+D 0x948E 0x951D guiones_948E  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x948E 16
+D 0x951D 0x953D guiones_951D  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x951D 16
+D 0x953D 0x9558 guiones_953D  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x953D 16
+D 0x9558 0x9578 guiones_9558  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9558 16
+D 0x9578 0x959A guiones_9578  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9578 16
+D 0x959A 0x95B3 guiones_959A  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x959A 16
+D 0x95B3 0x95D0 guiones_95B3  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x95B3 16
+D 0x95D0 0x95F0 guiones_95D0  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x95D0 16
+D 0x95F0 0x9610 guiones_95F0  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x95F0 16
+D 0x9610 0x9633 guiones_9610  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9610 16
+D 0x9633 0x9653 guiones_9633  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9633 16
+D 0x9653 0x966E cabecera_de_la_figura_9653  La figura 18 de los archivos 2, 3 y 4, la vacia: cuatro punteros de fondo a 0x966E, 1 pieza declarada pero 2 registros -el de mas que el rival lleva siempre-, los ocho de disposicion y sus 2 punteros, los dos a 0x966E; mide 17 + 5*2 = 27
+F 0x9653 8
+D 0x966E 0x9670 pieza_vacia_del_archivo_3  `00 20`: leido como guion de figura es un 0x00, se acabo, y leido como pieza son treinta y dos ceros, un sprite en blanco. Los cuatro guiones de fondo y las dos piezas de 0x9653 apuntan aqui
+F 0x966E 2
+D 0x9670 0x9696 punteros_del_archivo_3  Las 19 figuras del archivo 3. La tabla la cierra su entrada mas baja, y los cuatro archivos dan 19 clavadas
+F 0x9670 w
+D 0x9696 0x96BB cabecera_de_la_figura_9696  Archivo 3: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0x9696 8
+D 0x96BB 0x976F guiones_96BB  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x96BB 16
+D 0x976F 0x97EE guiones_976F  4 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x976F 16
+D 0x97EE 0x980B guiones_97EE  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x97EE 16
+D 0x980B 0x9825 guiones_980B  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x980B 16
+D 0x9825 0x984A cabecera_de_la_figura_9825  Archivo 3: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0x9825 8
+D 0x984A 0x98FD guiones_984A  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x984A 16
+D 0x98FD 0x9957 guiones_98FD  4 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x98FD 16
+D 0x9957 0x997C cabecera_de_la_figura_9957  Archivo 3: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0x9957 8
+D 0x997C 0x99DC guiones_997C  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x997C 16
+D 0x99DC 0x9A24 guiones_99DC  2 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x99DC 16
+D 0x9A24 0x9A40 guiones_9A24  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9A24 16
+D 0x9A40 0x9A65 cabecera_de_la_figura_9A40  Archivo 3: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0x9A40 8
+D 0x9A65 0x9AC6 guiones_9A65  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x9A65 16
+D 0x9AC6 0x9AED guiones_9AC6  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x9AC6 16
+D 0x9AED 0x9B17 cabecera_de_la_figura_9AED  Archivo 3: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0x9AED 8
+D 0x9B17 0x9C02 guiones_9B17  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x9B17 16
+D 0x9C02 0x9C81 guiones_9C02  4 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9C02 16
+D 0x9C81 0x9CA2 guiones_9C81  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9C81 16
+D 0x9CA2 0x9CBE guiones_9CA2  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9CA2 16
+D 0x9CBE 0x9CDA guiones_9CBE  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9CBE 16
+D 0x9CDA 0x9D04 cabecera_de_la_figura_9CDA  Archivo 3: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0x9CDA 8
+D 0x9D04 0x9DB6 guiones_9D04  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x9D04 16
+D 0x9DB6 0x9E25 guiones_9DB6  4 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9DB6 16
+D 0x9E25 0x9E41 guiones_9E25  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9E25 16
+D 0x9E41 0x9E4E guiones_9E41  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9E41 16
+D 0x9E4E 0x9E68 guiones_9E4E  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9E4E 16
+D 0x9E68 0x9E92 cabecera_de_la_figura_9E68  Archivo 3: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0x9E68 8
+D 0x9E92 0x9EE8 guiones_9E92  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x9E92 16
+D 0x9EE8 0x9F35 guiones_9EE8  2 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9EE8 16
+D 0x9F35 0x9F53 guiones_9F35  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9F35 16
+D 0x9F53 0x9F5C guiones_9F53  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0x9F53 16
+D 0x9F5C 0x9F86 cabecera_de_la_figura_9F5C  Archivo 3: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0x9F5C 8
+D 0x9F86 0xA03B guiones_9F86  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0x9F86 16
+D 0xA03B 0xA0A0 guiones_A03B  4 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xA03B 16
+D 0xA0A0 0xA0B6 guiones_A0A0  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xA0A0 16
+D 0xA0B6 0xA0C1 guiones_A0B6  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xA0B6 16
+D 0xA0C1 0xA0E0 guiones_A0C1  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xA0C1 16
+D 0xA0E0 0xA10A cabecera_de_la_figura_A0E0  Archivo 3: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0xA0E0 8
+D 0xA10A 0xA177 guiones_A10A  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xA10A 16
+D 0xA177 0xA1BB guiones_A177  2 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xA177 16
+D 0xA1BB 0xA1D5 guiones_A1BB  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xA1BB 16
+D 0xA1D5 0xA1E1 guiones_A1D5  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xA1D5 16
+D 0xA1E1 0xA206 cabecera_de_la_figura_A1E1  Archivo 3: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0xA1E1 8
+D 0xA206 0xA2E1 guiones_A206  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xA206 16
+D 0xA2E1 0xA363 guiones_A2E1  3 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xA2E1 16
+D 0xA363 0xA378 guiones_A363  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xA363 16
+D 0xA378 0xA39D cabecera_de_la_figura_A378  Archivo 3: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0xA378 8
+D 0xA39D 0xA47E guiones_A39D  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xA39D 16
+D 0xA47E 0xA4F8 guiones_A47E  3 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xA47E 16
+D 0xA4F8 0xA510 guiones_A4F8  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xA4F8 16
+D 0xA510 0xA52B cabecera_de_la_figura_A510  Archivo 3: cuatro punteros de fondo, 2 piezas de tres bytes y sus 2 punteros; mide 17 + 5*2 = 27
+F 0xA510 8
+D 0xA52B 0xA5F1 guiones_A52B  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xA52B 16
+D 0xA5F1 0xA66D guiones_A5F1  3 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xA5F1 16
+D 0xA66D 0xA688 cabecera_de_la_figura_A66D  Archivo 3: cuatro punteros de fondo, 2 piezas de tres bytes y sus 2 punteros; mide 17 + 5*2 = 27
+F 0xA66D 8
+D 0xA688 0xA76C guiones_A688  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xA688 16
+D 0xA76C 0xA7D2 guiones_A76C  3 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xA76C 16
+D 0xA7D2 0xA7FC cabecera_de_la_figura_A7D2  Archivo 3: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0xA7D2 8
+D 0xA7FC 0xA8AA guiones_A7FC  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xA7FC 16
+D 0xA8AA 0xA92E guiones_A8AA  2 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xA8AA 16
+D 0xA92E 0xA93C guiones_A92E  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xA92E 16
+D 0xA93C 0xA957 cabecera_de_la_figura_A93C  Archivo 3: cuatro punteros de fondo, 2 piezas de tres bytes y sus 2 punteros; mide 17 + 5*2 = 27
+F 0xA93C 8
+D 0xA957 0xAA67 guiones_A957  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xA957 16
+D 0xAA67 0xAB20 guiones_AA67  3 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xAA67 16
+D 0xAB20 0xAB2E guiones_AB20  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xAB20 16
+D 0xAB2E 0xAB41 guiones_AB2E  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xAB2E 16
+D 0xAB41 0xAB58 guiones_AB41  2 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xAB41 16
+D 0xAB58 0xAB64 guiones_AB58  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xAB58 16
+D 0xAB64 0xAB75 guiones_AB64  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xAB64 16
+D 0xAB75 0xAB84 guiones_AB75  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xAB75 16
+D 0xAB84 0xAB97 guiones_AB84  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xAB84 16
+D 0xAB97 0xABAA guiones_AB97  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xAB97 16
+D 0xABAA 0xABB4 guiones_ABAA  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xABAA 16
+D 0xABB4 0xABDA punteros_del_archivo_4  Las 19 figuras del archivo 4. La tabla la cierra su entrada mas baja, y los cuatro archivos dan 19 clavadas
+F 0xABB4 w
+D 0xABDA 0xABFF cabecera_de_la_figura_ABDA  Archivo 4: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0xABDA 8
+D 0xABFF 0xACB9 guiones_ABFF  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xABFF 16
+D 0xACB9 0xAD37 guiones_ACB9  4 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xACB9 16
+D 0xAD37 0xAD41 guiones_AD37  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xAD37 16
+D 0xAD41 0xAD6B cabecera_de_la_figura_AD41  Archivo 4: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0xAD41 8
+D 0xAD6B 0xAE19 guiones_AD6B  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xAD6B 16
+D 0xAE19 0xAE84 guiones_AE19  4 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xAE19 16
+D 0xAE84 0xAEA4 cabecera_de_la_figura_AE84  Archivo 4: cuatro punteros de fondo, 3 piezas de tres bytes y sus 3 punteros; mide 17 + 5*3 = 32
+F 0xAE84 8
+D 0xAEA4 0xAF1E guiones_AEA4  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xAEA4 16
+D 0xAF1E 0xAF6D guiones_AF1E  2 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xAF1E 16
+D 0xAF6D 0xAF92 cabecera_de_la_figura_AF6D  Archivo 4: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0xAF6D 8
+D 0xAF92 0xB011 guiones_AF92  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xAF92 16
+D 0xB011 0xB053 guiones_B011  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xB011 16
+D 0xB053 0xB073 cabecera_de_la_figura_B053  Archivo 4: cuatro punteros de fondo, 3 piezas de tres bytes y sus 3 punteros; mide 17 + 5*3 = 32
+F 0xB053 8
+D 0xB073 0xB15C guiones_B073  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xB073 16
+D 0xB15C 0xB1ED guiones_B15C  4 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB15C 16
+D 0xB1ED 0xB212 cabecera_de_la_figura_B1ED  Archivo 4: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0xB1ED 8
+D 0xB212 0xB27E guiones_B212  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xB212 16
+D 0xB27E 0xB2F5 guiones_B27E  3 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB27E 16
+D 0xB2F5 0xB30C guiones_B2F5  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB2F5 16
+D 0xB30C 0xB336 cabecera_de_la_figura_B30C  Archivo 4: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0xB30C 8
+D 0xB336 0xB3EC guiones_B336  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xB336 16
+D 0xB3EC 0xB451 guiones_B3EC  3 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xB3EC 16
+D 0xB451 0xB475 guiones_B451  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB451 16
+D 0xB475 0xB494 guiones_B475  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB475 16
+D 0xB494 0xB4A1 guiones_B494  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB494 16
+D 0xB4A1 0xB4CB cabecera_de_la_figura_B4A1  Archivo 4: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0xB4A1 8
+D 0xB4CB 0xB57E guiones_B4CB  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xB4CB 16
+D 0xB57E 0xB5F1 guiones_B57E  3 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB57E 16
+D 0xB5F1 0xB602 guiones_B5F1  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB5F1 16
+D 0xB602 0xB611 guiones_B602  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB602 16
+D 0xB611 0xB63B cabecera_de_la_figura_B611  Archivo 4: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0xB611 8
+D 0xB63B 0xB701 guiones_B63B  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xB63B 16
+D 0xB701 0xB782 guiones_B701  3 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB701 16
+D 0xB782 0xB79B guiones_B782  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB782 16
+D 0xB79B 0xB7B1 guiones_B79B  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB79B 16
+D 0xB7B1 0xB7C4 guiones_B7B1  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB7B1 16
+D 0xB7C4 0xB7F3 cabecera_de_la_figura_B7C4  Archivo 4: cuatro punteros de fondo, 6 piezas de tres bytes y sus 6 punteros; mide 17 + 5*6 = 47
+F 0xB7C4 8
+D 0xB7F3 0xB8BC guiones_B7F3  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xB7F3 16
+D 0xB8BC 0xB92A guiones_B8BC  3 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB8BC 16
+D 0xB92A 0xB938 guiones_B92A  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB92A 16
+D 0xB938 0xB954 guiones_B938  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB938 16
+D 0xB954 0xB966 guiones_B954  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xB954 16
+D 0xB966 0xB986 cabecera_de_la_figura_B966  Archivo 4: cuatro punteros de fondo, 3 piezas de tres bytes y sus 3 punteros; mide 17 + 5*3 = 32
+F 0xB966 8
+D 0xB986 0xBA6F guiones_B986  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xB986 16
+D 0xBA6F 0xBB09 guiones_BA6F  3 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBA6F 16
+D 0xBB09 0xBB33 cabecera_de_la_figura_BB09  Archivo 4: cuatro punteros de fondo, 5 piezas de tres bytes y sus 5 punteros; mide 17 + 5*5 = 42
+F 0xBB09 8
+D 0xBB33 0xBBDA guiones_BB33  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xBB33 16
+D 0xBBDA 0xBC40 guiones_BBDA  3 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBBDA 16
+D 0xBC40 0xBC4C guiones_BC40  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBC40 16
+D 0xBC4C 0xBC6A guiones_BC4C  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBC4C 16
+D 0xBC6A 0xBC8A cabecera_de_la_figura_BC6A  Archivo 4: cuatro punteros de fondo, 3 piezas de tres bytes y sus 3 punteros; mide 17 + 5*3 = 32
+F 0xBC6A 8
+D 0xBC8A 0xBD3B guiones_BC8A  1 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xBC8A 16
+D 0xBD3B 0xBD9D guiones_BD3B  2 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBD3B 16
+D 0xBD9D 0xBDAB guiones_BD9D  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBD9D 16
+D 0xBDAB 0xBDD0 cabecera_de_la_figura_BDAB  Archivo 4: cuatro punteros de fondo, 4 piezas de tres bytes y sus 4 punteros; mide 17 + 5*4 = 37
+F 0xBDAB 8
+D 0xBDD0 0xBECD guiones_BDD0  2 guiones de figura encajados: los que comparten cola empiezan dentro del anterior
+F 0xBDD0 16
+D 0xBECD 0xBF68 guiones_BECD  3 guiones de figura y piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBECD 16
+D 0xBF68 0xBF7B guiones_BF68  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBF68 16
+D 0xBF7B 0xBF7D guiones_BF7B  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBF7B 16
+D 0xBF7D 0xBF84 guiones_BF7D  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBF7D 16
+D 0xBF84 0xBF8C guiones_BF84  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBF84 16
+D 0xBF8C 0xBFAA guiones_BF8C  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBF8C 16
+D 0xBFAA 0xBFBC guiones_BFAA  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBFAA 16
+D 0xBFBC 0xBFC3 guiones_BFBC  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBFBC 16
+D 0xBFC3 0xBFD0 guiones_BFC3  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBFC3 16
+D 0xBFD0 0xBFDE guiones_BFD0  1 piezas de sprite encajados: los que comparten cola empiezan dentro del anterior
+F 0xBFD0 16
+D 0x707E 0x7086 dos_figurillas_de_cuatro_casillas  Dos blobs de cuatro casillas que 0x7066 pone en 0x3A51 (dos), 0x3A72 (una) y 0x3A92 (una): 0x707E y 0x7082
+F 0x707E 4
+D 0xBFDE 0xBFF0 relleno_antes_de_la_marca  Dieciocho bytes de 0xFF: lo que queda entre el ultimo archivo y la marca oculta de Konami
+F 0xBFDE 16
+D 0x6BB2 0x6BBC periodos_de_los_semitonos  Diez bytes que 0x6B85 indexa y 0x6B95 desplaza para subir de octava. Son semitonos consecutivos, y se comprueba solo: 0x6B/0x40 = 1,672, que es 1,0595 elevado a NUEVE
+F 0x6BB2 10
+D 0x6BBC 0x6C18 punteros_de_los_sonidos  Cuarenta y seis punteros, indexados por 0x69A2 con el numero de sonido por dos. La tabla la cierra su entrada mas baja, 0x6C18, que es el primer guion. Ocho entradas apuntan al mismo 0x6F58, el guion de un solo byte
+F 0x6BBC w
+D 0x6C18 0x6C2F guion_de_sonido_6C18  23 bytes; lo nombran 1 entradas de la tabla
+F 0x6C18 16
+D 0x6C2F 0x6C49 guion_de_sonido_6C2F  26 bytes; lo nombran 1 entradas de la tabla
+F 0x6C2F 16
+D 0x6C49 0x6C5F guion_de_sonido_6C49  22 bytes; lo nombran 1 entradas de la tabla
+F 0x6C49 16
+D 0x6C5F 0x6C74 guion_de_sonido_6C5F  21 bytes; lo nombran 1 entradas de la tabla
+F 0x6C5F 16
+D 0x6C74 0x6C8A guion_de_sonido_6C74  22 bytes; lo nombran 1 entradas de la tabla
+F 0x6C74 16
+D 0x6C8A 0x6C9F guion_de_sonido_6C8A  21 bytes; lo nombran 1 entradas de la tabla
+F 0x6C8A 16
+D 0x6C9F 0x6CA8 guion_de_sonido_6C9F  9 bytes; lo nombran 1 entradas de la tabla
+F 0x6C9F 16
+D 0x6CA8 0x6CB1 guion_de_sonido_6CA8  9 bytes; lo nombran 1 entradas de la tabla
+F 0x6CA8 16
+D 0x6CB1 0x6CBA guion_de_sonido_6CB1  9 bytes; lo nombran 1 entradas de la tabla
+F 0x6CB1 16
+D 0x6CBA 0x6CC2 guion_de_sonido_6CBA  8 bytes; lo nombran 1 entradas de la tabla
+F 0x6CBA 16
+D 0x6CC2 0x6CCB guion_de_sonido_6CC2  9 bytes; lo nombran 1 entradas de la tabla
+F 0x6CC2 16
+D 0x6CCB 0x6CCE guion_de_sonido_6CCB  3 bytes; lo nombran 1 entradas de la tabla
+F 0x6CCB 16
+D 0x6CCE 0x6CD7 guion_de_sonido_6CCE  9 bytes; lo nombran 1 entradas de la tabla
+F 0x6CCE 16
+D 0x6CD7 0x6CDF guion_de_sonido_6CD7  8 bytes; lo nombran 1 entradas de la tabla
+F 0x6CD7 16
+D 0x6CDF 0x6CE8 guion_de_sonido_6CDF  9 bytes; lo nombran 1 entradas de la tabla
+F 0x6CDF 16
+D 0x6CE8 0x6D27 guion_de_sonido_6CE8  63 bytes; lo nombran 1 entradas de la tabla
+F 0x6CE8 16
+D 0x6D27 0x6D56 guion_de_sonido_6D27  47 bytes; lo nombran 1 entradas de la tabla
+F 0x6D27 16
+D 0x6D56 0x6D72 guion_de_sonido_6D56  28 bytes; lo nombran 1 entradas de la tabla
+F 0x6D56 16
+D 0x6D72 0x6D9A guion_de_sonido_6D72  40 bytes; lo nombran 1 entradas de la tabla
+F 0x6D72 16
+D 0x6D9A 0x6DC2 guion_de_sonido_6D9A  40 bytes; lo nombran 1 entradas de la tabla
+F 0x6D9A 16
+D 0x6DC2 0x6DD7 guion_de_sonido_6DC2  21 bytes; lo nombran 1 entradas de la tabla
+F 0x6DC2 16
+D 0x6DD7 0x6DE6 guion_de_sonido_6DD7  15 bytes; lo nombran 1 entradas de la tabla
+F 0x6DD7 16
+D 0x6DE6 0x6E00 guion_de_sonido_6DE6  26 bytes; lo nombran 1 entradas de la tabla
+F 0x6DE6 16
+D 0x6E00 0x6E28 guion_de_sonido_6E00  40 bytes; lo nombran 1 entradas de la tabla
+F 0x6E00 16
+D 0x6E28 0x6E30 guion_de_sonido_6E28  8 bytes; lo nombran 1 entradas de la tabla
+F 0x6E28 16
+D 0x6E30 0x6E38 guion_de_sonido_6E30  8 bytes; lo nombran 1 entradas de la tabla
+F 0x6E30 16
+D 0x6E38 0x6E40 guion_de_sonido_6E38  8 bytes; lo nombran 1 entradas de la tabla
+F 0x6E38 16
+D 0x6E40 0x6E55 guion_de_sonido_6E40  21 bytes; lo nombran 1 entradas de la tabla
+F 0x6E40 16
+D 0x6E55 0x6E6E guion_de_sonido_6E55  25 bytes; lo nombran 1 entradas de la tabla
+F 0x6E55 16
+D 0x6E6E 0x6E85 guion_de_sonido_6E6E  23 bytes; lo nombran 1 entradas de la tabla
+F 0x6E6E 16
+D 0x6E85 0x6EA5 guion_de_sonido_6E85  32 bytes; lo nombran 1 entradas de la tabla
+F 0x6E85 16
+D 0x6EA5 0x6EC6 guion_de_sonido_6EA5  33 bytes; lo nombran 1 entradas de la tabla
+F 0x6EA5 16
+D 0x6EC6 0x6EFE guion_de_sonido_6EC6  56 bytes; lo nombran 1 entradas de la tabla
+F 0x6EC6 16
+D 0x6EFE 0x6F19 guion_de_sonido_6EFE  27 bytes; lo nombran 1 entradas de la tabla
+F 0x6EFE 16
+D 0x6F19 0x6F32 guion_de_sonido_6F19  25 bytes; lo nombran 1 entradas de la tabla
+F 0x6F19 16
+D 0x6F32 0x6F58 guion_de_sonido_6F32  38 bytes; lo nombran 1 entradas de la tabla
+F 0x6F32 16
+D 0x6F58 0x6F59 guion_de_sonido_6F58  1 bytes; lo nombran 9 entradas de la tabla
+F 0x6F58 16
+D 0x6850 0x6854 el_castigo_de_cada_golpe  Lo que suma cada golpe al que lo recibe: 12 el 5, 10 el 6, 9 el 7 y 2 el 8
+F 0x6850 4
+D 0x6854 0x6858 lo_que_cansa_cada_golpe  Lo que se cobra el golpe a QUIEN LO DA, sumado a su propio castigo al acabar: 3 el golpe 5, 2 el 6 y 1 los otros dos
+F 0x6854 4
+D 0x6858 0x68A8 ternas_por_grupo  Cuatro grupos de ocho ternas. Del cuarto grupo (0x68A0) solo hay ocho bytes, y 0x4C33 los lee aparte con `ld a,r` -o sea AL AZAR- y `and 007h`
+F 0x6858 8
+D 0x68A8 0x68B2 punteros_de_los_retratos  Cinco punteros que 0x5520 indexa. Los dos primeros son el mismo, 0x68B2, y los otros tres van de 42 en 42
+F 0x68A8 w
+D 0x68B2 0x68DC retrato_1  Retrato de SEIS casillas de ancho por SIETE de alto: el bucle de 0x5536 hace siete vueltas de seis bytes bajando 0x20 cada una. 6 x 7 = 42, que es justo lo que separa a un retrato del siguiente
+F 0x68B2 6
+D 0x68DC 0x6906 retrato_2  El segundo, igual de medido: 42 bytes, 6 x 7
+F 0x68DC 6
+D 0x6906 0x6930 retrato_3  El tercero de los cuatro, con el mismo formato que los otros tres
+F 0x6906 6
+D 0x6930 0x695A retrato_4  El cuarto, que cierra justo donde empieza el motor de sonido
+F 0x6930 6
+D 0x4025 0x4026 relleno_tras_la_cabecera  Un byte a cero entre la cabecera del Game Master y la primera rutina
+F 0x4025 1
+D 0x411C 0x4132 tabla_de_las_escenas  Las ONCE escenas del juego, indexadas por (0xE000). Va detras del unico `call 406Ch` del cartucho, que es lo que fija su tamano: la entrada mas baja, 0x4132, es la primera escena
+F 0x411C w
+D 0x432C 0x4338 tres_registros_de_cuatro  Tres registros de cuatro bytes que 0x431C copia con `ldir`; los dos primeros de cada uno son iguales (0xC058)
+F 0x432C 4
+D 0x4429 0x4431 registros_del_vdp  Los ocho registros que 0x4418 escribe en orden. R2 = 0x0E pone los nombres en 0x3800; R3 = 0x7F y R4 = 0x07 ponen los COLORES en 0x0000 y los PATRONES en 0x2000, o sea la VRAM al reves de lo habitual
+F 0x4429 8
+D 0x4563 0x4567 banderas_de_las_cuatro_opciones  El byte de banderas que deja cada opcion del menu en (0xE002): 0x40, 0x50, 0x61, 0x71. El bit 0 dice que juegan DOS y el bit 4 que se juega la variante dura
+F 0x4563 4
+D 0x4C72 0x4C92 acciones_por_mando  Las 32 combinaciones de los cinco bits del mando traducidas a accion: arriba 3, abajo 1, izquierda 9, derecha 0x0A, golpe 8, golpe+arriba 5, golpe+abajo 6, golpe+izquierda 4 y golpe+derecha 7. Las otras 23 dan cero
+F 0x4C72 8
+D 0x4DDE 0x4DFD rampa_de_treinta_y_uno  Treinta y un bytes que bajan de 0x4C a 0x0C y se quedan planos al final; los cargan 0x4ADD y 0x4BD1
+F 0x4DDE 16
+D 0x4DFD 0x4E02 el_tope_plano_y_los_cuatro_ruidos  El primero, 0x0C, es el tope que 0x4AD6 y 0x4BCA usan cuando (0xE206) llega a 0x20; los cuatro de detras -0x51, 0x4F, 0x51 y 0x4D- son el ruido de cada uno de los cuatro golpes, que 0x4D3A indexa
+F 0x4DFD 5
+D 0x524B 0x5254 nueve_unos  Nueve bytes, los cinco primeros a uno
+F 0x524B 9
+D 0x5254 0x526F nueve_ternas  Veintisiete bytes que 0x5110 recorre de tres en tres
+F 0x5254 3
+D 0x52BC 0x52C4 cuatro_direcciones_de_vram  Cuatro palabras -0x6980, 0x6AC0, 0x6C00 y 0x6D40- que 0x4F76 indexa; con el bit 14 quitado son 0x2980, 0x2AC0, 0x2C00 y 0x2D40
+F 0x52BC w
+D 0x52C4 0x52C9 patrones_de_partida_del_boxeador  Cinco bytes -0xA8, 0x30, 0x58, 0x80 y 0xA8- que 0x5155 lee desde el primero y 0x5207 desde el segundo, con el mismo indice: la misma vuelta, corrida un puesto
+F 0x52C4 5
+D 0x52C9 0x52CF tablas_de_los_archivos_del_rival  Las tres tablas de archivo que 0x4F8D indexa con (0xE207) & 3: 0x825C, 0x9670 y 0xABB4, o sea los archivos de figuras 2, 3 y 4
+F 0x52C9 w
+D 0x53D5 0x53D9 dos_guiones_por_filas  Dos punteros, 0x53D9 y 0x53DF, que 0x53CA indexa
+F 0x53D5 w
+D 0x53D9 0x53DF guion_por_filas_1  Seis casillas en una fila: 0x84 y cuatro mas
+F 0x53D9 6
+D 0x53DF 0x53E6 guion_por_filas_2  Siete casillas en una fila
+F 0x53DF 7
+D 0x5445 0x5448 tres_topes  0x1A, 0x14 y 0x10; los cargan 0x4D6E, 0x540F y 0x542D
+F 0x5445 3
+D 0x54A1 0x54B7 las_veintidos_casillas_de_la_barra  La tira de la barra de castigo, que 0x5448 copia a 0xE2B0 para comersela por los dos extremos antes de volcarla a la fila 22
+F 0x54A1 8
+D 0x561F 0x5624 estado_y_reloj_de_arranque  Lo que 0x560E copia a 0xE211: el byte de estado a cero y el reloj del asalto, "3", la casilla 0x1C que hace de dos puntos, "0" y "1". La primera bajada lo deja en 3:00, o sea tres minutos
+F 0x561F 5
+D 0x5661 0x566D punteros_de_los_nombres  Los seis rivales, en el orden en que los indexa 0x558D con (0xE207) mas tres si lleva el bit 4
+F 0x5661 w
+D 0x566D 0x5678 nombre_red_wolf  "RED.WOLF" con una casilla de adorno delante (la 0x04, que no es de la fuente)
+F 0x566D 11
+D 0x5678 0x5683 nombre_m_b_alli  "M.B.ALLI", con el punto medio de la casilla 0x51 y el adorno 0x04 delante
+F 0x5678 11
+D 0x5683 0x568E nombre_moai_king  "MOAI.KING", con el punto medio de la casilla 0x51 y sin adorno delante
+F 0x5683 11
+D 0x568E 0x5699 nombre_sanchess  "SANCHESS", ocho letras con el adorno 0x04 delante
+F 0x568E 11
+D 0x5699 0x56A5 nombre_china_khan  "CHINA.KHAN", el mas largo: diez casillas
+F 0x5699 12
+D 0x56A5 0x56AF nombre_moai_jr  "MOAI.Jr.": la casilla 0x58 no es la X del ASCII sino un glifo con la "r" y el punto juntos, y dibujando la fuente se lee claro. Es el hijo de MOAI KING, y comparte con el las figuras del archivo 4
+F 0x56A5 10
+D 0x56AF 0x56B4 nombre_del_jugador  "RYU". No sale de la tabla de los seis: lo pone 0x55A0 aparte, en 0x3837
+F 0x56AF 5
+D 0x5950 0x595A ruidos_de_la_cuenta  El ruido de cada numero de la cuenta del arbitro, que 0x5727 indexa con (0xE22C) menos uno: 04 04 05 04 04 05 04 04 05 06
+F 0x5950 10
+D 0x7011 0x7015 casillas_de_la_marca_del_asalto  Las dos casillas que 0x6FF7 pone en la fila 14 columna 17, una pareja por asalto menos uno, y 0x7066 vuelca en 0x39D1
+F 0x7011 2
+D 0x7015 0x701D punteros_de_los_guiones_de_entrada  Cuatro punteros: 0x701D, 0x702A, 0x7037 y 0x704B. 0x6FB6 los indexa partiendo de 0x7013, o sea que la entrada 0 es la de 0x7015
+F 0x7015 w
+D 0x701D 0x702A guion_de_piezas_1  Trece bytes de ternas que 0x6FD4 pasa a 0xE114, sumando 0x78 a la primera y (0xE112) a la segunda; el 0xFF acaba
+F 0x701D 13
+D 0x702A 0x7037 guion_de_piezas_2  Otros trece bytes con el mismo formato: fila, columna, patron y color por sprite, y 0xFF al final
+F 0x702A 13
+D 0x7037 0x704B guion_de_piezas_3  Veinte bytes, o sea cinco sprites: el guion mas largo de los cuatro
+F 0x7037 13
+D 0x704B 0x704C guion_de_piezas_vacio  Un solo 0xFF: ninguna pieza
+F 0x704B 1
+B 0x4026 ======================================================================
+B 0x4026 EL ARMAZON
+B 0x4026 ======================================================================
+B 0x4026 Lo que este cartucho comparte con los demas Konami de la epoca. No es
+B 0x4026 de oidas: comun_normalizado.py da 561 bytes en comun con Knightmare
+B 0x4026 (RC-739) y 562 con The Goonies (RC-734), y el despachador cae hasta en
+B 0x4026 la MISMA direccion que en Knightmare, 0x406C.
+B 0x403D ----------------------------------------------------------------------
+B 0x403D El gancho de interrupcion. INIT lo cuelga de H.KEYI y se queda en un
+B 0x403D `jr $`, asi que TODO el juego pasa por aqui, una vez por cuadro.
+B 0x406C ----------------------------------------------------------------------
+B 0x406C El despachador. La tabla NO se le pasa: es la direccion de retorno, o
+B 0x406C sea las palabras que van justo detras del `call`.
+B 0x4076 ----------------------------------------------------------------------
+B 0x4076 El guion de rotulos: una palabra con la direccion de VRAM y detras los
+B 0x4076 codigos de casilla. 0xFE cambia de sitio y 0xFF acaba. C lleva una
+B 0x4076 mascara que se aplica a cada casilla, y de ahi salen las dos entradas:
+B 0x4076 con 0xFF se escribe el rotulo y con 0x00 se escriben ceros, o sea que
+B 0x4076 SE BORRA. Asi parpadea el "PUSH SPACE KEY".
+B 0x4091 ----------------------------------------------------------------------
+B 0x4091 INIT, la direccion que declara la cabecera "AB". Se ejecuta una vez.
+B 0x40DB ----------------------------------------------------------------------
+B 0x40DB El reloj y el reparto. Se llama una vez por cuadro desde el gancho.
+B 0x403D ----------------------------------------------------------------------
+B 0x406C ----------------------------------------------------------------------
+B 0x4076 ----------------------------------------------------------------------
+B 0x4091 ----------------------------------------------------------------------
+B 0x40DB ----------------------------------------------------------------------
+B 0x4132 ======================================================================
+B 0x4132 LAS ONCE ESCENAS
+B 0x4132 ======================================================================
+B 0x4132 (0xE000) dice en cual estamos y (0xE001) el paso dentro de ella. La
+B 0x4132 tabla de 0x411C reparte, y casi todas empiezan con `djnz` encadenados:
+B 0x4132 el paso llega en B, y cada `djnz` se come uno.
+B 0x4338 ----------------------------------------------------------------------
+B 0x4338 EL BUCLE DE CADA CUADRO. Las escenas 2 y 5 acaban aqui, y esto es todo
+B 0x4338 lo que el juego hace mientras se boxea: una llamada detras de otra.
+B 0x436B ----------------------------------------------------------------------
+B 0x436B El telon: borra la pantalla de una columna por cuadro, de derecha a
+B 0x436B izquierda, y devuelve el signo puesto mientras siga bajando.
+B 0x4384 ----------------------------------------------------------------------
+B 0x439E ----------------------------------------------------------------------
+B 0x439E Monta el fondo de la presentacion de DIECISEIS en dieciseis: cada
+B 0x439E llamada pone una columna de ocho casillas y devuelve acarreo mientras
+B 0x439E quede. (0xE00A) lleva la cuenta.
+B 0x43FD ----------------------------------------------------------------------
+B 0x43FD El arranque de verdad: calla el PSG, apaga la VRAM entera y pone los
+B 0x43FD registros del VDP.
+B 0x443C ----------------------------------------------------------------------
+B 0x443C Los mandos, por el PSG: el registro 15 elige la fila y el 14 la lee.
+B 0x443C El bit 7 de (0xE002) alterna entre los dos puertos, o sea entre los
+B 0x443C dos jugadores.
+B 0x445B ----------------------------------------------------------------------
+B 0x445B Junta lo que dicen el mando y el teclado, y guarda lo pulsado ahora
+B 0x445B junto a lo que se acaba de pulsar en este cuadro.
+B 0x46F3 ======================================================================
+B 0x46F3 EL BOXEADOR: LO QUE HACE EN CADA CUADRO
+B 0x46F3 ======================================================================
+B 0x46F3 Los dos boxeadores tienen la misma zona de trabajo de once bytes. El
+B 0x46F3 truco es que solo hay UNA: 0x46F9 copia la del que toca a 0xE221, lo
+B 0x46F3 hace todo ahi y la devuelve. Asi el codigo no lleva indice de jugador.
+B 0x4729 ----------------------------------------------------------------------
+B 0x4729 El reparto por accion: (0xE228) dice que esta haciendo el boxeador, y
+B 0x4729 de 0x0D a 0x10 hay una rutina para cada una.
+B 0x4431 ======================================================================
+B 0x4431 EL VDP, LOS MANDOS Y LA VRAM
+B 0x4431 ======================================================================
+B 0x4431 El reparto de la VRAM va AL REVES de lo habitual, y sale de la tabla de
+B 0x4431 0x4429: colores en 0x0000, patrones en 0x2000, nombres en 0x3800,
+B 0x4431 patrones de sprite en 0x1800 y atributos en 0x3B00.
+B 0x443C Lee UN mando por el PSG. El bit 7 de (0xE002) alterna en cada llamada,
+B 0x443C y con el se elige el puerto: 0x8F es el 1 y 0xCF el 2. Como el gancho
+B 0x443C de interrupcion llama dos veces por cuadro, el bit vuelve solo a donde
+B 0x443C estaba. Devuelve arriba, abajo, izquierda, derecha y los dos botones
+B 0x443C en los bits 0 a 5.
+B 0x445B Junta el mando y el teclado en un solo byte y lo reparte en los tres
+B 0x445B que HL' trae detras: (HL'-2) la lectura del cuadro anterior, (HL'-1) lo
+B 0x445B que se acaba de pulsar y (HL') lo que sigue pulsado. El gancho de
+B 0x445B interrupcion lo llama con HL'=0xE300 y con HL'=0xE009, o sea una vez
+B 0x445B por boxeador.
+B 0x44A8 ----------------------------------------------------------------------
+B 0x44A8 El teclado, con el mismo reparto de bits que el mando. Cada boxeador
+B 0x44A8 tiene su juego de teclas, y los elige el mismo bit 7 de (0xE002).
+B 0x4502 ----------------------------------------------------------------------
+B 0x4502 El menu. Aqui no se reparte por jugador: valen los dos mandos y el
+B 0x4502 teclado a la vez, y el bloque de trabajo es (0xE040) y (0xE041).
+B 0x4567 ----------------------------------------------------------------------
+B 0x4567 Lo que escribe en la VRAM. Todo pasa por prepara_la_escritura, que deja
+B 0x4567 el puerto de datos del VDP en C', asi que el bucle no vuelve a tocar el
+B 0x4567 puerto de direcciones.
+B 0x460B ----------------------------------------------------------------------
+B 0x460B El cartel de KONAMI que sube por la pantalla. Son 26 casillas en tres
+B 0x460B filas -3, 11 y 12-, y (0xE00E) lleva donde esta. Cada paso resta 0x20,
+B 0x460B o sea una fila, y borra la que deja debajo. Catorce pasos.
+B 0x46F3 Los DOS bloques y su lado, medido y cruzado dos veces:
+B 0x46F3 - 0xE232 es el boxeador de la DERECHA. 0x46F3 lo trabaja primero, y
+B 0x46F3 (0xE22F) le toca el 1: ese es el D que se usa por todas partes.
+B 0x46F3 - 0xE255 es el de la IZQUIERDA, con D = 0.
+B 0x46F3 Lo confirman dos cosas independientes: al colocarlos (0x49FE) al de
+B 0x46F3 0xE232 le toca la columna 22 y al de 0xE255 la 2; y al andar, el de
+B 0x46F3 0xE255 se acerca sumando y el de 0xE232 restando.
+B 0x46F3 El byte 7 de cada bloque -0xE239 y 0xE25C- es LA ACCION, y cada uno
+B 0x46F3 entra con la del OTRO en A: es lo unico que sabe del rival.
+B 0x4729 (0xE228) es lo que esta haciendo, y de aqui sale todo. De 0x0D a 0x10
+B 0x4729 cada accion tiene su rutina; de 0x09 a 0x0C las lleva 0x49BC; y por
+B 0x4729 debajo de 0x09 se mira el mando.
+B 0x47A3 ----------------------------------------------------------------------
+B 0x47A3 El mando. Cada boxeador tiene su bloque de tres bytes: el de la
+B 0x47A3 izquierda en 0xE2FE-0xE300 y el de la derecha en 0xE007-0xE009. Se mira
+B 0x47A3 primero lo que se acaba de pulsar; si no hay nada, lo que sigue
+B 0x47A3 pulsado, y solo para dejar que golpe+direccion siga andando.
+B 0x487F ----------------------------------------------------------------------
+B 0x487F La tabla de 0x4C72 traduce lo pulsado -cinco bits: arriba, abajo,
+B 0x487F izquierda, derecha y golpe- a una de las once acciones. Las utiles:
+B 0x487F arriba 3, abajo 1, izquierda 9, derecha 0x0A, golpe 8,
+B 0x487F golpe+arriba 5, golpe+abajo 6, golpe+izquierda 4, golpe+derecha 7.
+B 0x487F Las otras 21 combinaciones dan 0, o sea nada.
+B 0x4A5F ----------------------------------------------------------------------
+B 0x4A5F La distancia entre los dos, en pixeles: el byte 9 de cada bloque. Sale
+B 0x4A5F con acarreo cuando estan a menos de 0x41, que es "cerca".
+B 0x4A6B ======================================================================
+B 0x4A6B LA MAQUINA
+B 0x4A6B ======================================================================
+B 0x4A6B Quien juega a que, medido y cruzado tres veces:
+B 0x4A6B - con el bit 0 de las banderas puesto (opciones 3 y 4 del menu) no se
+B 0x4A6B entra aqui: los dos boxeadores leen su mando;
+B 0x4A6B - sin el, esto lleva al de la IZQUIERDA, y el humano es el de la
+B 0x4A6B DERECHA, que es el que va con el puerto 1 y el cursor;
+B 0x4A6B - y en la escena 2, la demostracion, al de la derecha lo mueve el
+B 0x4A6B registro R (0x4836), asi que juegan solos los dos.
+B 0x4A6B Lo confirma que aqui se acerque andando a la DERECHA (0x4A83) y se
+B 0x4A6B retire a la izquierda (0x4B39), que es lo que le toca al de ese lado.
+B 0x4A6B Devuelve en B la accion, con un numero de propina en el nibble alto:
+B 0x4A6B ese numero se suma a (0xE254) mientras anda, y (0xE254) es lo que luego
+B 0x4A6B elige el guion de golpes en 0x4C1C.
+B 0x4C92 ======================================================================
+B 0x4C92 EL GOLPE QUE ENTRA
+B 0x4C92 ======================================================================
+B 0x4C92 Aqui se resuelve si un golpe toca. Se mira una vez por boxeador, y el
+B 0x4C92 orden lo echa a suertes la paridad de (0xE23E)+(0xE261).
+B 0x4C92 Los dos punteros son el reparto: IY va al bloque del que PEGA -dos
+B 0x4C92 bytes por delante de su base- e IX a LA ACCION del que recibe. De ahi
+B 0x4C92 que (iy+5) sea la accion del que pega y (ix+0) la del que recibe, y que
+B 0x4C92 el golpe entre con `ld (ix+000h),00eh`: la accion 0x0E es encajarlo.
+B 0x4C92 Si el castigo pasa del tope, (ix+0) pasa a 0x10, que es caer.
+B 0x4E02 ======================================================================
+B 0x4E02 EL MARCADOR Y LAS TARJETAS DE LOS JUECES
+B 0x4E02 ======================================================================
+B 0x4E02 Las casillas del texto son ASCII: el guion de 0x59C4 carga la letra en
+B 0x4E02 las casillas 0x30 a 0x5F, asi que 0x50 es la P y 0x4B 0x4F es "KO".
+B 0x4E02 Hay dos juegos de cifras: las de 0x30 y otras que empiezan en 0x90.
+B 0x4E02 La pantalla, contada sobre la tabla de nombres de 0x3800:
+B 0x4E02 fila 16 columna  7 -> (0xE21F), la tarjeta del de la IZQUIERDA
+B 0x4E02 fila 16 columna 23 -> (0xE21E), la del de la DERECHA
+B 0x4E02 fila 18 columna 28 -> (0xE051), el asalto
+B 0x4E02 fila 20 columna  9 y columna 26 -> las dos cifras grandes
+B 0x4E94 ----------------------------------------------------------------------
+B 0x4E94 Las tarjetas se llevan AL REVES: aqui se van sumando faltas, y al final
+B 0x4E94 la nota es 10 menos las faltas, subidas las dos hasta que una llega al
+B 0x4E94 10. O sea el sistema de los diez puntos del boxeo de verdad.
+B 0x4F45 ======================================================================
+B 0x4F45 DIBUJAR A LOS BOXEADORES
+B 0x4F45 ======================================================================
+B 0x4F45 Los boxeadores se pintan de dos maneras a la vez: el cuerpo son
+B 0x4F45 CASILLAS de la pantalla, que 0x4F66 saca de los archivos de figuras, y
+B 0x4F45 los guantes y la cabeza son SPRITES, que monta 0x5178. La cabecera de
+B 0x4F45 una figura -17 + 5M, con M = N para el jugador y N+1 para el rival-
+B 0x4F45 esta medida arriba, en las notas de los archivos.
+B 0x5085 ----------------------------------------------------------------------
+B 0x5085 Los sprites. La tabla de atributos esta en 0x3B00, pero aqui se escribe
+B 0x5085 como 0x7B00 porque SETWRT solo mira catorce bits. Cuatro bytes por
+B 0x5085 sprite: fila, columna, patron y color. El contador de cuadros reparte
+B 0x5085 el trabajo entre cuatro cuadros -bits 1 y 2-, asi que la tabla se
+B 0x5085 rehace por trozos y no entera.
+B 0x5178 ----------------------------------------------------------------------
+B 0x5178 Los cuatro bytes de cada sprite, seguidos por el puerto de datos: a la
+B 0x5178 fila se le suma 0x3F, a la columna la del boxeador, el patron va en A'
+B 0x5178 y sube de cuatro en cuatro, y el color sale del tercer byte del
+B 0x5178 registro. Los sprites que sobran se aparcan en la fila 0xCF.
+B 0x526F ----------------------------------------------------------------------
+B 0x526F El cambio de color de MOAI Jr. En el turno del rival -bit 1 del
+B 0x526F contador-, con el bit 4 de (0xE207) puesto y (0xE207) & 3 == 2, el
+B 0x526F color 4 -el azul del moai- pasa a 0x0C, verde, tinta y fondo. Es lo
+B 0x526F unico que distingue el cuerpo de MOAI Jr. del de MOAI KING; la cara
+B 0x526F se la cambia 0x5034 con la pieza de la segunda vuelta.
+B 0x52CF ======================================================================
+B 0x52CF LA CAMPANA, EL ARBITRO Y LAS BARRAS DE CASTIGO
+B 0x52CF ======================================================================
+B 0x53E6 ----------------------------------------------------------------------
+B 0x53E6 El castigo de cada boxeador son DOS bytes: el nivel, de 0 a 8, y lo que
+B 0x53E6 lleva acumulado dentro del nivel. Se sube de nivel al pasar el tope, y
+B 0x53E6 el tope sale de 0x5445: 0x10 por debajo del nivel 5, y 0x1A, 0x14 y
+B 0x53E6 0x10 en los niveles 5, 6 y 7. Con B negativo -0xFF- se recupera.
+B 0x5448 ----------------------------------------------------------------------
+B 0x5448 Las dos barras de castigo son UNA sola tira de 22 casillas en la fila
+B 0x5448 22, columna 5: la del de la izquierda se come casillas desde el
+B 0x5448 principio y la del de la derecha desde el final. La tira se monta en
+B 0x5448 0xE2B0 y se vuelca de una vez.
+B 0x54B7 ======================================================================
+B 0x54B7 MONTAR LA PANTALLA DE COMBATE
+B 0x54B7 ======================================================================
+B 0x554B ----------------------------------------------------------------------
+B 0x554B El cuadrilatero entero, con la pantalla apagada. Los guiones se
+B 0x554B encadenan: unos siguen donde acabo el anterior con
+B 0x554B sigue_descomprimiendo, que es lo que hace que la cola se comparta.
+B 0x5624 ----------------------------------------------------------------------
+B 0x5624 El mismo guion comprimido de siempre, pero pasando cada byte por un
+B 0x5624 cambio de color: el 6 se convierte en 9, en la tinta y en el fondo.
+B 0x56B4 ======================================================================
+B 0x56B4 EL RELOJ, LA CUENTA Y EL FINAL DEL ASALTO
+B 0x56B4 ======================================================================
+B 0x56B4 El reloj del asalto son CUATRO casillas en ASCII, de (0xE212) a
+B 0x56B4 (0xE215), volcadas a la fila 1 columna 14. Baja de una en una por el
+B 0x56B4 final, y cuando las unidades pasan de '0' a '9' se lleva una de las
+B 0x56B4 decenas, que al pasar de '0' vuelven a '5': o sea segundos de verdad.
+B 0x695A ======================================================================
+B 0x695A EL MOTOR DE SONIDO
+B 0x695A ======================================================================
+B 0x695A Tres voces, cada una con su bloque de CATORCE bytes desde 0xE311:
+B 0x695A +0 el contador de la nota    +1 la duracion de base
+B 0x695A +2 el numero de sonido, que hace de estado y de prioridad
+B 0x695A +3 y +4 el puntero del guion +5 la octava    +6 el sostenido
+B 0x695A +7 el volumen de ahora       +8 el contador de la bajada
+B 0x695A +9 las vueltas dadas         +0x0A el paso del volumen
+B 0x695A +0x0B lo que queda de ataque +0x0C el desafine
+B 0x695A De ahi que (0xE313) sea el estado de la primera voz -lo que consulta
+B 0x695A la escena 6 para esperar a que se calle- y (0xE32F) el de la tercera.
+B 0x695A Cuantas voces se reparten depende del numero: por debajo del 7 solo la
+B 0x695A tercera, del 7 al 0x12 dos, y del 0x13 en adelante las tres.
+B 0x69CC ----------------------------------------------------------------------
+B 0x69CC El 0xFE del guion: repetir un trozo.
+B 0x69F5 ----------------------------------------------------------------------
+B 0x69F5 El mezclador. OJO: los bits que toca son el 3, el 4 y el 5, o sea los
+B 0x69F5 del RUIDO, no los del tono. El tono de las tres voces se deja abierto
+B 0x69F5 en el arranque (0x4401 escribe 0xB8 en el registro 7) y no se vuelve a
+B 0x69F5 tocar: para callar una voz se le baja el volumen, no se cierra aqui.
+B 0x69F5 Y el sentido de D es el contrario del que parece: el registro 7 del PSG
+B 0x69F5 va al reves, asi que con D=1 el bit se PONE y el ruido se APAGA.
+B 0x6A13 ----------------------------------------------------------------------
+B 0x6B2D ----------------------------------------------------------------------
+B 0x6B2D Las ordenes largas, todas con el bit 7 puesto y encadenables: 0xDn el
+B 0x6B2D paso del volumen, 0xFn el sostenido, 0xEn la octava o el desafine, y
+B 0x6B2D detras las veces que se suma el paso.
+B 0x595A ----------------------------------------------------------------------
+B 0x595A La cuenta del arbitro: el numero grande son DOS sprites en 0x3B78, y
+B 0x595A la cifra va ademas en casillas. (0xE22C) lleva por donde va.
+B 0x6F59 ======================================================================
+B 0x6F59 LA ENTRADA AL CUADRILATERO
+B 0x6F59 ======================================================================
+B 0x6F59 (0xE112) es la columna, que sube de dos en dos, y (0xE110) las vueltas
+B 0x6F59 dadas. Los sprites se montan en 0xE114 y se vuelcan de golpe a 0x3B50,
+B 0x6F59 que es el sprite 20; los que no se usan se aparcan en la fila 0xCF.
+B 0x704C ----------------------------------------------------------------------
+B 0x704C Las figurillas de cuatro casillas que marcan el asalto, en tres sitios
+B 0x704C de la fila 18 en adelante. (0xE12B) es el paso.
+B 0x4984 ----------------------------------------------------------------------
+B 0x4984 Las acciones que no salen del mando, una rutina cada una. (0xE228) las
+B 0x4984 lleva: 0 quieto, de 1 a 3 de pie o agachado, 4 la guardia, de 9 a 0x0C
+B 0x4984 los cuatro golpes -que son las acciones 5 a 8 con cuatro sumados-,
+B 0x4984 0x0D esperar, 0x0E encajar, 0x0F retroceder y 0x10 en el suelo.
+B 0x49BC ----------------------------------------------------------------------
+B 0x49BC PEGAR CANSA. Al acabarse el golpe se le suma a QUIEN LO DIO el numero
+B 0x49BC que le toca en la tabla de 0x6854: 3 al golpe 5, 2 al 6 y 1 a los otros
+B 0x49BC dos. Y (0xE24C) o (0xE24D) se cargan con 0xC0, que
+B 0x49BC mira_si_entra_el_golpe va gastando con un `srl` por cuadro: los dos
+B 0x49BC bits solo salen por el acarreo en los cuadros SEPTIMO y OCTAVO, que es
+B 0x49BC la ventana en la que el golpe puede tocar.
+B 0x4211 ----------------------------------------------------------------------
+# --- A MANO: LO QUE EL DISCO CAMBIA AL CARTUCHO (src/vol2_juego_j0.cambios) ---
+B 0x4000 DISCO: la cabecera "AB" del cartucho, a cero: el juego va en RAM y la BIOS no debe tomarlo por un cartucho; el cargador salta a la entrada
+C 0x4000 DISCO: "AB" -> 0x00 0x00 (cabecera borrada)
+C 0x40B7 DISCO: el vector de la interrupcion (H.KEYI), 0x403D en el cartucho, apunta al gancho 0xC800 (el motor SCC cada cuadro)
+C 0x470E DISCO: `ld (0x4F84),a` -> tres `nop`: la proteccion anticopia (en RAM convertiria en `nop` el `pop af` de 0x4F84)
+C 0x6967 DISCO: `push hl / push de / push bc` -> `jp 0xC880`: la orden de sonido pasa por el gancho (el SCC, o lo que pisa y sigue en 0x696A)
+# --- A MANO: los tramos de datos del disco, identificados (tools/sin_identificar.py) ---
+D 0x4000 0x4010 cabecera  La cabecera del cartucho con el "AB" a cero (el juego va en RAM; el cargador salta solo a la entrada): INIT 0x4091 y el resto a cero, como en el cartucho
+# --- DISCO: cada cambio de verdad (tools/comenta_cambios.py) ---
+

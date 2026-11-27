@@ -1,0 +1,39 @@
+B 0xA000 =====  Los graficos del menu (sectores 0x20-0x2F en 0xA000)  =====
+L 0xA000 pinta_pantalla  la pantalla de "push space key": borde, patrones y colores de los tres tercios y la tabla de nombres; lo llama el cargador al acabar la portada (portada_acaba)
+C 0xA000 registro 7 del VDP = 0xE0
+C 0xA002 cargador: pon_borde
+C 0xA005 cargador: borra_pantalla (sprites fuera, nombres a cero)
+C 0xA008 patrones del tercio 0
+C 0xA00B en 0x2000
+C 0xA00E cargador: rle_vram
+C 0xA011 patrones del tercio 1
+C 0xA014 en 0x2800
+C 0xA017 cargador: rle_vram
+C 0xA01A patrones del tercio 2
+C 0xA01D en 0x3000
+C 0xA020 cargador: rle_vram
+C 0xA023 colores del tercio 0
+C 0xA026 en 0x0000
+C 0xA029 cargador: rle_vram
+C 0xA02C colores del tercio 1
+C 0xA02F en 0x0800
+C 0xA032 cargador: rle_vram
+C 0xA035 colores del tercio 2
+C 0xA038 en 0x1000
+C 0xA03B cargador: rle_vram
+C 0xA03E la tabla de nombres, sin comprimir
+C 0xA041 en 0x3800
+C 0xA044 0x300 bytes (32 x 24)
+C 0xA047 LDIRVM
+D 0xA04B 0xA34B nombres_pantalla  la tabla de nombres de la pantalla, tal cual (32 x 24)
+D 0xA34B 0xA6DE patrones_0  patrones del tercio 0, comprimidos (rle_vram del cargador)
+D 0xA6DE 0xA9B5 colores_0  colores del tercio 0, comprimidos
+D 0xA9B5 0xAE36 patrones_1  patrones del tercio 1, comprimidos
+D 0xAE36 0xB23E colores_1  colores del tercio 1, comprimidos
+D 0xB23E 0xB3F9 patrones_2  patrones del tercio 2, comprimidos
+D 0xB3F9 0xB537 colores_2  colores del tercio 2, comprimidos
+D 0xB537 0xB8D3 patrones_menu  los patrones del menu de los juegos, comprimidos: los pinta el cargador (pinta_menu) en los tres tercios desde el patron 1
+D 0xB8D3 0xB98C colores_menu  los colores del menu de los juegos, comprimidos (pinta_menu)
+D 0xB98C 0xBC8C nombres_menu  la tabla de nombres del menu de los juegos, tal cual (pinta_menu)
+D 0xBC8C 0xBE00 ceros  a cero
+D 0xBE00 0xC000 sin_escribir  el ultimo sector, sin escribir (0xE5, como lo deja el formateo)

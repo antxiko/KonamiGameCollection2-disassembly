@@ -1,0 +1,49 @@
+B 0xC800 =====  El gancho de Konami's Boxing (sector 0x300 en 0xC800)  =====
+L 0xC800 interrupcion  la interrupcion del juego (su vector de 0x40B8 apunta aqui, en la ROM a 0x403D): la misma que la de la ROM, con el motor de musica cambiado por motor_scc y sin la segunda llamada del final
+C 0xC800 lee el estado del VDP
+C 0xC803 0xD506: 1 mientras se atiende
+C 0xC808 ya habia una a medias
+C 0xC809 marca: dentro
+C 0xC80A el motor de musica (en la ROM, call 0x6A13)
+C 0xC80D fuera
+C 0xC811 0xE005: la marca del propio juego
+C 0xC816 el juego aun no acabo su paso
+C 0xC818 marca del juego
+C 0xC819 interrupciones abiertas, como en la ROM
+C 0xC81A lo mismo que la ROM en 0x404D-0x405E
+C 0xC81E rutina del juego (0x445B) con HL de recambio = 0xE300
+C 0xC821 y otra vez con 0xE009
+C 0xC825 rutina del juego (0x445B)
+C 0xC828 rutina del juego (0x40DB)
+C 0xC82C 0xE005 a cero
+C 0xC82F lee el estado del VDP (la ROM, si tenia el bit 7, volvia a llamar a 0x6A13)
+D 0xC834 0xC880 ceros_1  a cero
+L 0xC880 suena  la orden de sonido del juego (en 0x6967 la ROM hacia `push hl/de/bc`; ahora `jp 0xC880`): con el cartucho de sonido, a la imagen SCC; sin el, sigue en la ROM
+C 0xC880 A = el sonido, guardado
+C 0xC881 el cartucho de sonido
+C 0xC886 no esta: a la ROM
+C 0xC889 guarda todos los registros
+C 0xC891 la orden en la imagen SCC
+C 0xC89C interrupciones abiertas
+L 0xC89E suena_rom  sin cartucho: lo que pisaba el `jp` (push hl, de, bc) y sigue en 0x696A
+L 0xC8A5 suena_scc  el cartucho en las paginas 1 y 2 y la orden de sonido de la imagen SCC (0x4003, A = el sonido); luego la RAM otra vez
+C 0xC8A5 A = el sonido
+C 0xC8A6 pagina 2 con A = el sonido, no con la ranura de 0xD514 (los ganchos de Billiards y Hyper Sports 2 si la cargan antes)
+C 0xC8AB la ranura del cartucho...
+C 0xC8AE ...en la pagina 1
+C 0xC8B3 A = el sonido
+C 0xC8B4 imagen SCC: la orden de sonido
+C 0xC8B7 la RAM en la pagina 1
+C 0xC8BF y en la pagina 2
+D 0xC8C8 0xC900 ceros_2  a cero
+L 0xC900 motor_scc  una vez por cuadro: el motor de la imagen SCC (0x4006) con el cartucho en las paginas 1 y 2; sin cartucho, el de la ROM (0x6A13)
+C 0xC901 el cartucho de sonido
+C 0xC906 no esta: el motor de la ROM
+C 0xC909 el cartucho en la pagina 2...
+C 0xC90E ...y en la pagina 1
+C 0xC916 imagen SCC: el motor, un cuadro
+C 0xC919 la RAM en la pagina 1
+C 0xC921 y en la pagina 2
+D 0xC929 0xCA00 ceros_3  a cero hasta el final del sector
+C 0xC88A ...y los de recambio
+C 0xC894 los saca en orden inverso

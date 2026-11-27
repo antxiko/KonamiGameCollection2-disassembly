@@ -1,0 +1,24 @@
+B 0xC000 =====  Sector 0 del disco: el arranque  =====
+D 0xC000 0xC01E cabecera  la cabecera del sector 0: el codigo entra por 0xC01E; de 0x10 a 0x1D, la geometria de un disco de 720 KB (2 FAT, 112 entradas de directorio, 1440 sectores, F9, 3 sectores de FAT, 9 por pista, 2 caras)
+L 0xC01E pon_gancho  lo llama el Disk BASIC al leer el sector 0: copia "jp arranque" al gancho H.STKE (0xFEDA) y vuelve; el arranque se hace luego, desde el gancho
+C 0xC01E el "jp arranque" de 0xC02A
+C 0xC021 a H.STKE: el Disk BASIC lo llama cuando ya esta todo listo
+C 0xC024 3 bytes
+D 0xC02A 0xC02D salto_arranque  "jp 0xC02D": lo que pon_gancho copia a H.STKE
+L 0xC02D arranque  lee el cargador (sectores 1-8) en 0xC100 y el modulo de graficos del menu (sectores 0x20-0x2F) en 0xA000, y salta al cargador
+C 0xC02D bufer de la BDOS = 0xC100
+C 0xC030 BDOS 0x1A: los sectores se leeran en DE
+C 0xC035 L = unidad 0 (A:)
+C 0xC037 H = 8 sectores
+C 0xC039 desde el sector 1
+C 0xC03C BDOS 0x2F: leer sectores
+C 0xC041 bufer de la BDOS = 0xA000
+C 0xC049 unidad 0
+C 0xC04B 16 sectores (8 KB)
+C 0xC04D desde el sector 0x20
+C 0xC055 el primer byte del cargador
+C 0xC058 0xE5: el sector esta sin escribir (disco formateado vacio)
+C 0xC05A entonces se queda parado aqui
+C 0xC05C al cargador
+L 0xC05F parado  el cargador leido es un sector vacio: bucle sin fin
+D 0xC061 0xC200 relleno  a cero hasta el final del sector (de 0xC100 en adelante lo pisa el cargador al leerse)

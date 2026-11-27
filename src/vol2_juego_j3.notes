@@ -1,0 +1,2451 @@
+# --- HEREDADO (hereda_notas.py) de CART: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0x4010 leer el estado del VDP es lo que retira la peticion de interrupcion
+L 0x4010 INTERRUPCION  
+C 0x4016 avisa de que ha entrado: quien estuviera fijando una direccion de VRAM la repite
+C 0x4018 -> 0xE01E, el candado
+C 0x401B con el candado puesto la interrupcion se va sin tocar nada
+C 0x401F el contador de cuadros
+C 0x4021 los cinco bits de abajo
+C 0x4026 la espera de 0xE001 baja UNA VEZ CADA 32 CUADROS, no una por cuadro
+C 0x4027 lee los mandos crudos
+L 0x4027 INT_CON_MANDOS  
+C 0x402E con 0xE002 puesto lo que corre es la DEMO: ni se leen los mandos ni suena la musica
+C 0x4030 MEDIDO: aqui solo se entra en la demo. El bit 7 de 0xE029 esta puesto tambien en partida, pero entonces manda 0xE002 y este trozo no corre
+C 0x4039 borra el boton antes de inventarselo
+C 0x403E una de cada cuatro cuadros
+C 0x4042 el azar del cartucho es el registro de refresco de la memoria
+C 0x4046 pulsaciones al azar en el boton del jugador 1
+C 0x4049 y en partida de verdad se reparten los mandos entre los dos jugadores
+L 0x4049 INT_PARTIDA_DE_VERDAD  
+C 0x404C y mueve la musica
+L 0x4050 INT_MOTOR_DE_LA_PRUEBA  
+C 0x4054 con 0xE003 a cero no hay prueba que mover
+C 0x4056 el parpadeo del rotulo del resultado
+C 0x405E prueba 1, los 100 metros
+C 0x4064 prueba 2, el salto de longitud
+C 0x406A prueba 3, el lanzamiento de martillo
+C 0x406F prueba 4, los 400 metros: el mismo motor que los 100
+C 0x4072 vuelve a mirar el estado del VDP
+L 0x4072 INT_FIN  
+C 0x4076 si ha entrado OTRO cuadro mientras trabajabamos, se repite la pasada entera
+C 0x407B deja la marca puesta para el que estuviera fijando VRAM
+L 0x4080 INIT  
+C 0x4081 el gancho de interrupcion de la BIOS
+C 0x4084 le mete un `jp`
+C 0x4086 y detras la direccion de nuestra interrupcion
+C 0x4095 con L, que en este momento vale cero
+C 0x409E los registros 8, 9 y 10 del PSG, que son los tres de VOLUMEN
+C 0x40A2 a cero, que es lo que de verdad calla los tres canales
+L 0x40A4 LIMPIA_UN_REGISTRO_DEL_PSG  
+C 0x40AA esto NO es el PSG: 0x81A2 es una direccion de VRAM y lo que sigue
+C 0x40AD es FIJA_ESCRITURA, que deja puesta la direccion de escritura del VDP; nadie escribe detras (ver docs/es/PREGUNTAS-ABIERTAS.md)
+C 0x40B0 registro 15, el puerto de salida
+C 0x40B7 apaga el piloto de CAPS
+C 0x40BC los cuatro records del mundo
+C 0x40BF a su sitio en la RAM
+C 0x40C7 la flecha del menu arranca en la fila de la primera linea
+C 0x40CD y la linea elegida es la primera
+L 0x40D2 ARRANQUE_DE_LA_PRESENTACION  
+C 0x40D3 borra el numero de jugadores
+C 0x40D9 limpia los tres canales de sonido
+C 0x40E2 y el trozo de trabajo de 0xE050
+C 0x40EA y el de 0xE083
+C 0x40F2 y los tres bytes de 0xE0A0
+C 0x40FA se planta al principio de la VRAM
+L 0x4100 BORRA_LA_VRAM  
+C 0x4102 escribe 256 bytes de una tacada
+C 0x4105 hasta cubrir los 16 KB
+C 0x4108 lee el PSG para dejarlo en un estado conocido
+C 0x410D candado puesto: la interrupcion no debe pisar los registros del VDP
+C 0x4110 los ocho registros del VDP
+L 0x4117 SUBE_LOS_REGISTROS_DEL_VDP  
+C 0x4118 registro C con el valor B
+C 0x4121 candado quitado
+C 0x4127 espera cuatro puntos de espera, o sea 128 cuadros
+C 0x412B el guion de la pantalla del titulo
+C 0x4131 copia la tabla de patrones sobre la de color
+C 0x413A y el tercer tercio sobre el segundo
+C 0x4143 espera de ocho, unos cinco segundos
+C 0x4149 con 0xE006 puesto se salta la espera del titulo
+C 0x414F la flecha empieza en la ultima fila y sube
+L 0x4155 SUBE_EL_ROTULO  
+C 0x4159 una de cada cuatro cuadros
+C 0x415D el contador de cuadros va de dos en dos mientras dura esto
+C 0x415F la fila de VRAM donde va ahora el rotulo
+C 0x416C el primer codigo de caracter del rotulo
+C 0x416D tres caracteres en la fila de arriba
+C 0x4172 once en la de en medio
+C 0x4177 y doce en la de abajo
+C 0x417E se pone en la fila siguiente
+C 0x4182 y la borra, que es la que el rotulo acaba de dejar
+C 0x4189 sube la direccion una fila, o sea 0x20 hacia atras
+C 0x4191 con 0xE001 a cero se acabo la espera
+L 0x4191 ROTULO_ARRIBA  
+L 0x4197 TITULO_MIRA_LAS_TECLAS  
+C 0x419A cualquiera de los seis mandos vale
+L 0x419E MENU  
+C 0x419F pinta el marco del menu
+C 0x41A2 y la flecha en la linea elegida
+C 0x41A5 ocho puntos de espera, unos cinco segundos
+C 0x41AB mueve la flecha o devuelve acarreo si han elegido
+L 0x41AB MENU_ESPERA  
+C 0x41B1 mientras se elige, la demo queda armada
+C 0x41B5 mientras se elige la interrupcion lee los mandos del menu
+C 0x41BB se acabo la espera: a la demo
+L 0x41C0 EMPIEZA_LA_PARTIDA  
+C 0x41C4 lineas impares (1 y 3) son de un jugador
+C 0x41C9 0xE010: juegan dos
+L 0x41C9 GUARDA_EL_NUMERO_DE_JUGADORES  
+C 0x41CD las lineas 1 y 2 son con joystick
+C 0x41D4 0xE004: se juega con joystick
+L 0x41D4 GUARDA_EL_MANDO_ELEGIDO  
+C 0x41D8 y el mensaje del menu que hay que borrar
+L 0x41ED EMPIEZA_EL_PARPADEO_DEL_MENU  
+L 0x41F1 TITULO_PARPADEA  
+C 0x41F5 el bit 3 del contador de cuadros hace el parpadeo
+C 0x41FB la direccion de VRAM que encabeza el mensaje elegido
+C 0x41FF 0x1A caracteres, los que ocupa la linea
+C 0x4203 los borra
+L 0x4209 TITULO_SIN_PARPADEO  
+C 0x420A vuelve a escribir la linea entera
+C 0x4216 sonido 0x96: la sintonia de arranque
+L 0x421C PARTIDA_NUEVA  
+C 0x421F ronda 1
+C 0x4223 y prueba 1
+C 0x4224 la marca a batir de la primera ronda
+C 0x4230 con un solo jugador, el segundo arranca ya eliminado
+L 0x4238 MONTA_LA_PRUEBA  
+C 0x4239 limpia la tabla de nombres
+C 0x423C el marco del marcador
+C 0x4242 intento 1 del jugador 1
+C 0x424A si el jugador 1 esta fuera, se le ponen cuatro (o sea, ninguno)
+L 0x424F INTENTO_DEL_JUGADOR_2  
+C 0x4250 intento 1 del jugador 2
+C 0x4255 lo mismo para el jugador 2
+L 0x4257 MONTA_EL_DECORADO  
+C 0x4258 la lista de guiones de esta prueba
+C 0x425E cuantos guiones lleva
+L 0x4260 MONTA_UN_GUION  
+C 0x4262 uno por vuelta, dejando entrar la interrupcion entre medias
+C 0x4269 y detras, el rotulo de la pizarra
+C 0x4273 el marco del marcador de arriba
+C 0x4276 el rotulo del segundo jugador si lo hay
+C 0x4279 en longitud y martillo se anade la columna de intentos
+L 0x4284 PINTA_EL_TURNO  
+C 0x4287 la casilla del jugador 1
+C 0x428F prueba impar: le toca al 1
+C 0x4295 si no, la casilla del jugador 2
+L 0x4297 PINTA_LA_CASILLA_DEL_TURNO  
+C 0x429A borra la fila de la marca
+L 0x429A EMPIEZA_EL_INTENTO  
+C 0x429D pinta los tantos
+C 0x42A0 la marca a batir de esta ronda
+C 0x42A6 en la casilla de QUALIFY
+C 0x42AC el record del mundo de esta prueba
+C 0x42B2 en la casilla de WORLD RECORD
+C 0x42C1 sube los ceros de la fuente a los cuatro huecos de cifra
+C 0x42C4 limpia el estado de los dos atletas
+C 0x42CD y el trozo de 0xE200
+C 0x42D5 pone a cero el reloj de la prueba
+C 0x42E2 fila 0xCF, o sea el suelo
+L 0x42E2 COLOCA_LOS_DOS_ATLETAS  
+C 0x42E6 columna 0x10 el primero y 0x20 el segundo
+C 0x42E7 salta a la ficha del segundo
+C 0x42ED y este arranca en 0x8F
+C 0x42F2 la ficha del atleta al que le toca
+C 0x42F5 columna 0x78
+C 0x42F7 en las pruebas impares
+C 0x42FC y 0x7D en las pares
+L 0x42FE COLOCA_AL_QUE_JUEGA  
+C 0x4304 en longitud y martillo se pinta la tabla de intentos
+C 0x430F sube las figuras de los actores
+L 0x430F MONTA_LOS_ACTORES_Y_SIGUE  
+C 0x4312 y el decorado que se mueve
+C 0x4315 en las pruebas de distancia hay que pintar la lista de intentos
+C 0x431A el intento en curso del jugador que juega
+C 0x431E la fila de la tabla de intentos
+C 0x4324 y salta a la ficha de ese intento
+C 0x4327 con un solo intento no hay lista que pintar
+L 0x432A PINTA_UN_INTENTO  
+C 0x432B con marca a cero el intento aun no se ha hecho
+C 0x4330 pinta la marca de ese intento
+C 0x4335 y baja a la fila siguiente
+L 0x433A INTENTO_SIN_MARCA  
+C 0x433D se guarda la fila
+C 0x433E el rotulo de fallo
+C 0x4343 seis caracteres
+L 0x434A SIGUIENTE_INTENTO_DE_LA_LISTA  
+L 0x434D SUBE_LOS_COLORES_DE_LOS_SPRITES  
+C 0x434E la tabla de colores de los 32 sprites
+C 0x4351 empezando en el sprite 0
+C 0x435B el puerto de datos del VDP en el juego alterno
+C 0x4360 fila 0xD1: fuera de la pantalla
+L 0x4360 UN_SPRITE  
+C 0x4366 la columna avanza de cuatro en cuatro
+C 0x436B columna
+C 0x436E un respiro para que al VDP le de tiempo
+C 0x4371 y patron, que aqui lleva el mismo valor
+C 0x4374 el color sale de la tabla
+C 0x437D mientras el canal 1 tenga sonido, aqui se espera
+L 0x437D ESPERA_A_QUE_ACABE_LA_MUSICA  
+C 0x4384 ya hay partida
+C 0x4387 y demo apagada
+C 0x438A cuatro puntos de espera
+C 0x4390 sonido 0x92: los preparados
+C 0x439A en la demo, cualquier tecla vuelve al titulo
+L 0x439A BUCLE_DE_LA_PRUEBA  
+C 0x439F si han tocado una tecla se vuelve al titulo
+C 0x43AC vuelta a la presentacion
+L 0x43AF PINTA_LA_MARCA  
+C 0x43B2 en los 100 y los 400 la marca es un tiempo
+C 0x43B4 la casilla del reloj
+C 0x43BD y la del reloj del segundo jugador
+L 0x43C9 PINTA_LA_DISTANCIA  
+C 0x43CC la casilla de los metros
+C 0x43D3 y el angulo, justo antes
+C 0x43D8 con angulo cero no hay flecha que pintar
+C 0x43E4 por encima de 0x10 la barra se acorta seis
+L 0x43E4 RECORTA_EL_ANGULO  
+C 0x43EA el caracter de la barra llena
+L 0x43EA PINTA_LA_BARRA_DEL_ANGULO  
+C 0x43EC tantos como diga el angulo
+C 0x43EE los pinta
+C 0x43F2 con quince tramos la barra esta llena
+C 0x43F7 se corre al siguiente hueco
+C 0x43FC lo que falta hasta quince
+C 0x4402 uno menos, que lleva el tramo a medias
+C 0x4405 caracter 0xE0: la barra vacia
+C 0x4408 y se rellena el resto
+L 0x440E PINTA_EL_TRAMO_A_MEDIAS  
+C 0x4410 la cifra de abajo del angulo
+C 0x4413 con cero no hay tramo a medias
+C 0x4415 cada tramo son quince centesimas
+L 0x4417 CUENTA_LOS_TRAMOS_DE_LA_BARRA  
+C 0x4418 restando de quince en quince en BCD
+C 0x441C el primer caracter de la escala de barras
+L 0x441C PINTA_EL_TRAMO_SUELTO  
+C 0x441F un solo caracter
+L 0x4425 REPARTE_EL_TRABAJO_DEL_CUADRO  
+C 0x4428 en los 100 y los 400 se va por otro lado
+C 0x442E bit 2 de 0xE020: la prueba ha terminado
+C 0x4432 la casilla del resultado
+C 0x4438 en las pruebas impares es la de la izquierda
+L 0x443F PINTA_EL_RESULTADO_DEL_TIRO  
+C 0x4442 bit 0 de 0xE02C: el intento ha acabado
+L 0x4442 MIRA_EL_ROTULO_DE_UNIDAD  
+C 0x4448 el rotulo de la unidad
+C 0x4453 o la casilla del segundo jugador
+L 0x4455 PINTA_EL_ROTULO_DE_UNIDAD  
+L 0x445C MIRA_LA_LISTA_DE_INTENTOS  
+C 0x4463 el intento en curso
+L 0x446F BAJA_A_LA_FILA_DEL_INTENTO  
+C 0x4475 pinta la marca en la lista de intentos
+C 0x447F salta a la fila de ese intento
+C 0x4486 y la guarda
+C 0x448A bit 0 de 0xE02E: se acabo el intento
+L 0x448A MIRA_SI_ACABO_EL_INTENTO  
+C 0x4491 la fila de la mejor marca del jugador
+C 0x4498 la casilla de la marca de este intento
+C 0x44A7 compara la marca nueva con la que habia
+C 0x44AA si no la mejora, no se toca
+C 0x44AF y si la mejora, la sustituye
+L 0x44B2 COMPARA_CON_LA_MARCA_A_BATIR  
+C 0x44B3 la marca a batir de la ronda
+C 0x44B9 compara la marca con ella
+C 0x44BC si no llega, intento fallido
+C 0x44BF bit 0 de 0xE02C: era un nulo
+C 0x44C8 sube el contador de intentos
+C 0x44D0 y borra su fila
+L 0x44D7 BORRA_LA_FILA_DEL_INTENTO  
+C 0x44DE con los seis caracteres del rotulo de fallo
+C 0x44E3 resultado 3: intento nulo
+C 0x44E8 con los tres intentos gastados se acabo
+C 0x44EC resultado 2: vale pero no clasifica
+L 0x44EC INTENTO_QUE_NO_CLASIFICA  
+C 0x44F5 el jugador que juega
+C 0x44FC mira su bit de clasificado
+L 0x44FC MIRA_EL_BIT_DE_CLASIFICADO  
+C 0x44FE si ya estaba clasificado no se hace nada
+C 0x4508 con tres intentos el resultado pasa a 3
+C 0x450B la casilla del cartel
+L 0x450B PINTA_EL_CARTEL_DE_FALLO  
+C 0x450E caracter 0xB9: el de fallo
+L 0x4513 INTENTO_QUE_CLASIFICA  
+C 0x4516 el jugador que juega
+C 0x451C le pone su bit de clasificado
+C 0x451F resultado 1: clasificado
+C 0x4523 sonido 2: la fanfarria de clasificacion
+C 0x4529 caracter 0xBA: el de clasificado
+L 0x452B GUARDA_LA_MARCA  
+C 0x452F baja la bandera de intento acabado
+C 0x4531 copia la marca del jugador 1 a su casilla de pintado
+C 0x453A y la del jugador 2
+C 0x4543 la casilla de la marca en el marcador
+C 0x454C mira si el jugador 2 sigue en juego
+C 0x4550 si no, la casilla del otro
+C 0x4558 pinta la marca del jugador 1 en su sitio
+L 0x4561 PINTA_LA_MARCA_DEL_QUE_JUEGA  
+C 0x4564 la mejor marca de la prueba
+C 0x456B y la casilla donde va
+C 0x4579 compara la marca nueva con el record
+C 0x457C si no lo bate, se acabo
+C 0x457F y si lo bate, lo sustituye
+L 0x457F GUARDA_EL_RECORD_NUEVO  
+C 0x4584 la marca del record
+C 0x458A en la casilla de WORLD RECORD
+C 0x4591 sonido 0x99: la musica de record del mundo
+C 0x4597 enciende el parpadeo del rotulo
+C 0x459C y espera diez puntos
+L 0x45A1 ESPERA_AL_ROTULO  
+L 0x45A5 MIRA_SI_SE_ACABO_LA_PRUEBA  
+C 0x45A8 bit 1 de 0xE02E: la prueba ha terminado
+C 0x45AA si no, otra vuelta
+C 0x45AE limpia las banderas de la prueba
+C 0x45B5 y los resultados de los dos jugadores
+C 0x45BE deja de pintar el marcador
+C 0x45C5 tres puntos de espera
+C 0x45CB sonido 0xA5: la marcha del final de prueba
+C 0x45D0 y para la musica
+C 0x45D4 si han tocado tecla, al titulo
+L 0x45E0 MIRA_LOS_INTENTOS_QUE_QUEDAN  
+C 0x45E3 en los 100 y los 400 no hay intentos
+C 0x45E5 sube el intento del jugador que juega
+C 0x45E9 y cambia de jugador si toca
+C 0x45F0 con el cuarto intento se acaba
+C 0x45F3 mientras quede intento al jugador 1, otra vuelta
+C 0x45F8 o al jugador 2
+L 0x45FB MIRA_QUIEN_SIGUE  
+C 0x45FE el jugador 2 sigue en juego
+C 0x4603 si el 1 tampoco, se acabo la partida
+C 0x4609 y si el 2 no se ha clasificado, tambien
+L 0x460D MIRA_AL_JUGADOR_1  
+C 0x460E el jugador 1 se ha clasificado
+C 0x4613 pinta los tantos que se han ganado
+L 0x4613 SIGUIENTE_RONDA  
+C 0x4619 sube la ronda
+C 0x461B y la prueba
+C 0x461D tras la cuarta prueba
+C 0x4621 se vuelve a la primera
+L 0x4623 MIRA_SI_QUEDAN_RONDAS  
+C 0x4625 las doce rondas
+C 0x4629 la marca a batir de la ronda nueva
+C 0x462D con dos bytes por ronda
+C 0x4632 y la casilla donde va
+L 0x463C SUENA_LA_PRUEBA_NUEVA  
+C 0x4640 sonido 0x96 en la primera prueba
+C 0x4644 y 0x9C en las demas
+L 0x4646 SUENA_Y_LIMPIA  
+C 0x464B borra los resultados del intento
+C 0x4654 y las marcas que se pintan
+C 0x465C y el trozo de marcador
+C 0x4665 nadie clasificado todavia
+C 0x4668 hasta que el canal 1 se calle
+L 0x4668 ESPERA_AL_SONIDO  
+C 0x466E y a montar la prueba nueva
+L 0x4671 SE_ACABO_LA_PARTIDA  
+C 0x4674 quien seguia en juego
+C 0x4678 y si al jugador 1 le queda intento
+C 0x467E marca al jugador 1 como el que sigue
+L 0x467E SIGUE_EL_JUGADOR_1  
+L 0x4684 MIRA_EL_INTENTO_DEL_JUGADOR_2  
+C 0x468A marca al jugador 2
+L 0x468A SIGUE_EL_JUGADOR_2  
+L 0x4690 MIRA_QUIEN_ESTABA_EN_JUEGO  
+C 0x4697 los bits de clasificado
+L 0x46A1 MIRA_AL_SEGUNDO_CLASIFICADO  
+L 0x46A8 CARTEL_DE_FIN  
+C 0x46AA sonido 0x9F: la musica de fin de partida
+C 0x46B0 el cartel de GAME OVER
+C 0x46B6 quien sigue
+C 0x46BF tres puntos de espera
+C 0x46C4 vuelve a pintar el decorado
+C 0x46C8 dos puntos mas
+C 0x46CD y el cartel otra vez
+C 0x46D3 la fila del cartel
+L 0x46D3 BORRA_EL_CARTEL  
+C 0x46DC hasta que se calle la musica
+L 0x46DC ESPERA_AL_FIN  
+C 0x46E4 deja apuntado quien sigue
+C 0x46E9 con los dos fuera se acabo del todo
+C 0x46ED y con uno, ese pasa a ser el jugador
+C 0x46F3 si al jugador 1 le quedaba intento
+C 0x46F9 o al 2
+C 0x46FE se sigue jugando
+C 0x4701 los tantos finales
+L 0x4701 FIN_DE_LA_PARTIDA  
+C 0x4704 tres puntos de espera
+C 0x4709 y a la presentacion
+L 0x470C CUADRO_DE_LAS_PRUEBAS_DE_TIEMPO  
+C 0x470F MEDIDO: aqui solo se entra en la demo. El bit 7 de 0xE029 esta puesto tambien en partida, pero entonces manda 0xE002 y este trozo no corre
+C 0x4713 la marca de la maquina
+C 0x4716 en su casilla
+C 0x471C y en la de al lado
+L 0x4722 MIRA_EL_FIN_DEL_INTENTO  
+C 0x4725 bit 0 de 0xE02C: el jugador 1 ha llegado
+C 0x472B si no, se mira el 2
+L 0x4732 SUBE_EL_INTENTO_DE_TIEMPO  
+C 0x4733 deja de pintar el marcador
+C 0x4736 sube el intento
+C 0x4738 la fila del cartel
+C 0x473F en las pruebas impares va a la izquierda
+C 0x4743 caracter 0xBE
+L 0x4743 PINTA_EL_CARTEL_DE_TIEMPO  
+C 0x4748 con tres intentos gastados se acabo
+C 0x4757 y a montar la prueba otra vez
+L 0x475A MIRA_EL_FIN_DEL_TIRO  
+C 0x475D bit 0 de 0xE02E: el tiro ha acabado
+C 0x4761 la marca que ha salido
+C 0x4768 a la casilla de pintado del jugador 1
+C 0x476F y a la del 2
+C 0x4772 el tiempo del tiro
+C 0x4781 la fila del reloj
+C 0x4784 diez caracteres en blanco
+C 0x478A y la del segundo jugador
+C 0x4791 la marca a batir
+C 0x4797 bit 7 de 0xE020, que aqui hace de "clasifica"
+C 0x479D compara los tres bytes
+C 0x47A2 y si no llega, se baja
+C 0x47A7 la marca de este intento
+L 0x47A7 REPARTE_EL_RESULTADO  
+C 0x47B3 resultado 3 de entrada
+C 0x47B8 caracter 0xB9, el de fallo
+C 0x47BD compara con la marca a batir
+C 0x47C0 si no llega, se queda con el fallo
+C 0x47C2 caracter 0xBA, el de clasificado
+C 0x47C9 resultado 1
+C 0x47CD sonido 2: la fanfarria
+C 0x47D3 y le pone su bit de clasificado
+L 0x47D5 REPARTE_EL_DEL_JUGADOR_2  
+C 0x47DB lo mismo para el jugador 2
+C 0x47F3 sonido 2
+L 0x47FB REPARTE_LOS_TANTOS  
+C 0x47FE el resultado del jugador 1
+C 0x4800 con resultado 1 no se toca
+L 0x4804 MIRA_AL_SEGUNDO  
+C 0x4807 bit 7 de 0xE020
+C 0x480B sube el resultado del jugador 1
+C 0x4811 o el del 2
+L 0x4812 PINTA_LAS_DOS_MARCAS  
+C 0x4816 baja la bandera de intento acabado
+C 0x4818 la marca del jugador 1
+C 0x481B en su casilla
+C 0x4821 y la del 2
+C 0x482A la mejor marca de la prueba
+C 0x4834 el jugador 1 sigue en juego
+C 0x4840 bit 7 de 0xE020
+C 0x4849 compara la marca con el record
+L 0x4849 ELIGE_LA_MARCA_A_COMPARAR  
+C 0x484C si lo bate, se apunta
+C 0x4852 la del jugador 1
+L 0x4852 CASILLA_DEL_CARTEL  
+C 0x4855 mira a quien le toca
+C 0x4859 y si es el 2, la suya
+C 0x485D devuelve Z cuando la partida es de verdad; con 0xE002 puesto corre la demo
+L 0x485D ES_LA_DEMO  
+L 0x4862 PINTA_LOS_TANTOS_GANADOS  
+C 0x4865 con el jugador 1 aun en el intento
+C 0x486A o el 2
+C 0x486E no se cuentan todavia
+C 0x4871 la fila del jugador 1
+L 0x4871 BORRA_LAS_DOS_FILAS  
+C 0x4875 nueve caracteres en blanco
+C 0x487B y la del 2
+C 0x4884 los tantos del jugador 1
+C 0x488B quien pasa de ronda
+C 0x488F nadie: se pintan los dos
+L 0x489A MIRA_SI_PINTA_AL_JUGADOR_2  
+C 0x489D con 0xE022 a 1 pinta la fila del jugador 2
+C 0x48A0 y su casilla
+C 0x48A3 mientras el jugador 1 siga en juego
+C 0x48A9 el jugador 2 sigue en juego
+L 0x48A9 MIRA_SI_PINTA_A_LOS_DOS  
+C 0x48AD su fila del marcador
+C 0x48B0 y su casilla
+C 0x48B3 y el 1 tambien
+C 0x48B7 los tantos del jugador 1
+L 0x48B7 PINTA_LOS_DOS  
+C 0x48BA en su fila
+L 0x48C8 PINTA_UNOS_TANTOS  
+C 0x48CA tres bytes en BCD
+C 0x48D1 el jugador 1 sigue
+C 0x48DD le suma los tantos del intento
+L 0x48DD SUMA_LOS_DEL_JUGADOR_1  
+L 0x48E6 SUMA_LOS_DEL_JUGADOR_2  
+C 0x48E9 el jugador 2 sigue en juego
+C 0x48ED quien pasa de ronda
+C 0x48F0 con 2 se le suman al 2
+C 0x48F4 y con 3, a los dos
+C 0x48F7 los tantos del jugador 2
+L 0x48F7 SUMA_LOS_TANTOS_DEL_2  
+C 0x48FA a su cuenta
+C 0x48FD y al jugador 2 los suyos
+C 0x4900 la cuenta del jugador 1
+L 0x4900 PASA_LOS_TANTOS_A_LA_CUENTA  
+L 0x4908 UNA_CUENTA_DE_TANTOS  
+C 0x490A compara la cuenta de este intento con la del anterior
+C 0x4916 y se queda con la mayor
+L 0x4918 SIGUIENTE_JUGADOR  
+C 0x491F seis puntos de espera
+C 0x4925 se acabo el reparto
+C 0x4928 borra la fila de la marca
+C 0x492B y vuelve a pintar los tantos
+C 0x492E los tres bytes que hay que sumar
+L 0x492E SUMA_TRES_BYTES_BCD  
+C 0x4935 y a la suma en BCD
+C 0x4938 el guion del marcador de esta prueba
+L 0x4938 MONTA_LOS_ACTORES  
+C 0x4941 el atleta del jugador que juega
+C 0x4945 con sus dos partes
+C 0x4948 el del otro jugador
+C 0x494F el objeto que vuela
+C 0x4956 y el segundo objeto
+C 0x495E la prueba en curso
+L 0x495E SALTA_A_LA_FILA_DE_LA_PRUEBA  
+L 0x4961 SALTA_N_FILAS_DE_TRES  
+C 0x4962 la primera no salta nada
+C 0x4964 tres bytes por fila
+L 0x4964 SALTA_TRES  
+C 0x496C el bit 1 de la prueba separa 2 y 3 (distancia) de 1 y 4 (tiempo)
+L 0x496C ES_PRUEBA_DE_DISTANCIA  
+C 0x4972 el bit 0 separa 1 y 3 de 2 y 4
+L 0x4972 ES_PRUEBA_IMPAR  
+C 0x4977 uno
+L 0x4977 PINTA_DOS_CARACTERES  
+C 0x497A se echa dos atras
+C 0x497C y el otro
+C 0x497F la del jugador 1
+L 0x497F FILA_DEL_INTENTO  
+C 0x4982 mira a quien le toca
+L 0x4982 FILA_DEL_INTENTO_DE  
+C 0x4985 y si es el 2, salta una casilla
+C 0x4988 la del jugador 1
+L 0x4988 FILA_DEL_MARCADOR  
+L 0x498B FILA_DEL_MARCADOR_DE  
+C 0x498E el jugador 1 no salta
+C 0x498F y el 2 salta 0x10
+L 0x4994 COPIA_DOS_BYTES  
+C 0x499A una fila de la tabla de nombres son 0x20 caracteres
+L 0x499A BAJA_UNA_FILA  
+C 0x499C suma A a DE, no a HL
+L 0x499C BAJA_HL_EN_DE  
+C 0x49A2 los tantos del record de la partida
+L 0x49A2 PINTA_LOS_TANTOS  
+C 0x49A5 en la fila de arriba del marcador
+C 0x49A8 dos filas: record y jugador 1
+C 0x49B0 con dos jugadores, tres
+L 0x49B1 PINTA_UNA_FILA_DE_TANTOS  
+C 0x49B2 tres bytes en BCD
+C 0x49B7 y baja de fila
+C 0x49BE la prueba, de 1 a 4
+L 0x49BE CASILLA_DE_LA_PRUEBA  
+C 0x49C2 dos bytes por casilla; AVANZA ANTES DE LEER, asi que la direccion que
+L 0x49C2 SALTA_UNA_PALABRA  
+C 0x49C3 le pasan esta dos bytes antes de la casilla de la prueba 1
+C 0x49C6 y saca el puntero
+C 0x49CB los tres grupos de cifras
+L 0x49CB PINTA_MARCA_Y_UNIDAD  
+C 0x49CE tres caracteres mas alla
+C 0x49D1 va la unidad
+C 0x49D6 el primer grupo, dos cifras
+L 0x49D6 PINTA_UNA_MARCA  
+C 0x49DC el separador de las de distancia
+C 0x49E1 en las de tiempo
+C 0x49E6 el separador es otro
+L 0x49E9 PINTA_EL_SEPARADOR  
+C 0x49ED y detras, el ultimo grupo
+C 0x49F2 escribir en VRAM y dejar entrar la interrupcion no se llevan bien
+L 0x49F2 PINTA_MARCA_SIN_INTERRUPCION  
+C 0x49F8 registro 15 del PSG: elige que puerto se lee
+L 0x49F8 LEE_EL_JOYSTICK  
+C 0x49FD y el 14 lo devuelve
+C 0x4A02 el PSG devuelve los bits al reves
+C 0x4A04 los dos jugadores
+L 0x4A04 LEE_LOS_MANDOS_DE_LOS_DOS  
+C 0x4A09 con 0xE004 puesto se juega con joystick
+C 0x4A0F puerto A del joystick
+L 0x4A11 LEE_UN_JOYSTICK  
+C 0x4A16 los dos botones
+C 0x4A1B en los dos bits de abajo
+C 0x4A1C el hueco del jugador 2
+C 0x4A1F y su puerto
+C 0x4A25 fila 8 del teclado
+L 0x4A25 LEE_EL_TECLADO  
+L 0x4A27 LEE_UNA_FILA  
+C 0x4A2A el bit 7 (derecha) y el 0 (espacio)
+C 0x4A2D juntos en los dos de abajo
+C 0x4A32 y el jugador 2 juega con la fila 5
+C 0x4A36 los dos jugadores
+L 0x4A36 GUARDA_LOS_MANDOS  
+C 0x4A3B lo que habia antes
+L 0x4A3B GUARDA_UN_MANDO  
+C 0x4A3D contra lo que hay ahora
+C 0x4A3F si ha cambiado, no hay nada que hacer
+C 0x4A42 y si no, se va gastando la cuenta de repeticion
+L 0x4A4A REPITE_EL_MANDO  
+L 0x4A4D PASA_AL_SIGUIENTE_MANDO  
+C 0x4A54 los dos puertos de joystick
+L 0x4A54 LEE_LOS_MANDOS  
+C 0x4A56 el puerto A
+L 0x4A58 LEE_UN_PUERTO  
+C 0x4A5B los seis bits utiles
+C 0x4A61 con algo pulsado ya vale
+C 0x4A62 y si no, el puerto B
+C 0x4A66 sin joystick se prueba el teclado
+C 0x4A6B fila 7: la F5
+C 0x4A75 en el bit 5
+C 0x4A77 fila 8: espacio y cursores
+L 0x4A77 LEE_LA_FILA_8_DEL_TECLADO  
+C 0x4A7F espacio en el bit 4
+C 0x4A83 arriba y abajo
+L 0x4A83 JUNTA_LOS_CURSORES  
+C 0x4A85 bajados a los dos bits de abajo
+L 0x4A8F MUEVE_LA_FLECHA  
+C 0x4A92 sin nada pulsado se suelta el antirrebote
+C 0x4A9A con el antirrebote puesto no se repite
+L 0x4A9A MIRA_LA_TECLA  
+C 0x4AA0 espacio o F5
+C 0x4AA3 acarreo: han elegido
+C 0x4AA8 arriba o abajo
+C 0x4AAA y baja el antirrebote
+C 0x4AAC abajo va por el otro lado
+C 0x4AB0 la linea elegida
+C 0x4AB2 de la 1 se pasa a la 4
+L 0x4AB7 GUARDA_LA_LINEA_DE_ARRIBA  
+C 0x4ABA y la fila de VRAM sube 0x40, o sea dos filas
+L 0x4AC0 FLECHA_ABAJO  
+C 0x4AC1 la linea elegida
+C 0x4AC3 de la 4 se pasa a la 1
+L 0x4AC9 GUARDA_LA_LINEA_DE_ABAJO  
+C 0x4ACC y la fila baja dos
+L 0x4AD0 PINTA_LA_FLECHA  
+C 0x4AD1 la fila de VRAM de la linea elegida
+C 0x4AD7 los tres pares de caracteres de la flecha
+L 0x4ADA PINTA_UNA_FILA_DE_LA_FLECHA  
+C 0x4ADB el 0xFF cierra la lista
+C 0x4ADE dos caracteres por fila
+C 0x4AE5 y baja una fila
+C 0x4AF2 limpia la tabla de nombres
+L 0x4AF2 PINTA_EL_MARCO_DEL_MENU  
+C 0x4AF5 el guion del menu
+C 0x4AF8 y sus cinco grupos: el marco y las cuatro lineas
+L 0x4AFA PINTA_UN_GRUPO_DEL_MENU  
+C 0x4B02 el puerto de datos del VDP, en el juego alterno
+L 0x4B02 GUION_CORTO  
+C 0x4B08 nadie puede interrumpir mientras se escribe en VRAM
+C 0x4B09 los dos primeros bytes son la direccion de VRAM
+L 0x4B0C GUION_CORTO_UN_BYTE  
+C 0x4B0E 0xFE abre una racha
+L 0x4B12 GUION_CORTO_RACHA  
+C 0x4B13 cuantas veces
+C 0x4B15 y que byte
+C 0x4B1B detras puede venir otra racha
+C 0x4B1F 0xFF cierra el bloque
+L 0x4B1F GUION_CORTO_MIRA_EL_FIN  
+C 0x4B24 y cualquier otro byte va tal cual a la VRAM
+L 0x4B29 GUION_CORTO_OTRO_BLOQUE  
+C 0x4B2B dos 0xFF seguidos cierran el guion
+C 0x4B2D y si no, viene otro bloque detras
+C 0x4B32 un solo byte, o sea dos cifras
+L 0x4B32 PINTA_UNA_CIFRA  
+C 0x4B34 fija la direccion de VRAM
+L 0x4B34 PINTA_CIFRAS  
+L 0x4B37 PINTA_UN_BYTE_BCD  
+C 0x4B39 la cifra de arriba
+C 0x4B3D y la de abajo
+C 0x4B44 el nibble alto al bajo
+L 0x4B44 CIFRA_DE_ARRIBA  
+C 0x4B48 se queda con el nibble
+L 0x4B48 CIFRA_A_CARACTER  
+C 0x4B4A y los caracteres de las cifras empiezan en 0xF0
+C 0x4B4E el puerto de datos del VDP
+L 0x4B57 PINTA_UNA_CIFRA_SEGURA  
+C 0x4B59 con la interrupcion cerrada, que va a escribir en VRAM
+L 0x4B59 PINTA_CIFRAS_SEGURAS  
+C 0x4B5F el jugador al que le toca
+L 0x4B5F CAMBIA_DE_JUGADOR  
+C 0x4B63 con un solo jugador no hay cambio
+C 0x4B69 el jugador 1 sigue en juego
+C 0x4B6D entonces le toca a el
+C 0x4B6E y si no, se prueba con el 2
+C 0x4B72 y si tampoco, se alterna
+C 0x4B77 en la demo no hay nada que parpadear
+L 0x4B77 PARPADEO_DEL_RESULTADO  
+C 0x4B7B con 0xE014 puesto se ensena el resultado grande
+C 0x4B82 la cuenta atras del parpadeo
+C 0x4B87 medio segundo entre cambios
+C 0x4B8A caracter 0xBD, el del rotulo encendido
+C 0x4B8E con la cuenta a cero se apaga
+C 0x4B92 y el rotulo se pone en blanco
+L 0x4B94 PARPADEA_EL_ROTULO  
+C 0x4B95 la fila del rotulo
+C 0x4B98 en las de distancia solo hay un rotulo
+C 0x4B9D en las de tiempo, el del jugador que juega
+C 0x4BA2 o el del otro
+L 0x4BA4 PINTA_UN_ROTULO  
+L 0x4BAC PARPADEA_LOS_DOS_ROTULOS  
+C 0x4BB3 con la cuenta a cero los dos rotulos en blanco
+L 0x4BB6 PINTA_LOS_DOS_ROTULOS  
+C 0x4BBC la fila del jugador 2
+L 0x4BC6 PINTA_LA_MARCA_DEL_ROTULO  
+C 0x4BCA caracter 0xBB, el de la casilla apagada
+L 0x4BCC PINTA_LA_CASILLA_APAGADA  
+C 0x4BD5 la espera, en puntos de 32 cuadros
+L 0x4BD5 ENSENA_EL_RESULTADO_GRANDE  
+C 0x4BD8 la fila del resultado
+C 0x4BDB mientras quede espera, se pinta
+C 0x4BE1 con la espera agotada
+C 0x4BE3 se acabo de ensenar
+C 0x4BE7 seis caracteres
+L 0x4BE7 BORRA_EL_RESULTADO_GRANDE  
+C 0x4BEF la mejor marca de la prueba
+L 0x4BEF PINTA_EL_RESULTADO_GRANDE  
+C 0x4BF8 A lleva el byte alto, B el medio y C el bajo
+L 0x4BF8 SUMA_BCD_DE_TRES_BYTES  
+C 0x4BFB en BCD desde el byte de abajo
+L 0x4C08 LIMPIA_LA_TABLA_DE_NOMBRES  
+C 0x4C09 el principio de la tabla de nombres
+C 0x4C0F tres tercios
+L 0x4C12 LIMPIA_UN_TERCIO  
+C 0x4C13 256 caracteres a cero
+L 0x4C1B COPIA_VRAM_A_VRAM  
+C 0x4C1F el puerto de datos
+C 0x4C23 y el de direcciones
+C 0x4C28 fija la direccion de lectura
+L 0x4C28 COPIA_UN_BYTE_DE_VRAM  
+C 0x4C2D lee un byte
+C 0x4C33 fija la de escritura
+C 0x4C3A y lo suelta
+C 0x4C44 A puntos de espera; cada punto son 32 cuadros, o sea 0,64 segundos
+L 0x4C44 ESPERA_PUNTOS  
+C 0x4C47 la interrupcion los va bajando
+L 0x4C48 ESPERA_A_QUE_LLEGUE_A_CERO  
+C 0x4C4D llena 0xE230 con los glifos del rotulo
+L 0x4C4D MONTA_UN_ROTULO  
+C 0x4C50 DE quedo en el final del papel
+C 0x4C55 ocho bytes antes
+C 0x4C58 le pone la marca de fin
+C 0x4C5E y sube a la VRAM lo que queda por delante
+C 0x4C62 devuelve el byte que habia pisado
+C 0x4C63 y estira las letras
+C 0x4C67 el papel donde se monta el rotulo
+L 0x4C67 LLENA_EL_PAPEL  
+C 0x4C6A el primer byte dice de que tipo es
+C 0x4C6D tipo 0: bytes tal cual
+C 0x4C6F cuantos bytes salen
+L 0x4C70 ROTULO_UN_BYTE  
+C 0x4C72 0x11 abre una racha
+C 0x4C7B la marca de fin del papel
+L 0x4C7B ROTULO_FIN  
+L 0x4C7F ROTULO_RACHA  
+C 0x4C80 cuantas veces
+L 0x4C82 ROTULO_REPITE  
+C 0x4C85 la cuenta manda sobre la racha
+C 0x4C8C el indice del glifo
+L 0x4C8C ROTULO_DE_GLIFOS  
+C 0x4C8E la fuente
+C 0x4C91 el glifo 0 no salta nada
+C 0x4C95 ocho bytes por glifo
+L 0x4C95 SALTA_UN_GLIFO  
+L 0x4C9C SIGUE_SALTANDO_GLIFOS  
+C 0x4C9E ocho bytes al papel
+L 0x4C9E COPIA_EL_GLIFO  
+C 0x4CA5 0xFF cierra la lista de glifos
+C 0x4CAA y se cierra el papel
+C 0x4CAF tres pasadas
+L 0x4CAF ESTIRA_LAS_LETRAS  
+L 0x4CB1 UNA_PASADA  
+C 0x4CB2 desde el principio del papel
+C 0x4CB5 ocho bytes por fila
+L 0x4CB5 UNA_FILA_DE_OCHO  
+L 0x4CB7 UN_BYTE_DE_LA_FILA  
+C 0x4CB9 aqui se recogen los dos bits
+C 0x4CBA dos bits por byte y pasada
+C 0x4CBC saca el bit alto del byte
+L 0x4CBC SACA_DOS_BITS  
+C 0x4CBE y lo mete en C
+C 0x4CC6 ocho posiciones antes
+C 0x4CC9 alli se meten los dos bits
+C 0x4CCB y se vuelve al byte siguiente
+C 0x4CD0 la marca cierra el papel
+C 0x4CD5 otra vez ocho antes
+C 0x4CDD marca de fin provisional
+C 0x4CE2 sube a la VRAM lo que quede por delante
+C 0x4CE6 devuelve el byte pisado
+C 0x4CE8 y corre la marca ocho mas
+C 0x4CED al acabar, el papel se deja limpio
+C 0x4CF0 sus 0xA0 bytes
+C 0x4CF7 de ocho en ocho
+L 0x4CF7 SUBE_EL_PAPEL  
+L 0x4CF9 SUBE_OCHO  
+C 0x4CFC el puerto de datos del VDP
+C 0x4D09 hasta la marca de fin
+C 0x4D0D cuantas ordenes
+L 0x4D0D GUION_LARGO  
+L 0x4D0F UNA_ORDEN  
+C 0x4D10 el tipo
+C 0x4D11 y detras van sus datos
+C 0x4D13 tipo 0
+C 0x4D16 tipo 1
+C 0x4D19 tipo 2
+C 0x4D1C tipo 3
+C 0x4D1E y cualquier otro va al tipo 4
+L 0x4D21 SIGUIENTE_ORDEN  
+C 0x4D22 una orden menos
+C 0x4D25 cuantos bloques
+L 0x4D25 ORDEN_DE_BYTES  
+L 0x4D27 UN_BLOQUE_DE_BYTES  
+C 0x4D28 la direccion de VRAM
+C 0x4D2C y cuantos bytes; cero significa 256
+L 0x4D2E UN_BYTE_DEL_BLOQUE  
+C 0x4D2F 0x11 abre una racha
+C 0x4D35 el puerto de datos del VDP
+L 0x4D41 SIGUIENTE_BLOQUE_DE_BYTES  
+L 0x4D46 RACHA_DE_BYTES  
+C 0x4D47 cuantas veces
+C 0x4D49 y que byte
+L 0x4D4B SUELTA_LA_RACHA  
+C 0x4D4D el puerto de datos del VDP
+C 0x4D55 la cuenta del bloque manda sobre la de la racha
+C 0x4D58 y mientras la racha aguante
+C 0x4D5C cuantos bloques
+L 0x4D5C ORDEN_DE_GLIFOS  
+L 0x4D5D UN_BLOQUE_DE_GLIFOS  
+C 0x4D5F la direccion de VRAM
+C 0x4D63 el indice
+L 0x4D63 UN_GLIFO  
+C 0x4D65 la fuente
+C 0x4D6C ocho bytes por glifo
+L 0x4D6C SALTA_GLIFOS  
+L 0x4D73 ACABA_DE_SALTAR_GLIFOS  
+C 0x4D75 sus ocho bytes
+L 0x4D75 SUELTA_EL_GLIFO  
+C 0x4D7E 0xFF cierra la tira
+L 0x4D85 VUELVE_A_LA_SIGUIENTE_ORDEN  
+C 0x4D87 cuantos rotulos
+L 0x4D87 ORDEN_DE_ROTULOS  
+C 0x4D89 la direccion de VRAM, que vale para todos
+L 0x4D8D UN_ROTULO  
+C 0x4D8E el puntero al rotulo
+C 0x4D94 y a montarlo
+C 0x4D9D cuantos rellenos
+L 0x4D9D ORDEN_DE_RELLENOS  
+C 0x4D9F la direccion de VRAM
+L 0x4DA2 UN_RELLENO  
+C 0x4DA4 cuantas veces
+C 0x4DA6 y que byte
+C 0x4DB0 la direccion de VRAM
+L 0x4DB0 ORDEN_DE_PATRON_REPETIDO  
+C 0x4DB4 cuantas veces
+C 0x4DB6 y de donde sale el patron
+L 0x4DBC REPITE_EL_PATRON  
+C 0x4DBE ocho bytes cada vez, siempre los mismos
+C 0x4DCB los guiones guardan la direccion de VRAM al reves, byte alto primero
+L 0x4DCB FIJA_LA_VRAM_DEL_GUION  
+L 0x4DD1 SUBE_CODIGOS_CORRELATIVOS  
+C 0x4DD2 fija la direccion
+L 0x4DD6 UN_CODIGO_MAS  
+C 0x4DD8 el puerto de datos
+C 0x4DE0 cada caracter es el siguiente del anterior
+C 0x4DE4 y al acabar baja una fila
+L 0x4DEA LIMPIA_MEMORIA  
+C 0x4DEB el clasico relleno con LDIR desplazado un byte
+L 0x4DF2 BORRA_LA_FILA_DE_LA_MARCA  
+C 0x4DFB con acarreo al byte alto
+L 0x4DFB SUMA_A_A_HL  
+L 0x4E00 FIJA_ESCRITURA_CON_CANDADO  
+C 0x4E01 baja la marca de "ha entrado la interrupcion"
+C 0x4E05 y sube el candado
+C 0x4E09 la BIOS fija la direccion de escritura
+C 0x4E0E si la interrupcion se colo, se repite
+C 0x4E14 y al salir se quita el candado
+L 0x4E18 FIJA_LECTURA  
+C 0x4E19 baja la marca
+C 0x4E1D la BIOS fija la direccion de lectura
+C 0x4E22 y si se colo la interrupcion, otra vez
+L 0x4E29 FIJA_ESCRITURA  
+C 0x4E2A baja la marca
+C 0x4E2E la BIOS fija la direccion de escritura
+C 0x4E33 y si se colo la interrupcion, otra vez
+L 0x4E3A SUBE_BYTES_CON_DIRECCION  
+L 0x4E3D SUBE_BYTES  
+C 0x4E3E el puerto de datos del VDP
+C 0x4E42 byte a byte desde HL
+C 0x4E4A fija la direccion y suelta B bytes
+L 0x4E4A SUBE_BYTES_EN_DE  
+L 0x4E4F REPITE_BYTE_CON_CANDADO  
+L 0x4E53 REPITE_BYTE  
+C 0x4E55 el puerto de datos
+C 0x4E5A el mismo byte B veces
+L 0x4E60 REPITE_BYTE_EN_DE  
+C 0x4E66 devuelve Z si le toca al jugador 1
+L 0x4E66 A_QUIEN_LE_TOCA  
+C 0x4E6B escribir en VRAM con la interrupcion abierta sale mal
+L 0x4E6B SUBE_BYTES_SEGURO  
+L 0x4E71 REPITE_BYTE_SEGURO  
+C 0x4F51 la tabla de referencias
+L 0x4F51 PUNTUA_EL_INTENTO  
+C 0x4F54 la prueba en curso
+C 0x4F59 una referencia por prueba
+C 0x4F5C DE apunta a la referencia
+C 0x4F60 pruebas 2 y 3: se puntua por distancia
+C 0x4F64 la marca del jugador 1
+C 0x4F67 referencia menos marca, en BCD
+C 0x4F6A si la marca se pasa, cero puntos
+C 0x4F6C los puntos del jugador 1
+C 0x4F72 en las pruebas impares se dobla
+L 0x4F75 PUNTUA_AL_JUGADOR_2  
+C 0x4F76 la marca del jugador 2
+C 0x4F7D si se pasa, cero
+C 0x4F84 y su doble en las impares
+C 0x4F87 la referencia
+L 0x4F87 PUNTUA_POR_DISTANCIA  
+C 0x4F89 con un solo jugador se salta el segundo
+C 0x4F90 la marca del jugador 2
+C 0x4F93 marca menos referencia
+C 0x4F96 si no llega, cero puntos
+C 0x4F9E en distancia hay que escalar aparte
+L 0x4FA4 RECUPERA_LA_REFERENCIA  
+C 0x4FA5 la marca del jugador 1
+L 0x4FA5 PUNTUA_POR_DISTANCIA_AL_1  
+L 0x4FB8 MULTIPLICA_POR_DIECISEIS  
+C 0x4FB9 cuatro desplazamientos
+C 0x4FBB BC a la izquierda, y lo que se sale va a A
+L 0x4FBB UN_DESPLAZAMIENTO  
+C 0x4FC4 los tres bytes del resultado
+C 0x4FCB el byte de abajo
+L 0x4FCB DOBLA_LOS_PUNTOS  
+C 0x4FCF y los dos de arriba, con acarreo
+L 0x4FD1 DOBLA_UN_BYTE  
+C 0x4FD2 el byte siguiente, con el acarreo del anterior
+C 0x4FD3 sumarse a si mismo es doblar
+C 0x4FD9 la marca, dos bytes
+L 0x4FD9 REFERENCIA_MENOS_MARCA  
+C 0x4FDC cero menos la marca, en BCD
+C 0x4FE0 y la referencia por encima
+C 0x4FE5 deja la diferencia donde va
+L 0x4FE5 GUARDA_Y_ESCALA  
+C 0x4FE8 en las de distancia no se escala aqui
+C 0x4FED y en las de tiempo, por dieciseis
+L 0x4FF0 DEVUELVE_SI_ES_IMPAR  
+C 0x4FF3 en las pares se tira la cifra de abajo
+L 0x4FF3 MARCA_MENOS_REFERENCIA  
+L 0x4FFB GUARDA_LA_DIFERENCIA  
+C 0x4FFD y la diferencia contra la referencia
+L 0x5002 COMPARA_TRES_BYTES  
+C 0x5004 acarreo limpio para la primera resta
+L 0x5004 COMPARA_N_BYTES  
+C 0x5005 (DE) menos (HL) desde el byte de abajo; solo interesa el acarreo
+L 0x5005 UNA_RESTA  
+L 0x6558 MOTOR_DE_LA_CARRERA  
+C 0x655B bit 2: se acabo el tiempo
+C 0x655F bit 6: hay carrera en marcha
+C 0x6563 reparte el esfuerzo de las pulsaciones
+C 0x6566 lo convierte en avance
+C 0x6569 y reparte el avance entre los dos
+C 0x656C el boton del jugador 1
+L 0x656C APUNTA_LAS_PULSACIONES  
+C 0x6574 queda apuntado en 0xE0CC
+C 0x6577 el boton del jugador 2
+L 0x6577 APUNTA_LA_DEL_JUGADOR_2  
+C 0x657F y en 0xE0CD
+C 0x6582 el reloj de la prueba
+L 0x6582 CUENTA_EL_RELOJ  
+C 0x6585 el contador de cuadros
+L 0x6585 MUEVE_A_UNO_DE_LOS_DOS  
+C 0x6589 en los impares le toca al jugador 2
+C 0x658B mueve al atleta del jugador 1
+C 0x6592 bit 2 de 0xE028: ya ha llegado
+C 0x6599 la ficha del segundo objeto
+C 0x65A1 y su sprite
+C 0x65A4 y la ficha del atleta del jugador 1
+L 0x65A4 PINTA_AL_JUGADOR_1  
+C 0x65AA mueve al atleta del jugador 2
+L 0x65AA MUEVE_AL_JUGADOR_2  
+C 0x65B1 bit 2 de 0xE029: ya ha llegado
+C 0x65B8 la ficha del primer objeto
+L 0x65C2 PINTA_AL_JUGADOR_2  
+L 0x65C8 REPARTE_EL_ESFUERZO  
+C 0x65CB el jugador 2 sigue en juego
+C 0x65CF o el 1
+L 0x65D3 GASTA_LA_DEL_JUGADOR_1  
+C 0x65D4 bit 2 de 0xE028: el jugador 1 ya ha llegado
+C 0x65DB su velocidad
+C 0x65DE la pulsacion apuntada
+C 0x65E4 gasta un poco de velocidad
+L 0x65E7 LE_TOCA_AL_JUGADOR_2  
+C 0x65EC y le toca al 2
+L 0x65F8 REPARTE_EL_ESFUERZO_DEL_2  
+C 0x65FC bit 2 de 0xE029
+C 0x6600 la velocidad del jugador 2
+C 0x6603 su pulsacion
+L 0x660C LE_TOCA_AL_JUGADOR_1  
+C 0x6610 y luego el 1
+C 0x661C si ese atleta ya ha llegado no se le toca
+L 0x661C GASTA_LA_VELOCIDAD  
+C 0x661F su velocidad
+C 0x6622 por debajo de 5 el rozamiento es otro
+C 0x6627 hay marca nueva que pintar
+C 0x662D bit 5 de 0xE02E: no se apunte un tramo
+C 0x6632 gasta lo que toque
+C 0x6635 y baja la velocidad 0x20 en BCD
+C 0x663E con acarreo al byte de arriba
+C 0x6643 y la distancia recorrida baja 0x14
+L 0x664A SIN_VELOCIDAD_QUE_GASTAR  
+L 0x664B GASTA_A_TODA_VELOCIDAD  
+C 0x664D mira a quien le toca
+C 0x6651 la posicion del otro atleta
+L 0x6659 COMPARA_LAS_DOS_POSICIONES  
+C 0x665A comparada con la de este
+C 0x665C se gastan dos por cuadro
+C 0x665E si va por detras, no se le frena mas
+C 0x6663 bit 7 de 0xE02E: el que va delante ya frena poco
+C 0x6667 su velocidad
+C 0x666A por debajo de 0x18 solo se gasta uno
+L 0x6677 FRENA_UN_POCO  
+C 0x6678 baja el bit de "va suelto"
+C 0x667E baja la velocidad en BCD
+C 0x6683 el byte de arriba
+C 0x668C y la distancia
+C 0x668F con acarreo
+L 0x6693 MIRA_EL_SUELO_DE_VELOCIDAD  
+C 0x6695 por debajo de 5 la velocidad se planta
+L 0x66A8 MIRA_SI_HAY_QUE_REFRESCAR  
+C 0x66AA con el otro por debajo de 0x11
+C 0x66B2 bit 3 de 0xE02E
+L 0x66B7 APUNTA_EL_REFRESCO  
+C 0x66B9 hay marca nueva
+L 0x66C6 LIMPIA_EL_TRAMO  
+L 0x66CC GASTA_Y_APUNTA  
+C 0x66CE dos por cuadro
+C 0x66D0 en las pruebas pares el gasto depende de lo que quede
+C 0x66D5 la marca del jugador 2
+C 0x66D8 en los cuadros pares
+C 0x66DE la del jugador 1
+C 0x66E1 lo que falta para 0x1D4
+L 0x66E1 RESTA_LO_QUE_FALTA  
+C 0x66E7 cerca de la meta solo se gasta uno
+L 0x66E9 GASTA_DOS_POR_CUADRO  
+L 0x66EB GASTA_LA_VELOCIDAD_BCD  
+C 0x66ED con la velocidad ya a cero no hay nada que gastar
+L 0x66F5 RESTA_LA_VELOCIDAD  
+C 0x66F6 en BCD
+C 0x66FD con acarreo al byte de arriba
+C 0x6703 y sin bajar de cero
+L 0x6707 GASTA_LA_DISTANCIA  
+C 0x670B la distancia, dos bytes en binario
+C 0x6710 el byte de arriba
+C 0x6715 le resta la velocidad
+L 0x6715 RESTA_LA_DISTANCIA  
+C 0x671A con acarreo al byte de arriba
+C 0x6721 y sin bajar de cero
+L 0x6725 MIRA_EL_TRAMO  
+C 0x6726 la marca de refresco
+C 0x672A sin ella no hay tramo que apuntar
+C 0x6734 bit 5: el tramo no cuenta
+C 0x6738 y si no, se apunta
+L 0x673A APUNTA_UN_TRAMO  
+C 0x673E la prueba
+C 0x6741 la tabla de avance de las de tiempo
+C 0x6748 o la de las de distancia
+L 0x674B SUMA_EL_TRAMO  
+C 0x674C el nivel de esfuerzo
+C 0x6751 por encima de 0x10 se recorta seis
+L 0x6755 BUSCA_EN_LA_TABLA_DE_AVANCE  
+C 0x6757 la casilla del nivel
+C 0x675B se suma a la marca en BCD
+C 0x6766 la segunda tira de la misma tabla
+C 0x676D y se suma al reloj, este en binario
+L 0x6775 SIN_TRAMO  
+L 0x67B7 SUMA_LA_VELOCIDAD_A_LA_MARCA  
+C 0x67BA bit 0 de 0xE0ED: el jugador 2 ya no corre
+C 0x67BB su velocidad
+C 0x67BE y su marca
+C 0x67C4 bit 0 de 0xE0B7: el jugador 1 ya no corre
+C 0x67C9 su velocidad
+L 0x67CF MULTIPLICA_LA_VELOCIDAD  
+C 0x67D0 en las pruebas de distancia
+C 0x67D3 se suma 0x19 veces
+C 0x67D7 y en las de tiempo 0x3A
+L 0x67D9 SUMA_REPETIDA  
+C 0x67DB la velocidad, dos bytes en BCD
+C 0x67E1 byte de abajo
+L 0x67E1 UNA_SUMA  
+C 0x67E5 byte de arriba
+C 0x67E9 y el acarreo se guarda aparte
+C 0x67F0 la casilla de destino
+C 0x67F1 se le suma lo acumulado
+L 0x67FA REPARTE_EL_AVANCE  
+C 0x67FD bit 2 de 0xE028: el jugador 1 ya ha llegado
+C 0x6801 entonces solo avanza el 2
+C 0x680A bit 2 de 0xE029: y el 2 tambien
+C 0x680E la columna del objeto del jugador 2
+C 0x6811 se le suma su avance
+L 0x6818 MIRA_AL_JUGADOR_2  
+C 0x6819 bit 2 de 0xE029: el 2 ha llegado
+C 0x681D la columna del objeto del jugador 1
+L 0x6825 SOLO_AVANZA_UNO  
+L 0x682B FIN_DEL_REPARTO  
+C 0x682E la posicion del jugador 1
+L 0x682E AVANZAN_LOS_DOS  
+C 0x6831 mas su avance
+C 0x6838 la del jugador 2
+C 0x683B mas el suyo
+C 0x6845 quien va delante
+L 0x684D COMPARA_LAS_POSICIONES  
+C 0x684E si van igualados
+C 0x6852 los dos avanzan lo suyo y no hay arrastre
+C 0x6869 si el de detras es el que manda, por el otro lado
+L 0x6869 UNO_SE_QUEDA_ATRAS  
+C 0x686D las dos posiciones en el juego alterno
+C 0x6875 el avance del jugador 2
+C 0x687C y el del 1
+C 0x6889 el que va delante manda la camara
+C 0x68A0 la distancia entre los dos
+L 0x68A0 MIRA_SI_CABEN_LOS_DOS  
+C 0x68A5 con 0x50 de margen
+C 0x68A8 si caben en pantalla, se mueven los dos
+L 0x68AC ARRASTRA_AL_DE_ATRAS  
+C 0x68B0 la diferencia
+C 0x68B6 en valor absoluto
+L 0x68B9 CALCULA_EL_ARRASTRE  
+C 0x68BB lo que se puede mover el de detras
+C 0x68C3 las columnas de los dos objetos
+C 0x68D0 y quien va delante
+L 0x68DD REPARTE_LO_QUE_CABE  
+C 0x68DE al de detras se le da lo que cabe
+C 0x68E0 y el resto se lo lleva el decorado
+L 0x68F4 SE_SALE_DE_LA_PANTALLA  
+C 0x68FA quien va delante
+C 0x68FC empatados: desempata la velocidad
+L 0x6900 DESEMPATA  
+L 0x6901 CLAVA_LA_SEPARACION  
+C 0x6903 0x50 es lo que caben los dos en pantalla
+C 0x6907 lo que sobra se lo come el decorado
+C 0x690C la columna del primer objeto
+C 0x6911 y la del segundo
+L 0x6929 QUITA_LO_ARRASTRADO  
+C 0x692C el de delante se clava en 0x50
+C 0x6931 el avance del jugador 2
+L 0x6931 EMPATE_A_POSICION  
+C 0x6935 contra el del 1
+L 0x693D EL_JUGADOR_2_VA_DELANTE  
+C 0x6940 quien va delante de verdad
+C 0x6946 el avance del jugador 2
+C 0x6949 al decorado
+C 0x6951 con el otro por debajo de 9
+C 0x6955 su avance tambien al decorado
+L 0x695E AJUSTA_LA_SEPARACION  
+C 0x6961 la separacion actual
+C 0x6966 mas el avance del otro
+C 0x696A por debajo de 8 se recorta
+C 0x697E y la separacion se clava en 8
+C 0x6981 los dos avances gastados
+L 0x6981 LIMPIA_LOS_AVANCES  
+L 0x6989 SEPARACION_QUE_CABE  
+C 0x698C el avance del jugador 1
+C 0x6990 al decorado
+C 0x6992 la separacion
+C 0x6997 mas el avance del jugador 2
+C 0x69A0 el avance del jugador 2
+L 0x69A0 EL_JUGADOR_1_VA_DELANTE  
+C 0x69A3 al decorado
+C 0x69A8 con la separacion por debajo de 9
+C 0x69AF el avance del jugador 1
+L 0x69B8 AJUSTA_LA_SEPARACION_2  
+C 0x69BB la separacion menos el avance del 2
+C 0x69C0 mas el avance del 1
+C 0x69C4 por encima de 8 cabe entera
+C 0x69C9 lo que le falta para 8
+C 0x69CD se le quita al avance del 2
+C 0x69D6 y la separacion se clava en 8
+L 0x69DD SEPARACION_QUE_CABE_2  
+C 0x69E0 el avance del jugador 2
+C 0x69E4 al segundo decorado
+C 0x69E6 la separacion
+C 0x69EB mas el avance del 1
+L 0x69F4 AVANZA_EL_ATLETA  
+C 0x69F7 cuatro bytes mas alla esta su avance
+C 0x69FB se le suma a la columna
+C 0x69FF hasta 0x51 se mueve libre
+C 0x6A05 bit 6: ya esta en el tramo final
+C 0x6A09 y a partir de 0xD8 se planta
+C 0x6A11 bit 0: ya ha llegado
+C 0x6A18 la postura de llegada
+C 0x6A1A 0xE0B6 es el jugador 1
+C 0x6A22 y a pintarlo
+L 0x6A22 PINTA_LA_LLEGADA  
+L 0x6A25 SIN_LLEGADA  
+L 0x6A28 EL_RELOJ_DE_LA_PRUEBA  
+C 0x6A2B bit 6 de 0xE0B7: el jugador 1 ya ha llegado
+C 0x6A2F su reloj
+L 0x6A35 EL_RELOJ_DEL_JUGADOR_2  
+C 0x6A38 bit 6 de 0xE0ED
+C 0x6A44 si el 1 ya paro
+C 0x6A48 y sigue en juego
+C 0x6A4E el reloj comun
+L 0x6A4E SUMA_AL_RELOJ_COMUN  
+L 0x6A56 MIRA_EL_RELOJ_DEL_JUGADOR_1  
+C 0x6A59 el jugador 2 sigue en juego
+C 0x6A5D bit 6 de 0xE0B7
+L 0x6A64 PASA_EL_CUADRO  
+C 0x6A67 el contador del reloj
+C 0x6A69 el contador de cuadros del reloj
+L 0x6A69 SUMA_AL_RELOJ  
+C 0x6A72 SEGUNDO. El reloj esta calculado para una maquina de 60 Hz
+L 0x6A72 SUMA_LAS_CENTESIMAS  
+C 0x6A74 suma en BCD, centesimas
+C 0x6A88 el limite son 40 segundos
+L 0x6A8D LIMITE_DE_SESENTA_SEGUNDOS  
+C 0x6A8E y en las demas, 60
+L 0x6A91 SE_ACABO_EL_TIEMPO  
+C 0x6A92 el reloj se planta
+C 0x6A97 bit 2 de 0xE02E: se acabo el tiempo
+L 0x6A9A MUEVE_AL_ATLETA_1  
+C 0x6A9D bit 0 de 0xE0CA: ya esta puesto en su sitio
+C 0x6AA1 se marca para no repetirlo
+C 0x6AA3 la ficha de sprite del jugador 1
+C 0x6AA9 postura 0x10, la de espera
+C 0x6AAE y se pinta
+C 0x6AB1 el estado inicial del atleta
+C 0x6AB4 a su hueco de trabajo
+C 0x6ABC caracter 0x96 en la casilla del suelo
+C 0x6AC4 el mismo estado inicial
+C 0x6AC7 al del segundo atleta
+C 0x6ACF los cuatro sitios de la VRAM donde van las cifras
+L 0x6ACF BORRA_LOS_HUECOS_DE_CIFRA  
+C 0x6AD2 el glifo del cero
+C 0x6AD5 sus ocho bytes
+C 0x6ADA segundo hueco
+C 0x6AE5 tercero
+C 0x6AF0 y cuarto
+L 0x6AFB MIRA_EL_ESTADO_DEL_ATLETA_1  
+C 0x6AFE bit 4 de 0xE02D: el jugador 2 ya no cuenta
+C 0x6B02 bit 2 de 0xE02E: se acabo el tiempo
+C 0x6B07 bit 3 de 0xE028: el atleta esta parando
+C 0x6B0F bit 1: aun no ha arrancado
+C 0x6B14 bit 0 de 0xE0B7: ya ha llegado
+C 0x6B18 el resultado del intento
+C 0x6B1E entonces toca la animacion de llegada
+C 0x6B21 y si no, la de correr
+L 0x6B2A ATLETA_1_FUERA_DE_TIEMPO  
+C 0x6B2D sin resultado no hay nada que ensenar
+L 0x6B3E MUEVE_AL_ATLETA_2  
+C 0x6B41 bit 0 de 0xE0CB: ya esta puesto
+C 0x6B47 la ficha de sprite del jugador 2
+C 0x6B4D postura 0x10
+L 0x6B55 MIRA_EL_ESTADO_DEL_ATLETA_2  
+C 0x6B58 bit 4 de 0xE02C
+C 0x6B5D bit 2 de 0xE02E
+C 0x6B61 bit 3 de 0xE029
+C 0x6B69 bit 1
+C 0x6B6E bit 0 de 0xE0ED
+L 0x6B84 ATLETA_2_FUERA_DE_TIEMPO  
+C 0x6B91 el contador de la salida
+L 0x6B91 SALIDA_DEL_ATLETA_1  
+C 0x6B94 hasta 5 no pasa nada
+C 0x6B98 y por debajo de 3, tampoco
+C 0x6B9B la casilla del juez de salida
+C 0x6BA4 postura 6
+L 0x6BAC ATLETA_1_EN_LA_SALIDA  
+C 0x6BAF bit 4 de 0xE02C: ya salio
+C 0x6BB3 con 8 arranca la carrera
+C 0x6BB7 postura 7
+C 0x6BBC la casilla del juez
+C 0x6BC8 el jugador 1 no juega esta prueba
+C 0x6BCD y hasta que no pulse, nada
+C 0x6BD2 0x20 cuadros de aguante
+C 0x6BD7 postura 8: la de arrancar
+C 0x6BE2 bit 6 de 0xE02E
+C 0x6BE4 bit 4 de 0xE02C: ya ha salido
+C 0x6BEA si el otro tambien ha salido
+C 0x6BED sonido 0x4C: el disparo
+C 0x6BF2 el aguante que le queda
+L 0x6BF2 ATLETA_1_YA_SALIO  
+C 0x6BF9 se le va gastando
+C 0x6BFC al llegar a 10
+C 0x6BFF postura 0x10, la de espera
+C 0x6C07 bit 0 de 0xE02D
+L 0x6C07 SIN_AGUANTE  
+L 0x6C0A SALIDA_NULA  
+C 0x6C0D bit 3 de 0xE028
+C 0x6C11 se marca
+C 0x6C14 y en 0xE029 tambien
+C 0x6C16 bit 7: A PARTIR DE AQUI EL BOTON LO PULSA LA MAQUINA, al azar, desde
+C 0x6C18 la interrupcion (0x4030). Es lo que mueve al rival CPU
+C 0x6C1B limpia el estado del atleta
+L 0x6C1E LIMPIA_UN_BYTE  
+C 0x6C22 la casilla del juez
+C 0x6C2B sonido 0x4A
+C 0x6C30 y 0x43 detras
+C 0x6C35 su postura
+L 0x6C35 ATLETA_1_PARANDO  
+C 0x6C3A con la 8 ya esta parado
+C 0x6C3F en las pruebas impares
+C 0x6C42 la pulsacion apuntada
+C 0x6C48 postura 8
+L 0x6C48 PONE_LA_POSTURA_DE_ARRANQUE  
+C 0x6C50 dos cuadros
+L 0x6C56 ATLETA_1_SE_PARA  
+C 0x6C59 la cuenta
+C 0x6C5F bit 1 de 0xE028: ya corre
+C 0x6C61 y se quita la de parando
+C 0x6C66 bit 6 de 0xE02E: la carrera esta en marcha
+C 0x6C68 velocidad inicial 4
+C 0x6C6D postura 9, la primera de correr
+C 0x6C72 el 1 es el jugador 1
+L 0x6C72 PINTA_AL_ATLETA_1  
+C 0x6C77 el contador de la salida
+L 0x6C77 SALIDA_DEL_ATLETA_2  
+C 0x6C81 postura 6
+L 0x6C89 ATLETA_2_EN_LA_SALIDA  
+C 0x6C8C bit 4 de 0xE02D
+C 0x6C94 postura 7
+C 0x6C9C el jugador 2 no juega esta prueba
+C 0x6CA2 su pulsacion
+C 0x6CA7 0x20 cuadros de aguante
+C 0x6CAE postura 8
+C 0x6CB7 bit 6 de 0xE02E
+C 0x6CBC bit 4 de 0xE02D
+C 0x6CC2 sonido 0x4C
+L 0x6CC7 ATLETA_2_YA_SALIO  
+C 0x6CCD gasta el aguante
+C 0x6CD4 postura 0x10
+L 0x6CDC SIN_AGUANTE_2  
+L 0x6CDF SALIDA_NULA_2  
+C 0x6CE2 bit 3 de 0xE029
+L 0x6CE9 ATLETA_2_PARANDO  
+C 0x6CEC su postura
+C 0x6CF0 el jugador 2 sigue en juego
+C 0x6CF7 su pulsacion
+L 0x6CFD ATLETA_2_ARRANCA  
+C 0x6CFF postura 8
+C 0x6D05 dos cuadros
+L 0x6D0B ATLETA_2_SE_PARA  
+C 0x6D11 bit 1 de 0xE029
+C 0x6D1B bit 6 de 0xE02E
+C 0x6D1D velocidad inicial 4
+C 0x6D22 postura 9
+C 0x6D27 el 0 es el jugador 2
+L 0x6D27 PINTA_AL_ATLETA_2  
+L 0x6D2B PONE_LA_POSTURA_Y_PINTA  
+C 0x6D2F la postura queda cuatro bytes antes
+C 0x6D30 0xE0B6 es el atleta del jugador 1
+L 0x6D38 PINTA_LA_POSTURA  
+L 0x6D3B MIRA_SI_HAN_LLEGADO_LOS_DOS  
+C 0x6D3C con resultado, va por otro lado
+C 0x6D3E bit 0 de 0xE0B7
+C 0x6D43 y bit 0 de 0xE0ED
+L 0x6D48 SE_ACABO_LA_CARRERA  
+C 0x6D4A cuenta de 0x80 cuadros para los dos
+C 0x6D53 bit 0 de 0xE02E: intento acabado
+C 0x6D55 sonido 0xA5
+C 0x6D5A y para la musica
+L 0x6D5D ANIMA_LA_LLEGADA  
+C 0x6D5E la cuenta de la animacion
+C 0x6D5F al llegar a cero se acaba
+C 0x6D61 bit 4: va hacia atras
+C 0x6D65 dos posturas mas
+C 0x6D69 o una menos
+L 0x6D69 UNA_POSTURA_ATRAS  
+L 0x6D6B CAMBIA_DE_POSTURA  
+C 0x6D6E en las pruebas de distancia la postura va cuatro bytes antes
+C 0x6D7A la ficha del atleta al que le toca
+L 0x6D81 SE_ACABO_LA_ANIMACION  
+C 0x6D84 bit 1 de 0xE02E: se acabo la prueba
+C 0x6D89 y baja el bit de prueba terminada
+L 0x6D8C CORRE_EL_ATLETA  
+C 0x6D8D la ficha del que juega
+C 0x6D91 bit 2 de 0xE020: la prueba ya termino
+C 0x6D9D la columna del objeto del jugador 1
+C 0x6DA7 o la del 2
+L 0x6DAD MIRA_SI_LLEGA_A_LA_META  
+C 0x6DAE la columna del objeto
+C 0x6DB0 la meta esta en 0x5A
+C 0x6DB4 y con el tramo final puesto
+C 0x6DB8 bit 2: llegada
+L 0x6DBA MUEVE_LAS_PIERNAS  
+C 0x6DBE sin velocidad no se mueve
+C 0x6DC1 mientras quede cuenta de paso, se gasta
+C 0x6DC5 0x16 menos la velocidad da los cuadros por paso
+C 0x6DC9 en BCD
+L 0x6DCD AJUSTA_EL_PASO  
+C 0x6DCF dividido por ocho
+L 0x6DCF CUADROS_POR_PASO  
+C 0x6DD5 y se guarda como cuenta
+C 0x6DD6 en las de distancia la postura va en otro sitio
+C 0x6DE2 y en las de tiempo, ocho bytes mas alla
+L 0x6DE2 SALTA_A_LA_POSTURA_DE_TIEMPO  
+C 0x6DE6 postura siguiente
+L 0x6DE6 SUBE_LA_POSTURA  
+C 0x6DE7 las posturas de correr van de 9 a 0x0E
+C 0x6DEE al pasar de la 0x0E se vuelve a la 9
+C 0x6DEF sonido 0x48: la zancada
+L 0x6DF4 PINTA_LA_ZANCADA  
+C 0x6DF6 la prueba
+L 0x6E04 PINTA_LA_ZANCADA_DE_TIEMPO  
+C 0x6E05 el 1 es el jugador 1
+L 0x6E0D PINTA_Y_MIRA_EL_FINAL  
+L 0x6E14 GASTA_LA_CUENTA_DE_PASO  
+L 0x6E19 MIRA_EL_FINAL_DE_LA_PRUEBA  
+C 0x6E1C solo en las de distancia
+C 0x6E1F lo que falta para 0x1D5
+C 0x6E26 aun no ha llegado a la tabla
+C 0x6E2A en el martillo
+C 0x6E31 hace falta angulo
+C 0x6E35 bit 1 de 0xE0C5
+L 0x6E35 MIRA_EL_ANGULO_DEL_TIRO  
+C 0x6E3F bit 2 de 0xE020: la prueba se acaba
+C 0x6E45 32 bytes por patron
+L 0x6E45 SUBE_UN_PATRON_DE_SPRITE  
+C 0x6E47 fija la direccion de VRAM
+C 0x6E4C el puerto de datos
+L 0x6E51 UN_BYTE_DEL_PATRON  
+C 0x6E52 el cero abre una racha
+C 0x6E55 la cuenta no gasta el byte de la racha
+C 0x6E57 cuantos ceros
+L 0x6E58 SUELTA_CEROS  
+C 0x6E59 el puerto de datos del VDP
+C 0x6E5C la cuenta baja con cada cero
+L 0x6E61 SUELTA_UN_BYTE  
+C 0x6E62 el byte va tal cual
+L 0x6E65 SIGUIENTE_BYTE_DEL_PATRON  
+C 0x6E66 hasta completar los 32
+C 0x6E6D el 1 es el jugador 1, el 0 el jugador 2
+L 0x6E6D MUEVE_EL_DECORADO  
+C 0x6E70 la columna del segundo objeto
+C 0x6E74 y la marca del jugador 1
+C 0x6E78 su posicion
+C 0x6E7E con cero se pasa al jugador 2
+C 0x6E81 la posicion del jugador 2
+C 0x6E84 la columna del primer objeto
+C 0x6E8A y su marca
+L 0x6E8D SUMA_EL_AVANCE_AL_DECORADO  
+C 0x6E8E el avance del cuadro
+C 0x6E8F se acumula en la posicion
+C 0x6E97 en el salto de longitud aqui se acaba
+C 0x6EA1 cada 0x9C de avance toca cambiar de tramo
+C 0x6EA9 y se corre el decorado
+C 0x6EB3 la fila de sprites del decorado
+C 0x6EBC tres marcas por fila
+C 0x6EC1 el jugador 2 usa la 0x87
+C 0x6ECA o la 0xA0 en las de distancia
+L 0x6ECC MARCAS_DEL_JUGADOR_1  
+L 0x6ED2 BUSCA_UNA_MARCA_LIBRE  
+C 0x6ED4 cuatro bytes por sprite
+C 0x6EDA y cuatro por marca
+C 0x6EE1 0xCF es fila libre
+C 0x6EE6 el patron de la marca
+L 0x6EE6 PONE_LA_MARCA_EN_SU_SITIO  
+C 0x6EEA lo que sobra del tramo
+C 0x6EED da la columna
+C 0x6EF3 y el avance se da por gastado
+C 0x6EF8 pinta la cifra de la marca
+C 0x6EFE la marca sube 0x20 en BCD
+C 0x6F0A dos marcas
+L 0x6F0A CORRE_LAS_MARCAS  
+C 0x6F0C lo que hay que correr
+C 0x6F0F y se da por gastado
+C 0x6F13 las marcas del jugador 1
+C 0x6F19 o las del 2
+L 0x6F1C CORRE_UNA_MARCA  
+C 0x6F1D se le resta el avance
+C 0x6F20 y si se sale por la izquierda
+C 0x6F25 se esconde en la fila 0xCF
+L 0x6F27 SIGUIENTE_MARCA  
+C 0x6F28 cuatro bytes por sprite
+C 0x6F2E nueve atras
+L 0x6F35 PINTA_LA_CIFRA_DE_LA_MARCA  
+C 0x6F36 la cifra de arriba
+C 0x6F39 en la fuente
+C 0x6F40 sus ocho bytes al patron del sprite
+C 0x6F47 con la cifra de abajo a cero se acaba
+C 0x6F4B la cifra de abajo
+C 0x6F51 tres filas mas abajo
+C 0x6F56 en la fuente
+C 0x6F62 bit 4: hace falta un cero delante
+C 0x6F65 dieciseis atras
+C 0x6F6A el glifo del uno
+L 0x6F73 CORRE_LAS_CIFRAS  
+C 0x6F75 la fila de las cifras del jugador 1
+C 0x6F7A segun de quien sean
+C 0x6F7D o la del 2
+L 0x6F80 DOS_CIFRAS  
+L 0x6F82 UNA_CIFRA  
+C 0x6F84 fila y columna
+C 0x6F8D la fila
+C 0x6F93 y la columna menos 0x10
+C 0x6F9E al sprite de al lado
+L 0x6FAF PINTA_A_LOS_DOS_ATLETAS  
+C 0x6FB2 en los cuadros pares
+C 0x6FB6 mueve el decorado
+C 0x6FB9 y las dos fichas
+L 0x6FC5 PINTA_LOS_OBJETOS  
+C 0x6FC8 en el martillo no hay tope
+C 0x6FCC la posicion del jugador 2
+C 0x6FCF hasta 0x293 no se pintan
+C 0x6FD4 la ficha del primer objeto
+L 0x6FD4 PINTA_LAS_MARCAS  
+C 0x6FD7 y la del segundo
+C 0x6FE1 corre el decorado del jugador 2
+C 0x6FE4 y le borra el avance
+C 0x6FE9 la ficha del que juega
+L 0x6FE9 AVANZA_EL_QUE_JUEGA  
+C 0x6FF0 bit 2 de 0xE020: la prueba ya acabo
+C 0x6FF7 bit 1 de 0xE02C: ya esta en el tramo final
+C 0x6FFB la columna del atleta
+C 0x6FFC hasta 0x70 avanza el atleta
+C 0x7000 y a partir de ahi, el decorado
+L 0x7002 AVANZA_EL_DECORADO  
+C 0x7005 el avance del cuadro
+C 0x7008 al decorado
+L 0x700A GASTA_EL_AVANCE  
+C 0x700D el avance se da por gastado
+C 0x7012 bit 2 de 0xE020
+C 0x7016 la posicion del jugador 2
+C 0x7019 lo que falta para 0x291
+C 0x7022 bit 0 de 0xE02C: ha llegado
+L 0x7024 QUITA_CUATRO_SPRITES  
+C 0x7028 la ficha del atleta del jugador 1
+L 0x702E AVANZA_EL_ATLETA_SOLO  
+C 0x7031 el avance del cuadro
+C 0x7032 a la columna
+L 0x7035 TRAMO_FINAL  
+C 0x7038 lo que falta para 0x12C
+C 0x703C antes de eso, avanza el decorado
+C 0x7041 lo que falta para 0x278
+C 0x7047 la columna del atleta
+C 0x704C mas el avance
+C 0x704D hasta 0x60
+C 0x7054 y a partir de ahi, llegada
+L 0x7058 TIRA_DEL_ATLETA_ATRAS  
+C 0x7059 por debajo de 8 no se le tira mas
+C 0x705D se le quitan dos columnas
+L 0x7D5F PIDE_UN_SONIDO  
+C 0x7D60 en la demo no suena nada
+L 0x7D68 PIDE_UN_SONIDO_DE_VERDAD  
+C 0x7D6E D a cero: hay que mirar la prioridad
+C 0x7D70 el sonido 2 son tres a la vez
+C 0x7D74 el suyo
+C 0x7D77 mas el 0x47
+C 0x7D7C y el 0x49
+L 0x7D7E PIDE_EL_ULTIMO  
+C 0x7D81 se devuelven los registros
+C 0x7D87 el numero de sonido
+L 0x7D87 ENCHUFA_UN_SONIDO  
+C 0x7D88 dos voces de entrada
+C 0x7D8A empezando por el canal 1
+C 0x7D8D el sonido 1 es un caso aparte
+C 0x7D91 por debajo de 0x81 son efectos
+C 0x7D99 de 0x96 en adelante, tres
+L 0x7D99 TRES_VOCES  
+C 0x7D9C los seis bits de la prioridad
+L 0x7D9C REPARTE_EL_EFECTO  
+C 0x7D9E por debajo de 10, una voz
+C 0x7DA2 de 10 a 11, dos
+C 0x7DA6 y de 12 en adelante, tres
+C 0x7DA8 una sola voz
+L 0x7DA8 UNA_VOZ  
+C 0x7DA9 los cinco primeros van al canal 1
+C 0x7DAD del 6 al 9, al canal 3
+C 0x7DB0 el 9 tambien
+L 0x7DB4 AL_CANAL_2  
+C 0x7DB7 con D a uno se enchufa sin mirar
+L 0x7DB7 MIRA_LA_PRIORIDAD  
+C 0x7DBA el sonido que hay puesto
+C 0x7DBC su prioridad
+C 0x7DBF contra la del nuevo
+C 0x7DC3 si el nuevo pierde, se queda como estaba
+C 0x7DC5 dos bytes por casilla; el acarreo se PIERDE, y por eso los sonidos de
+L 0x7DC5 ENCHUFA_LA_TIRA  
+C 0x7DCA la casilla de la tabla
+C 0x7DCE la ficha del canal empieza dos bytes antes
+C 0x7DD0 cuenta y duracion a uno
+L 0x7DD0 MONTA_UN_CANAL  
+C 0x7DD6 el numero de sonido
+C 0x7DD8 y el puntero a su tira
+C 0x7DDE seis bytes mas alla
+C 0x7DE2 va la cuenta de repeticiones, a cero
+C 0x7DE5 y la voz siguiente se lleva la casilla siguiente
+C 0x7DEF el canal 1 escribe en los registros 0 y 1
+L 0x7DEF MUEVE_EL_SONIDO  
+C 0x7DF1 la ficha del canal 1
+C 0x7DF6 tres canales
+C 0x7DF8 once bytes por ficha
+L 0x7DFB MUEVE_UN_CANAL  
+C 0x7DFC el numero de sonido
+C 0x7E02 el sonido 1 es la mezcla de tono y ruido
+C 0x7E07 con sonido puesto, se mueve
+C 0x7E0A dos registros por canal
+L 0x7E13 MIRA_LAS_REPETICIONES  
+C 0x7E14 las que lleva
+C 0x7E18 contra las que pide la tira
+C 0x7E19 al llegar, se apaga
+C 0x7E1C la primera vez viene con el bit alto puesto
+L 0x7E20 REPITE_LA_TIRA  
+C 0x7E21 el mismo sonido otra vez
+C 0x7E25 se vuelve a enchufar
+C 0x7E2A y se apunta una repeticion mas
+C 0x7E32 el canal
+C 0x7E33 el 1 no se ajusta
+C 0x7E38 tres desplazamientos: los bits de ruido
+L 0x7E38 COLOCA_EL_BIT_DEL_CANAL  
+C 0x7E3B con D a uno se apaga
+C 0x7E3E y si no, se enciende
+L 0x7E42 ENCIENDE_LA_VOZ  
+C 0x7E43 el canal 3 lleva el ruido
+L 0x7E43 AJUSTA_EL_RUIDO  
+C 0x7E45 salvo si ya estaba activo
+L 0x7E4E ESCRIBE_EL_MEZCLADOR  
+C 0x7E54 el trozo del canal 3
+L 0x7E54 DOBLA_LA_MELODIA  
+C 0x7E57 y su tira de recambio
+C 0x7E5B el canal 3
+C 0x7E5E el modo de doblado
+L 0x7E5E MIRA_EL_MODO_DE_DOBLADO  
+C 0x7E63 modo 1: baja
+C 0x7E65 modo 0: se recupera
+C 0x7E68 lo que lleva doblado
+C 0x7E6A si es cero, se enchufa la tira de recambio
+C 0x7E6D la del canal 3
+L 0x7E7B GUARDA_EL_PUNTERO  
+C 0x7E7C el puntero de la tira, en la ficha
+L 0x7E83 BAJA_EL_DOBLADO  
+L 0x7E9A ENCHUFA_LA_TIRA_DE_RECAMBIO  
+C 0x7E9C cuatro bytes hacia atras
+C 0x7EB0 bit 6: el canal se usa para ruido
+L 0x7EB0 MUEVE_UNA_VOZ  
+C 0x7EB4 entonces se enciende el tono
+C 0x7EB7 el numero de sonido
+C 0x7EBB con el bit 7 puesto la nota va en un byte
+C 0x7EBE la cuenta de la nota
+C 0x7EC1 mientras quede, se deja sonando
+C 0x7EC2 el puntero de la tira
+L 0x7EC2 LEE_LA_TIRA  
+C 0x7EC8 el byte que toca
+C 0x7EC9 0xFE pide repetir
+C 0x7ED1 los sonidos con el bit 7 usan el formato de un byte
+C 0x7EDA 0x2n cambia la duracion base
+C 0x7EE1 y se guarda
+L 0x7EE5 MIRA_EL_RUIDO  
+C 0x7EE8 0x1n pide ruido
+C 0x7EED los cinco bits del periodo
+C 0x7EF0 al registro 6 del PSG
+C 0x7EF7 y se enciende el canal de ruido
+C 0x7EFC el numero de sonido
+L 0x7EFC MIRA_EL_SILENCIO  
+C 0x7EFF bit 6: canal de ruido
+C 0x7F04 el canal 3
+C 0x7F0A se guarda el puntero
+C 0x7F10 y solo se toca el volumen
+C 0x7F14 el nibble alto es la duracion
+L 0x7F14 TOCA_LA_NOTA  
+C 0x7F17 y el bajo, la parte alta del periodo
+C 0x7F1A el byte siguiente es la parte baja
+C 0x7F1C se guarda el puntero
+C 0x7F23 y se escribe el periodo en el PSG
+C 0x7F26 la duracion vuelve a la parte baja
+L 0x7F2B ARRANCA_LA_NOTA  
+C 0x7F2C la duracion base
+C 0x7F2F se copia a la cuenta
+C 0x7F32 y la cuenta de caida sale dos por encima
+L 0x7F39 APAGA_LA_VOZ  
+C 0x7F3A sin repeticiones pendientes
+C 0x7F3D apaga la voz
+C 0x7F43 y borra el numero de sonido
+C 0x7F49 la cuenta de la nota
+L 0x7F49 GASTA_LA_NOTA  
+C 0x7F4C al llegar a cero se lee la siguiente
+C 0x7F4F la cuenta de la caida
+C 0x7F55 mientras las dos vayan iguales, no se baja el volumen
+C 0x7F5A salvo en los dos ultimos cuadros
+L 0x7F5F ADELANTA_LA_CAIDA  
+C 0x7F62 el volumen del canal
+L 0x7F62 BAJA_EL_VOLUMEN  
+C 0x7F66 por debajo de cero no se baja
+C 0x7F6B los registros 8, 9 y 10 del PSG
+L 0x7F6B ESCRIBE_EL_VOLUMEN  
+L 0x7F73 NOTA_DE_UN_BYTE  
+C 0x7F75 0xDn cambia la duracion
+C 0x7F7C y se guarda
+C 0x7F81 0xFn cambia la caida
+L 0x7F81 MIRA_LA_CAIDA  
+C 0x7F87 y se guarda
+C 0x7F8C 0xEn cambia la octava
+L 0x7F8C MIRA_LA_OCTAVA  
+C 0x7F92 y se guarda
+C 0x7F97 el nibble bajo dice cuantas duraciones
+L 0x7F97 CALCULA_LA_DURACION  
+C 0x7F9A la duracion de base
+L 0x7F9F SUMA_UNA_DURACION  
+C 0x7FA4 la duracion que sale
+L 0x7FA4 ARRANCA_LA_NOTA_DE_UN_BYTE  
+C 0x7FA7 el mismo byte otra vez
+C 0x7FA9 se guarda el puntero
+C 0x7FAF el nibble alto es la nota
+C 0x7FB6 la nota 12 es el silencio
+C 0x7FB8 y las demas, volumen
+C 0x7FBD y si no, la caida de la ficha
+C 0x7FC3 arranca la nota
+L 0x7FC3 TOCA_LA_NOTA_DE_UN_BYTE  
+C 0x7FC7 la tabla de los doce periodos
+C 0x7FCD el periodo de la nota
+C 0x7FD0 la octava
+C 0x7FD4 la primera no desplaza
+C 0x7FD7 cada octava abajo dobla el periodo
+L 0x7FD7 BAJA_UNA_OCTAVA  
+C 0x7FDA el registro alto del canal
+L 0x7FDA ESCRIBE_EL_PERIODO  
+C 0x7FDF y el bajo
+C 0x408C limpia la RAM del juego de 0xE000 a 0xE3FE
+C 0x4163 cuando llega a 0x386B ya esta arriba del todo
+C 0x4210 y sale cuando el contador pasa de 0x40
+C 0x42B8 borra los patrones de sprite de 0x1A40
+C 0x4354 32 sprites, columna inicial 0xFE
+C 0x43DA borra los 0x0E caracteres de la barra
+C 0x4DF5 0x80 caracteres a 0xCF
+C 0x669B en 0x05F4 de velocidad y 0x01 de distancia
+C 0x6B9E caracter 0xEF: el pistoletazo
+C 0x6BBF caracter 0xEF
+C 0x6C25 caracter 0xEF
+L 0x63D0 MOTOR_DEL_SALTO
+C 0x63D3 bit 1 de 0xE02E: la prueba ya acabo
+C 0x63D6 bit 2 de 0xE020: el salto esta en el aire
+C 0x63DD bit 0 de 0xE02C: el intento ha terminado
+C 0x63E7 en la demo no se hace caso al boton
+C 0x63F0 queda apuntado
+C 0x63F3 gasta la velocidad
+C 0x6405 sonido de fondo 0x14/0x20
+C 0x640E sin salto en el aire se acaba aqui
+C 0x6411 la posicion del objeto que vuela
+C 0x641D la fila de sprites del salto
+C 0x6427 fila 0x9C
+C 0x642C y la columna, cuatro mas alla
+C 0x6431 la columna del segundo objeto
+L 0x6446 SALTO_EN_EL_AIRE
+C 0x6449 bit 2 de 0xE200: ya se ha contado
+C 0x6454 y se marca
+C 0x645C patron 0x15 y color 0x64
+C 0x645F columna 0x57
+C 0x6467 o 0x5B en las pruebas impares
+C 0x646A el contador del vuelo
+C 0x646E uno de cada dos cuadros
+C 0x647A cuatro columnas mas
+C 0x647D contra la del objeto
+C 0x6484 y si lo pasa, se para el tiro
+L 0x648C PINTA_EL_VUELO
+C 0x6499 la altura, cambiada de signo
+C 0x64A2 y el avance
+C 0x64A7 la velocidad vertical
+C 0x64AD color 0x12
+C 0x64AF por debajo de 0xFC00
+C 0x64B6 modo 2 de la musica: el silbido de bajada
+C 0x64BD y por encima de 0x400
+C 0x64C4 color 0x13 si sube
+C 0x64D1 por encima de 0xF5 de altura, aun vuela
+C 0x64E0 la columna del atleta
+C 0x64E3 mas 0x10
+C 0x64E8 contra la del objeto
+L 0x64F1 MARCA_EL_FIN_DEL_VUELO
+C 0x64F4 bit 0 de 0xE200: ya estaba marcado
+C 0x64FB 0x10 cuadros de espera
+C 0x651D sin pulsar no sube
+C 0x6520 el angulo en BCD
+C 0x6528 y su cuenta en binario
+C 0x652A el tope son 50 grados
+L 0x652D MUEVE_LA_TABLA_DE_BATIDA
+C 0x6536 la cuenta de la tabla
+C 0x653A con el boton pulsado se reinicia
+L 0x6541 GASTA_LA_CUENTA
+C 0x6542 mientras quede, nada
+C 0x6544 la fase de la tabla
+C 0x6548 primera fase
+C 0x654B 0x40 cuadros
+L 0x5E82 SUBE_EL_PATRON_DEL_OBJETO
+C 0x5E85 con el bit alto de la altura puesto
+C 0x5E8A modo 2 de la musica
+C 0x5E8D patron 4 del objeto
+L 0x5E92 SUBE_UN_PATRON_DEL_OBJETO
+C 0x5E9C el puntero
+C 0x5E9F al sprite de 0x1800
+C 0x5EA6 la fila y la columna del objeto
+C 0x5EA9 a la tabla de atributos
+L 0x5F1E MOTOR_DEL_MARTILLO
+C 0x5F21 bit 1 de 0xE02E: la prueba ya acabo
+C 0x5F24 con 0xE206 puesto ya esta lanzando
+C 0x5F31 el martillo empieza en fila 0x88, columna 0x30
+C 0x5F37 patron 1 del objeto
+C 0x5F47 bit 0 de 0xE02C: intento acabado
+C 0x5F4D sonido de fondo del giro
+C 0x5F53 fase 4 y cuenta 5 del giro
+C 0x5F59 y 0x20 cuadros de giro
+C 0x5F61 sin pulsar no se lanza
+C 0x5F64 a partir de aqui esta lanzando
+C 0x5F69 velocidad inicial 0x05F4, distancia 1
+L 0x5F74 MIRA_LA_FASE_DEL_LANZAMIENTO
+C 0x5FAA bit 2 de 0xE020: el martillo sale despedido
+C 0x5FAC el giro que lleva
+C 0x5FB1 por debajo de 0x18 el lanzamiento no vale
+C 0x5FBB la posicion del martillo
+C 0x5FBE fila 0x7C
+C 0x5FC4 la vuelta en la que se solto
+C 0x5FC5 con seis vueltas
+C 0x5FC9 se pasa a la septima
+C 0x5FDC musica normal
+L 0x5FDF PASA_A_LA_FASE_1
+L 0x5FE4 ESPERA_A_QUE_ACABE_EL_GOLPE
+C 0x5FE9 fase 2
+C 0x5FF1 0x80 cuadros
+L 0x5FF3 ANIMACION_FINAL
+C 0x5FF6 sin resultado no hay animacion
+C 0x6007 la cuenta del cambio de figura
+C 0x6014 la fase del giro
+C 0x6017 tres bits
+C 0x6024 se suma a la fila
+C 0x6029 y a la columna
+C 0x602D patron 1
+L 0x6033 GASTA_LA_CUENTA_DEL_GIRO
+C 0x6034 la cuenta
+C 0x6036 0x20 cuadros por figura
+C 0x6039 la figura
+C 0x6041 la posicion del martillo
+C 0x6045 ocho columnas
+C 0x6049 y catorce filas menos
+L 0x6053 CUENTA_LA_VUELTA
+C 0x605B la fase del giro
+C 0x605D con 0x20 se completa la vuelta
+C 0x6082 se suma en BCD
+C 0x608D y la distancia en binario
+L 0x6095 CUENTA_LOS_ESCALONES
+C 0x609A con cero no hay escalon
+L 0x609E UN_ESCALON
+C 0x609F de ocho en ocho
+C 0x60B8 la figura que toca
+C 0x60C2 la posicion del martillo
+C 0x60C5 fila
+C 0x60CB columna
+C 0x7D95 de 0x81 a 0x95, dos voces
+L 0x5EB2 MUEVE_EL_SALTO
+C 0x5EBD y a partir de ahi ya esta en el aire
+L 0x5EC2 AVANZA_EL_VUELO
+C 0x5EC3 sonido de fondo del vuelo
+C 0x5EC9 solo en los cuadros impares
+C 0x5ED9 con la fila en 0xCF ya esta en el suelo
+C 0x5EE0 le resta la altura del cuadro
+C 0x5EE5 y si se pasa, se planta en el suelo
+L 0x5EE8 SUMA_EL_AVANCE_DEL_VUELO
+C 0x5EEE el contador del vuelo
+C 0x5EF1 el avance acumulado
+C 0x5EF7 da la columna del atleta
+C 0x5EFA fuera del tramo 0x98..0xEF
+L 0x5F05 GUARDA_EL_AVANCE
+C 0x5F08 bit 0 de 0xE02C: intento acabado
+C 0x5F0B el avance del cuadro
+C 0x5F14 el avance acumulado
+C 0x5F17 por debajo de 0xE0 no ha caido
+C 0x5F1A y por encima de 0xEA tampoco
+L 0x5184 MUEVE_Y_PINTA_UN_ACTOR
+C 0x5188 la cuenta
+L 0x519D ADELANTA_LA_ANIMACION
+C 0x51A0 la cuenta
+C 0x51A4 por debajo de dos se acabo
+C 0x51A5 baja de dos en dos
+C 0x51A8 y el escalon sube de uno en uno
+C 0x51A9 bit 2: empuja al actor de delante
+C 0x51B0 0x11 hacia atras es la cuenta de la ficha anterior
+C 0x51B6 salvo en la primera, que no tiene anterior
+L 0x51BC MIRA_SI_EMPUJA_AL_DE_DETRAS
+C 0x51C3 0x0F hacia delante es la cuenta de la siguiente
+C 0x51C7 y la sube de dos en dos
+L 0x51CA MIRA_EL_ESCALON
+C 0x51CC la columna sube de dos en dos
+C 0x51CE hasta cuatro escalones se sigue moviendo
+C 0x51D3 el escalon se reinicia
+C 0x51D5 bit 1: el actor solo se dibuja, no se anima
+C 0x51DA bit 0: encendido
+L 0x51E8 DESPLAZA_EL_ACTOR
+C 0x51EC la parte baja de la direccion de VRAM
+C 0x51EE los cinco bits de la fila
+C 0x51F4 al pasar de 0x1F se sube una fila
+L 0x51F9 GASTA_LA_ESPERA_DEL_ACTOR
+C 0x51FB la espera corta
+C 0x51FF y la larga
+C 0x5206 al acabarse, el actor se enciende
+L 0x520C MONTA_LA_FIGURA
+C 0x5212 el papel donde se monta
+L 0x5215 UNA_ORDEN_DE_LA_FIGURA
+C 0x5217 0x00 repite un codigo
+C 0x521B 0x01 lo repite subiendo
+C 0x521F 0x02 cambia el desplazamiento
+C 0x5221 0xFF acaba la fila
+C 0x5225 y cualquier otro va con su desplazamiento
+L 0x522B REPITE_UN_CODIGO
+C 0x522C el codigo
+C 0x522E y cuantas veces
+L 0x5230 SUELTA_EL_CODIGO
+L 0x5237 REPITE_SUBIENDO
+C 0x5238 el primer codigo
+C 0x523A y cuantos
+L 0x523C SUELTA_UNO_MAS
+C 0x523D cada uno es el siguiente del anterior
+L 0x5244 CAMBIA_EL_DESPLAZAMIENTO
+C 0x5245 el paso
+C 0x5246 por el escalon del actor
+L 0x524E MULTIPLICA_EL_PASO
+L 0x5251 GUARDA_EL_DESPLAZAMIENTO
+L 0x5255 ACABA_LA_FILA
+C 0x525A y otro 0xFF detras cierra la figura
+C 0x525F con un tercero de cierre
+L 0x5261 SUBE_LA_FIGURA
+C 0x5262 el puerto de datos del VDP
+C 0x5267 el papel
+C 0x526A empezando en la columna del actor
+C 0x5270 cuantos caracteres caben
+C 0x5274 con 0xFF ya no hay figura
+C 0x5277 la direccion de VRAM del actor
+C 0x5280 bit 1: se sube tal cual, sin recortar
+L 0x5286 SUBE_UNA_FILA_DE_LA_FIGURA
+C 0x5287 0xFF acaba la fila
+C 0x528C mientras el ancho no se agote
+C 0x5291 el codigo va a la VRAM
+L 0x5297 SIGUIENTE_FILA
+C 0x5299 otro 0xFF cierra la figura
+C 0x529C el ancho otra vez
+L 0x52AD MIRA_LA_FICHA_DE_RELEVO
+C 0x52B4 0xFFxx: hay que borrar
+C 0x52B8 0x00xx: hay que apagar
+L 0x52C0 BORRA_EL_ACTOR
+C 0x52C3 la columna se lleva al final de la fila
+C 0x52C9 y el actor se queda sin figura
+C 0x52CD con el ancho a 0xFF
+L 0x52D1 APAGA_EL_ACTOR
+C 0x52D3 sin figura
+C 0x52D6 y apagado
+L 0x52DB SUBE_LA_FIGURA_ENTERA
+C 0x52E3 hasta el 0xFF
+L 0x52E7 CALCULA_LA_COLUMNA
+C 0x52ED y entonces no se pinta nada
+L 0x52F2 COLUMNA_DEL_ACTOR
+C 0x52F5 los cinco bits de la columna
+C 0x52F7 de 0x1E en adelante no cabe
+C 0x52FA por ocho
+C 0x5307 se le suma
+C 0x530A y el escalon cuenta doble
+L 0x533B COPIA_UNA_FICHA
+L 0x533D UN_BYTE_DE_LA_FICHA
+C 0x533E el cero abre una racha
+L 0x5348 RACHA_DE_CEROS
+C 0x5349 cuantos
+L 0x534B SUELTA_UN_CERO
+L 0x60FD AVANZA_EL_TIRO
+C 0x6101 el tope es 0x546
+C 0x6107 y si se pasa, se usa el tope
+L 0x610A CALCULA_EL_TIRO
+C 0x6110 el divisor
+C 0x611D el cociente
+C 0x6123 el angulo
+C 0x6127 su complemento a 90 grados
+C 0x612A y de ahi sale el coseno
+C 0x6130 la velocidad
+C 0x6136 el ajuste de 0x41
+C 0x6142 el angulo tal cual
+C 0x6149 y la parte vertical sale de restarlo
+C 0x6157 la velocidad otra vez
+L 0x6162 ACUMULA_LAS_DOS_COMPONENTES
+C 0x6163 el avance del cuadro
+C 0x616D y la altura
+L 0x6172 ACUMULA_LA_ALTURA
+C 0x6175 la componente vertical
+C 0x617C el signo manda en el acarreo
+L 0x6182 PASA_EL_TIRO_A_METROS
+C 0x6186 el avance acumulado
+C 0x619D mueve el nibble de sitio
+C 0x61A4 la altura de este cuadro
+C 0x61AC los cuatro bits de arriba
+C 0x61B8 con el bit 7 puesto el tiro baja
+L 0x61BD TIRO_QUE_BAJA
+C 0x61BE si baja, se cambia de signo
+L 0x61C7 CAMBIA_DE_SIGNO
+C 0x61C8 complemento a dos de tres bytes
+L 0x61D5 TIRO_QUE_SUBE
+L 0x61D9 GUARDA_EL_TIRO
+C 0x61E0 el dividendo
+L 0x61EB DESPLAZA_EL_RESULTADO
+C 0x61F9 con signo, la altura va restando
+C 0x61FD cambiada de signo
+L 0x6209 ALTURA_QUE_SUBE
+C 0x620A la altura de este cuadro
+L 0x620F GUARDA_LA_ALTURA
+C 0x6210 la marca acumulada
+C 0x6219 y se guarda en metros
+C 0x622B el valor del angulo
+C 0x622D la velocidad
+L 0x6242 SUMA_UN_BYTE
+L 0x6247 DIVIDE
+L 0x6249 UNA_VUELTA_DE_DIVISION
+C 0x624D tres bytes de dividendo
+L 0x624F DESPLAZA_EL_DIVIDENDO
+C 0x6256 el divisor
+C 0x6259 se resta si cabe
+C 0x625F y se apunta el bit del cociente
+L 0x6261 SIGUIENTE_VUELTA_DE_DIVISION
+L 0x6265 MULTIPLICA
+L 0x6267 UNA_VUELTA_DE_MULTIPLICACION
+C 0x626B tres bytes a la izquierda
+C 0x6273 si sale un uno, se suma el multiplicando
+C 0x6278 tres bytes con acarreo
+L 0x6286 SIGUIENTE_VUELTA_DE_MULTIPLICACION
+L 0x6289 PASA_A_BCD
+C 0x628C cinco bytes a cero
+L 0x628E LIMPIA_EL_ACUMULADOR
+C 0x6293 y el ultimo a uno, que es la primera potencia
+C 0x629A dieciseis bits
+L 0x629C UN_BIT_A_BCD
+C 0x62A0 a la derecha
+C 0x62A6 con el bit a cero solo se dobla la potencia
+C 0x62AA tres bytes
+L 0x62AD SUMA_LA_POTENCIA
+L 0x62B7 DOBLA_LA_POTENCIA
+C 0x62B8 tres bytes
+L 0x62BB DOBLA_UN_BYTE_BCD
+L 0x6323 FICHA_DEL_QUE_JUEGA
+C 0x632C o la del jugador 2
+L 0x633C BOTON_DEL_QUE_JUEGA
+C 0x6343 o el del 2
+L 0x6347 ACABA_EL_INTENTO_Y_ANIMA
+C 0x634A bit 0 de 0xE02E: intento acabado
+L 0x634C CUENTA_DE_ANIMACION
+C 0x6353 o la del 2
+L 0x6357 PINTA_AL_ATLETA
+C 0x6358 la fila de atributos del jugador 2
+C 0x635B y sus patrones de sprite
+C 0x635E y su postura
+C 0x6364 o los del jugador 1
+L 0x636D SUBE_LOS_PATRONES
+C 0x636E y de paso deja BC en la fila y la columna
+C 0x6379 el registro de la postura
+C 0x637D cuantos trozos lleva
+L 0x637F UN_TROZO_DEL_ATLETA
+C 0x6381 el puntero al patron
+C 0x6386 con el byte alto a cero no hay patron que subir
+L 0x638C SIGUIENTE_TROZO
+C 0x6397 detras del ultimo trozo va la lista de atributos
+C 0x639F el puerto de datos del VDP
+C 0x63A4 siete sprites
+C 0x63AB 0xCF es "no pintar"
+C 0x63AF la fila de la lista mas la del atleta
+C 0x63B1 y 0xD0 se cambia por 0xCF para no esconderlo
+L 0x63B7 SUELTA_LA_FILA
+C 0x63BB la columna, sumada igual
+L 0x63C0 SUELTA_LA_COLUMNA
+C 0x63C5 cuatro bytes por sprite
+C 0x63C1 la suelta
+C 0x63C4 el siguiente byte de la lista
+C 0x63CA hasta los siete sprites
+L 0x6469 CUENTA_LOS_CUADROS_DEL_VUELO
+L 0x51BB NO_HAY_ACTOR_DELANTE
+L 0x5294 SIGUIENTE_CARACTER_DE_LA_FILA
+# --- bloques y datos del cartucho, por el mapa byte a byte ---
+D 0x4AEB 0x4AF2 marca_del_menu  La flecha que senala la linea elegida del menu: tres filas de dos caracteres y un 0xFF de fin. La pinta 0x4AD0 en la direccion de VRAM guardada en 0xE019, bajando 0x40 por fila.
+F 0x4AEB 2
+D 0x4E77 0x4E7F registros_del_vdp  Los ocho registros del VDP tal cual los escribe 0x4110. Dan SCREEN 2 con nombres en 0x3800, color en 0x0000, patrones en 0x2000, atributos de sprite en 0x3B00 y patrones de sprite en 0x1800 (16x16, sin ampliar).
+F 0x4E77 8
+D 0x4E7F 0x4E8B restos_sin_uso  Tres grupos de cuatro bytes con pinta de atributos de sprite (y, x, patron, color). NADIE los lee: ningun puntero de la ROM cae aqui y 0x4110 solo sube los ocho registros de arriba.
+F 0x4E7F 4
+D 0x4E8B 0x4ED9 pantalla_del_menu  Guion corto de SEIS bloques, y los cuatro PRIMEROS colocan el LOGOTIPO del juego (filas 3-6, columnas 12-21); PLAY SELECT y los cuatro numeros de la izquierda son los dos de detras, a VRAM 0x390B y 0x39AB. Medido ejecutando el guion al comparar las dos compilaciones del cartucho (ver docs/es/COMPARATIVA-TRACK-AND-FIELD.md).
+F 0x4E8B 8
+D 0x4ED9 0x4EF1 linea_de_menu_1  "1PLAYER with JOYSTICK", en la fila 0x3A07 de la tabla de nombres.
+F 0x4ED9 8
+D 0x4EF1 0x4F09 linea_de_menu_2  "2PLAYERS with JOYSTICK", en 0x3A47.
+F 0x4EF1 8
+D 0x4F09 0x4F21 linea_de_menu_3  "1PLAYER with KEYBOARD", en 0x3A87.
+F 0x4F09 8
+D 0x4F21 0x4F39 linea_de_menu_4  "2PLAYERS with KEYBOARD", en 0x3AC7. El 0xFF 0xFF del final le sirve tambien de casilla cero a la tabla de abajo.
+F 0x4F21 8
+D 0x500C 0x5024 marcas_de_clasificacion  La marca que hay que batir en cada una de las DOCE rondas, dos bytes en BCD. 0x4629 la lee con 2*(ronda-1). Salen 14.00 06.00 80.00 55.00 / 12.00 07.00 85.00 50.00 / 11.00 08.00 95.00 40.00: las cuatro pruebas se repiten tres veces y cada vuelta aprieta.
+F 0x500C w1
+D 0x5024 0x5028 marca_de_referencia  La marca desde la que se cuentan los puntos, una por prueba (0x4F4D del cartucho). En las de tiempo se resta de ella (0x15 en los 100 m, 0x60 en los 400); en las de distancia se resta ella del resultado (0x03 en longitud, 0x30 en martillo).
+F 0x5024 4
+D 0x5028 0x50F8 marco_del_marcador  El recuadro de arriba con SCORE, WORLD RECORD y QUALIFY. Guion corto de ocho bloques.
+F 0x5028 8
+D 0x50F8 0x5115 rotulo_de_dos_jugadores  Lo que se anade al marcador cuando juegan dos.
+F 0x50F8 8
+D 0x5115 0x5137 rotulo_de_intentos  La columna de TRY del marcador de las pruebas de distancia.
+F 0x5115 8
+D 0x5137 0x513D rotulo_de_fallo  Seis codigos de caracter que 0x433E y 0x44D0 del cartucho escriben cuando un intento no vale.
+F 0x5137 6
+D 0x513D 0x5141 rotulo_de_unidad  Cuatro codigos de caracter que 0x4448 pone al lado del resultado.
+F 0x513D 4
+D 0x5141 0x5144 rotulo_de_turno  Tres codigos de caracter que 0x4280 del cartucho pone en 0x38A2 o en 0x38C2 segun a quien le toque.
+F 0x5141 3
+D 0x5144 0x5158 pantalla_de_fin_de_ronda  Guion corto de un bloque que 0x46AC del cartucho saca al acabar la vuelta.
+F 0x5144 8
+D 0x5158 0x5178 colores_de_los_sprites  Un color por cada uno de los 32 sprites; los sube 0x434A del cartucho a la tabla de atributos con la Y a 0xD1, o sea escondidos.
+F 0x5158 8
+D 0x5178 0x5184 records_del_mundo  Los cuatro records del mundo, tres bytes en BCD por prueba, copiados a 0xE040 por 0x40BC: 09.95 en los 100 m, 8.90 en longitud, 83.98 en martillo y 43.86 en los 400 m. Son marcas reales, pero ANTERIORES a la temporada de 1983: cuando el cartucho salio, los 9.95 y los 83.98 ya estaban batidos. Ver docs/es/HALLAZGOS.md.
+F 0x5178 3
+D 0x6777 0x6797 avance_de_las_pruebas_de_tiempo  Dos tiras de dieciseis: cuanto suma la marca y cuanto el reloj en cada nivel de esfuerzo. Las usa 0x673D en los 100 y los 400 metros.
+F 0x6777 16
+D 0x6797 0x67B7 avance_de_las_pruebas_de_distancia  Las mismas dos tiras para longitud y martillo (0x5371 del cartucho).
+F 0x6797 16
+D 0x6B37 0x6B3E estado_inicial_del_atleta  Siete bytes que 0x6A9A copia a 0xE0BC y a 0xE0F2 para dejar al atleta en su sitio al empezar.
+F 0x6B37 7
+D 0x7063 0x73BF pantalla_del_titulo  El guion largo entero de la presentacion: logotipo, el copyright de Konami y el menu. Nueve ordenes.
+F 0x7063 8
+D 0x73BF 0x73CF patrones_de_relleno  Dos patrones de ocho bytes que la orden 4 del guion del titulo repite para rellenar tramos de la tabla de patrones.
+F 0x73BF 8
+D 0x73CF 0x7567 fuente  Los 51 glifos de 8x8 con los que se escribe TODO el cartucho. El alfabeto va ordenado de la A (indice 0x0B) a la Y SALTANDOSE la Q, la X y la Z, pero la Q SI existe: esta al final, en el indice 0x2C, fuera del alfabeto, porque la necesita QUALIFY (la tira de 0x7354). X y Z no salen en ningun rotulo. Detras van "min", "SEC", "m", el punto, las flechas y los dos puntos. Los leen 0x4C8C, 0x4D5F del cartucho y 0x5B68 del cartucho.
+F 0x73CF 8
+D 0x7567 0x7582 rotulo_619A  Rotulo de letra grande, formato de 0x4C67.
+D 0x7582 0x7598 rotulo_61B5  Rotulo de letra grande.
+D 0x7598 0x75B7 rotulo_61CB  Rotulo de letra grande.
+D 0x75B7 0x75C8 rotulo_61EA  Rotulo de letra grande.
+D 0x75C8 0x75DD rotulo_61FB  Rotulo de letra grande.
+D 0x75DD 0x75EF rotulo_6210  Rotulo de letra grande.
+D 0x75EF 0x75FE patrones_6222  Dos patrones de ocho bytes que SE PISAN EN UN BYTE: el segundo empieza en el ultimo del primero.
+F 0x75EF 8
+D 0x75FE 0x760C rotulo_6231  Rotulo de letra grande.
+D 0x760C 0x761C patrones_623F  Dos patrones de ocho bytes.
+F 0x760C 8
+D 0x761C 0x762D rotulo_624F  Rotulo de letra grande.
+D 0x762D 0x7635 patron_6260  Un patron de ocho bytes.
+F 0x762D 8
+D 0x7635 0x7643 rotulo_6268  Rotulo de letra grande.
+D 0x7643 0x766B rotulo_6276  Rotulo de letra grande.
+D 0x766B 0x767D rotulo_629E  Rotulo de tipo 0: DECLARA 24 bytes y solo lleva 16 suyos; los ocho que faltan los toma del bloque de detras, que es de donde 0x4CAF saca los bits al estirar las letras.
+D 0x767D 0x768B rotulo_62B0  Rotulo de tipo 0, con el mismo prestamo de ocho bytes.
+D 0x768B 0x7699 rotulo_62BE  Rotulo de tipo 0, con el mismo prestamo de ocho bytes.
+D 0x7699 0x76B1 patrones_62CC  Tres patrones de ocho bytes que la orden 4 del guion del marcador repite.
+F 0x7699 8
+D 0x76B1 0x76C5 rotulo_62E4  Rotulo de letra grande.
+D 0x76C5 0x76CD rotulo_62F8  Rotulo de tipo 0 que si cabe entero: ocho ceros y dieciseis 0xFF, justo los 24 bytes que declara.
+D 0x76CD 0x76ED patrones_6300  Cuatro patrones de ocho bytes.
+F 0x76CD 8
+D 0x76ED 0x76FF rotulo_100_metros  "100 METER DASH" en letra grande, glifo a glifo.
+D 0x76FF 0x7711 rotulo_400_metros  "400 METER DASH". Es el rotulo de arriba con el primer glifo cambiado de 1 a 4: por eso la prueba 4 comparte decorado y marcador con la 1.
+D 0x7711 0x771E rotulo_salto_de_longitud  "LONG JUMP" en letra grande.
+D 0x771E 0x772F rotulo_lanzamiento_de_martillo  "HAMMER THROW" en letra grande.
+D 0x772F 0x7796 marco_del_marcador_grande  Guion largo de nueve ordenes que dibuja el marco del marcador y sube los rotulos grandes de arriba.
+F 0x772F 8
+F 0x7796 8
+D 0x7810 0x785A marcador_de_los_100_metros  Guion corto del marcador de las pruebas de tiempo.
+F 0x7810 8
+D 0x785A 0x7987 pantallas_de_longitud_y_martillo  Lista de trece guiones largos: el foso, el circulo y el fondo de las dos pruebas de distancia.
+F 0x785A 8
+D 0x7987 0x79D0 marcador_del_salto_de_longitud  Guion corto con la columna de intentos y el rotulo de metros.
+F 0x7987 8
+D 0x79D0 0x7A24 marcador_del_martillo  Guion corto del marcador del lanzamiento.
+F 0x79D0 8
+D 0x60D5 0x60E5 escalones_de_esfuerzo  Dos tiras de ocho que 0x6A41 del cartucho lee con el nivel de esfuerzo del atleta.
+F 0x60D5 8
+D 0x60E5 0x60ED suma_de_la_marca  Cuanto sube la marca en cada escalon (0x6A0F del cartucho).
+F 0x60E5 8
+D 0x60ED 0x60F5 figura_del_paso  Que figura toca en cada escalon (0x69FF del cartucho).
+F 0x60ED 8
+D 0x60F5 0x60FD salto_del_objeto  Los pares de desplazamiento que 0x601B suma a la posicion del objeto que vuela.
+F 0x60F5 2
+D 0x7FE5 0x7FF1 periodos_de_las_notas  Los doce periodos de una octava, de 0x6A a 0x38. El reproductor los desplaza a la izquierda para bajar de octava (0x7FD7).
+F 0x7FE5 12
+F 0x7AAA 8
+D 0x568A 0x5797 atributos_de_las_posturas  Siete sprites por postura, cuatro bytes cada uno. Las listas se solapan entre si: donde dos posturas comparten las ultimas filas, comparten los mismos bytes.
+F 0x568A 4
+D 0x5797 0x5E38 patrones_del_atleta  Los patrones de sprite de 16x16 comprimidos con la racha de ceros de 0x6E45 ([0x00][cuantos]). Tambien se solapan: donde dos figuras acaban igual, comparten bytes.
+F 0x5797 8
+D 0x5E44 0x5E7D patrones_del_objeto  Los patrones del objeto que vuela, comprimidos igual.
+F 0x5E44 8
+D 0x5E7D 0x5E82 patron_en_blanco  Un patron de sprite entero a cero (0x66F7 del cartucho), para borrar.
+F 0x5E7D 5
+D 0x5315 0x5319 ajuste_de_la_figura  Cuatro bytes que 0x52FE suma al calcular en que columna cae la figura.
+F 0x5315 4
+D 0x5352 0x53BD figuras_del_decorado  Las figuras que 0x520C expande a codigos de caracter: 0x00 repite uno, 0x01 los repite subiendo, 0x02 cambia el desplazamiento, 0xFF acaba fila y 0xFF 0xFF acaba la figura.
+F 0x5352 8
+F 0x53BD 8
+D 0x53F3 0x5418 fichas_de_los_100_metros  Cadena de tres fichas para 0xE130, 0xE140 y 0xE150.
+F 0x53F3 8
+D 0x5418 0x5435 fichas_de_relevo  Las fichas que 0x52AD carga encima de otra cuando la animacion cambia.
+F 0x5418 8
+D 0x5435 0x5496 figuras_de_los_100_metros  Mas figuras del decorado de las pruebas de carrera.
+F 0x5435 8
+D 0x5496 0x54AF fichas_del_martillo  Cadena de dos fichas para 0xE130 y 0xE140.
+F 0x5496 8
+D 0x54AF 0x54D5 figuras_del_martillo  Las figuras del circulo y la jaula.
+F 0x54AF 8
+D 0x54D5 0x54FA fichas_de_los_400_metros  Cadena de tres fichas.
+F 0x54D5 8
+F 0x54FA 8
+D 0x62C7 0x6323 seno  El seno de 0 a 91 grados por 255, un byte por grado. Lo lee 0x6225 con el angulo de lanzamiento para partir el tiro en avance y altura.
+F 0x62C7 16
+D 0x7FF1 0x7FF2 relleno  El unico byte que sobra del cartucho, a 0xFF.
+F 0x7FF1 1
+B 0x4010 ==========  LA INTERRUPCION  ==========
+B 0x4010 Entra por el gancho H.KEYI (0xFD9A), que INIT rellena con un `jp` aqui.
+B 0x4010 Hace el trabajo que tiene que ir a ritmo de pantalla: el reloj, los
+B 0x4010 mandos, la musica y el motor de la prueba que se este jugando.
+B 0x4080 ==========  INIT  ==========
+B 0x4080 El unico punto de entrada que declara la cabecera. La BIOS lo llama
+B 0x4080 con la maquina ya inicializada, y de aqui no se vuelve.
+B 0x4155 ==========  LA PANTALLA DEL TITULO  ==========
+B 0x4155 Sube el rotulo una fila cada dos cuadros y espera a que toquen una
+B 0x4155 tecla. Si no la tocan, cae en la demo.
+B 0x4AF2 ==========  LOS INTERPRETES DE PANTALLA  ==========
+B 0x4C4D ==========  LAS LETRAS GRANDES  ==========
+B 0x4C4D Un rotulo de letra grande no esta dibujado en la ROM: se monta. Se
+B 0x4C4D copian los glifos normales a 0xE230, se suben tal cual, y luego se dan
+B 0x4C4D TRES PASADAS que van sacando los dos bits altos de cada byte y
+B 0x4C4D metiendolos en el byte de ocho posiciones antes. Con eso una fila de
+B 0x4C4D ocho glifos da cuatro filas de patron: la letra sale al doble.
+B 0x4D0D ==========  EL GUION LARGO  ==========
+B 0x4D0D [N] y detras N ordenes. La primera de cada una dice de que tipo es:
+B 0x4D0D   0  bytes a VRAM, con 0x11 cuenta valor para las rachas
+B 0x4D0D   1  tiras de glifos de la fuente, subidos como patron
+B 0x4D0D   2  rotulos de letra grande
+B 0x4D0D   3  rellenos de un byte
+B 0x4D0D   4+ repetir un patron de ocho bytes N veces
+B 0x4E00 ==========  FIJAR DIRECCION DE VRAM SIN QUE LA INTERRUPCION LA PISE
+B 0x4E00 El VDP lleva la direccion en un registro suyo, y la interrupcion
+B 0x4E00 tambien escribe. Estas rutinas borran 0xE01D, fijan la direccion y
+B 0x4E00 comprueban si la interrupcion ha entrado por en medio: si ha entrado,
+B 0x4E00 vuelven a fijarla. Es el mismo truco en las cuatro variantes.
+B 0x6558 ==========  MOTOR DE LOS 100 Y LOS 400 METROS  ==========
+B 0x6558 Lo llama la interrupcion una vez por cuadro. Los dos atletas NO se
+B 0x6558 mueven en el mismo cuadro: en los pares se mueve el del jugador 1 y en
+B 0x6558 los impares el del 2, que es como el cartucho se ahorra la mitad del
+B 0x6558 trabajo por cuadro.
+B 0x6A9A ==========  EL ATLETA DEL JUGADOR 1  ==========
+B 0x63D0 ==========  MOTOR DEL SALTO DE LONGITUD  ==========
+B 0x63D0 Aqui el atleta corre, salta y cae. La carrera reaprovecha el motor de
+B 0x63D0 los 100 metros; lo propio de la prueba es el tiro, que sale del trozo
+B 0x63D0 de 0x60FD, y la caida.
+B 0x5F1E ==========  MOTOR DEL LANZAMIENTO DE MARTILLO  ==========
+B 0x5F1E El atleta da vueltas al martillo mientras se pulsa el boton, y al
+B 0x5F1E soltarlo lo suelta con el angulo que marque la flecha. El vuelo lo
+B 0x5F1E calcula el mismo trozo de 0x60FD que el salto de longitud.
+B 0x7D5F ==========  EL REPRODUCTOR DE SONIDO  ==========
+B 0x7D5F Tres canales de once bytes en 0xE160, 0xE16B y 0xE176. La ficha de un
+B 0x7D5F canal es: +0 cuenta de la nota, +1 duracion base, +2 numero de sonido,
+B 0x7D5F +3/+4 puntero a la tira, +5 octava, +6 caida, +7 volumen, +8 cuenta de
+B 0x7D5F la caida, +9 repeticiones que quedan, +0x0A duracion.
+B 0x7D5F El numero de sonido lleva la informacion en sus bits altos: el bit 7
+B 0x7D5F dice que la nota va en UN byte, y el bit 6 que el canal 3 se usa como
+B 0x7D5F ruido. Los seis de abajo son la PRIORIDAD: un sonido no interrumpe a
+B 0x7D5F otro de prioridad mas alta.
+B 0x5184 ==========  LOS ACTORES  ==========
+B 0x5184 Un actor es una ficha de dieciseis bytes en RAM (0xE120, 0xE130,
+B 0x5184 0xE140 y 0xE150) con: +0 banderas, +1 cuenta, +2 escalon, +6 columna
+B 0x5184 dentro de la figura, +7/+8 direccion de VRAM, +9/+0A la ficha que le
+B 0x5184 releva, +0B la fila de la tabla de ajuste, +0C columna calculada,
+B 0x5184 +0D/+0E la figura y +0F cuantos caracteres se pintan.
+B 0x5184 Las cuatro fichas van SEGUIDAS en memoria, y de ahi el truco: el bit 2
+B 0x5184 hace que el actor empuje al de DELANTE y el bit 3 al de DETRAS,
+B 0x5184 sumando o restando 0x11 al puntero. Asi se arrastran unos a otros.
+B 0x60FD ==========  EL VUELO DEL SALTO Y DEL MARTILLO  ==========
+B 0x60FD La unica cuenta de verdad del cartucho. Con la velocidad de carrera y
+B 0x60FD el angulo saca el avance y la altura de cada cuadro, y la marca en
+B 0x60FD metros. Se apoya en tres rutinas de aritmetica escritas a mano:
+B 0x60FD 0x6247 divide desplazando y restando, 0x6265 multiplica desplazando y
+B 0x60FD sumando, y 0x6289 pasa un numero binario a BCD doblandolo en BCD.
+B 0x60FD El seno sale de la tabla de 0x62C7, un byte por grado.
+B 0x6323 ==========  MONTAR EL SPRITE DEL ATLETA  ==========
+B 0x6323 El atleta no es un sprite: son SIETE, y cada postura los coloca a mano.
+B 0x6323 0x6357 sube los patrones que hagan falta y despues escribe las siete
+B 0x6323 filas de la tabla de atributos, sumando a cada una la fila y la
+B 0x6323 columna del atleta.
+# --- A MANO: LO QUE EL DISCO CAMBIA AL CARTUCHO ---
+B 0x4000 DISCO: la cabecera "AB" del cartucho, a cero: el juego va en RAM; el cargador salta a la entrada (0x4080)
+C 0x4000 DISCO: "AB" -> 0x00 0x00 (cabecera borrada)
+D 0x4000 0x4010 cabecera  la cabecera del cartucho: "AB" (aqui a cero), la entrada 0x4080 y ceros
+# --- A MANO: heredado del cartucho rutina a rutina (tools/hereda_por_rutina.py: mismo nombre, mismo largo, misma instruccion) ---
+C 0x46D6 0x1F caracteres en blanco
+C 0x4BB6 caracteres 0xBC y 0xBD, uno por jugador
+C 0x4C1B 0x1000 bytes, un tercio entero
+C 0x4DF2 la fila 0x3B00 de la tabla de nombres
+C 0x5184 IX apunta a la ficha
+C 0x518B por debajo de dos no se mueve
+C 0x518C adelanta la animacion
+C 0x51BC bit 3: empuja al de detras
+C 0x51CA el escalon
+C 0x51E8 cinco bytes mas alla
+C 0x520C el puntero a la figura
+C 0x5255 dos 0xFF cierran la fila
+C 0x529F baja una fila en la VRAM
+C 0x52A5 y vuelve a la columna del actor
+C 0x52AD la ficha que releva a esta
+C 0x52BD y si no, se carga encima
+C 0x52DC 0x20 caracteres, la fila entera
+C 0x52E7 bit 0: apagado
+C 0x52F2 la parte baja de la direccion de VRAM
+C 0x52FE la tabla de ajuste
+C 0x5301 con la fila que diga la ficha
+C 0x533B dieciseis bytes por ficha
+C 0x5E92 que patron toca
+C 0x5E95 la tabla de patrones del objeto
+C 0x5EA3 y se sube comprimido
+C 0x5EB2 con 0xE200 a cero aun no ha saltado
+C 0x5EB8 cuenta el angulo con el boton
+C 0x5ECF avanza el tiro
+C 0x5EE8 la columna del primer objeto
+C 0x5F2A la ficha del que juega
+C 0x5F2E lo pinta
+C 0x5F3C y se sube
+C 0x5F44 cuenta el angulo con el boton
+C 0x5F5E el boton del que juega
+C 0x5F74 la fase
+C 0x5F79 fase 1: el martillo vuela
+C 0x5F7E fase 2: ya cayo
+C 0x5F81 bit 0 de 0xE02C
+C 0x5F8B bit 2 de 0xE020: el martillo esta en el aire
+C 0x5F90 la vuelta que lleva
+C 0x5F94 con siete vueltas se acabo
+C 0x5FE4 mientras el canal 3 suene, se espera
+C 0x5FEE la casilla de la animacion final
+C 0x5FF9 la cuenta del jugador que juega
+C 0x5FFD y a animarla
+C 0x603D con tres se pasa a la fase 1
+C 0x6053 la cuenta del giro
+C 0x6063 sonido 0x45: el zumbido
+C 0x6095 la fase del giro
+C 0x60FD la velocidad de salida
+C 0x610A al reves, que es como lo quiere la division
+C 0x611A divide
+C 0x6146 da el seno
+C 0x6195 lo divide
+C 0x61D5 tres bytes tal cual
+C 0x61DD el divisor
+C 0x61EB dos desplazamientos a la izquierda, o sea por cuatro
+C 0x6216 se pasa a BCD
+C 0x6247 dieciseis vueltas, un bit de cociente por vuelta
+C 0x6265 dieciseis vueltas
+C 0x6289 el acumulador
+C 0x629C el numero, dos bytes
+C 0x62AD en BCD
+C 0x62BB sumarse a si mismo es doblar
+C 0x6323 la del jugador 1
+C 0x6326 y su numero de atleta
+C 0x633C el del jugador 1
+C 0x634C la del jugador 1
+C 0x636D la postura
+C 0x6389 y si lo hay, se sube comprimido
+C 0x638C cada patron ocupa 0x20 bytes de VRAM
+C 0x6473 avanza el tiro
+C 0x648C la posicion del vuelo
+C 0x6492 la ficha del que juega
+C 0x6530 solo en los cuadros pares
+C 0x6532 el boton del que juega
+C 0x654D sonido 4: el crujido de la tabla
+C 0x6A6D un cuadro suma 0x0167 y el siguiente 0x0166
+# --- A MANO: los tramos de datos del disco, identificados (tools/sin_identificar.py) ---
+D 0x4F39 0x4F51 tablas_por_prueba  Tres tablas de cuatro punteros, uno por prueba (1 a 4: 100 metros, longitud, martillo, 400 metros), leidas por CASILLA_DE_LA_PRUEBA desde dos bytes antes: desde 0x4F37 (0x4269) el rotulo de la pizarra (0x7A24, 0x7A2B, 0x7A32, 0x7A55); desde 0x4F3F (0x4258) la lista de pantallas (0x7796, 0x785A, 0x785A, 0x7796); desde 0x4F47 (0x4938) el marcador (0x7810, 0x7987, 0x79D0, 0x7810)
+D 0x5333 0x533B fichas_de_la_prueba  Un puntero por prueba a su cadena de fichas de actor (0x53F3, 0x53BD, 0x5496, 0x54D5); 0x5322 la lee desde 0x5331 con CASILLA_DE_LA_PRUEBA. En el cartucho, fichas_de_la_prueba de 0x7B46
+D 0x53BD 0x53E8 fichas_del_salto_de_longitud  Cadena de tres fichas de actor de dieciseis bytes, comprimidas con rachas de ceros (en el cartucho, 0x7BD0)
+D 0x53E8 0x53F3 ficha_del_atleta  La ficha que 0x5319 copia siempre a 0xE120 (en el cartucho, 0x7BFB)
+D 0x54FA 0x568A mas_fichas  Mas fichas de actor del mismo formato que las de 0x53BD, con sus punteros de cadena (0x544A, 0x54FA, 0x5509...); el principio casa con fichas_de_relevo_2 del cartucho (0x7D0D)
+D 0x5E38 0x5E44 tabla_de_patrones_del_objeto  Seis punteros que 0x5E95 indexa para saber que patron del objeto toca (0x5E44 es el primero, DATA_patrones_del_objeto)
+D 0x7796 0x7810 pantallas_de_los_100_metros  Lista de nueve guiones largos: la pista, las calles y el fondo de los 100 y los 400 metros (en el cartucho, 0x63C9)
+D 0x7A24 0x7A5C rotulos_de_la_pizarra  Los cuatro rotulos de la pizarra, uno por prueba (0x7A24, 0x7A2B, 0x7A32, 0x7A55), que 0x4269 saca de la tabla de 0x4F39
+D 0x7A5C 0x7AAA punteros_de_melodia  Treinta y nueve punteros a las tiras de melodia de 0x7AAA; 0x7DC6 los indexa desde uno (por eso apunta a 0x7A5A, dos bytes antes). En el cartucho, 0x6D28
+D 0x7AAA 0x7D5F melodias  Las tiras de notas (en el cartucho, 0x6D76-0x702E)
+D 0x7EA8 0x7EB0 tira_de_recambio  Tiras cortas de melodia: la de 0x7EAB es la que DOBLA_LA_MELODIA (0x7E57) pone al canal 3
+D 0x7FF2 0x8000 relleno_final  0xFF hasta el final de la imagen
+# --- A MANO: lo que el clasificador no ve ---
+C 0x6334 DISCO: L_6331 y L_6336 son las rutinas 0x7F41 y 0x7F46 de la ROM japonesa (la ficha del que juega, mas uno o mas dos) traidas aqui; la clase "gancho" de clasifica_cambios es un falso positivo (el 0xC9 del `ret` seguido de un `call`): no se llama al gancho
+# --- DISCO: cada cambio de verdad (tools/comenta_cambios.py) ---
+C 0x4061 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x41DB DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4258 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | la lista de guiones de esta prueba
+C 0x4281 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x430C DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x45D0 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | y para la musica
+C 0x46AF DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4938 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | el guion del marcador de esta prueba
+C 0x4945 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | con sus dos partes
+C 0x4E93 DISCO: datos distintos del cartucho (desde 0x4E94, 39 bytes)
+C 0x4F39 DISCO: datos distintos del cartucho (desde 0x4F3B, 4 bytes)
+C 0x4F51 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | la tabla de referencias
+C 0x4F63 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x4F96 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | si no llega, cero puntos
+C 0x518F DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5319 DISCO: la misma instruccion que en la ROM, con el destino recolocado (el disco lleva el codigo en otro orden): `ld hl,07bdch` -> `ld hl,053e8h`; `call 07b2fh` -> `call COPIA_UNA_FICHA`; `ld hl,07b25h` -> `ld hl,05331h`; `call 049beh` -> `call CASILLA_DE_LA_PRUEBA`; `call 07b2fh` -> `call COPIA_UNA_FICHA`; `jr nz,$-5` -> `jr nz,L_532B`
+C 0x53CD DISCO: datos distintos del cartucho (desde 0x53D3, 2 bytes)
+C 0x53DD DISCO: datos distintos del cartucho (desde 0x53E2, 14 bytes)
+C 0x53FB DISCO: datos distintos del cartucho (desde 0x53FE, 22 bytes)
+C 0x5420 DISCO: datos distintos del cartucho (desde 0x5421, 2 bytes)
+C 0x5430 DISCO: datos distintos del cartucho (desde 0x5430, 2 bytes)
+C 0x54DD DISCO: datos distintos del cartucho (desde 0x54E0, 22 bytes)
+C 0x5502 DISCO: datos distintos del cartucho (desde 0x5504, 2 bytes)
+C 0x5512 DISCO: datos distintos del cartucho (desde 0x5514, 374 bytes)
+C 0x5ED2 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5F2D DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5F3F DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x5F7C DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5FCD DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x5FFC DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6068 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x60A9 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6166 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6178 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x623E DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6372 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x63E4 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x63F9 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6435 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x644E DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6458 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6476 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x64D9 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x64EE DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x64FE DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6552 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6566 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | lo convierte en avance
+C 0x6585 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | el contador de cuadros
+C 0x659F DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x65BE DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6744 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x682B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6AB1 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | el estado inicial del atleta
+C 0x6B04 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6B21 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | y si no, la de correr
+C 0x6B69 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | bit 1
+C 0x6B7B DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6C30 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | y 0x43 detras
+C 0x6D5A DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | y para la musica
+C 0x6D7D DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6DDD DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x6EF8 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio) | pinta la cifra de la marca
+C 0x6F35 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x6FB6 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | mueve el decorado
+C 0x6FDA DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x71EB DISCO: datos distintos del cartucho (desde 0x71EF, 47 bytes)
+C 0x7223 DISCO: datos distintos del cartucho (desde 0x7227, 186 bytes)
+C 0x72E3 DISCO: datos distintos del cartucho (datos pantalla_del_titulo) (desde 0x72E9, 3 bytes)
+C 0x73AB DISCO: datos distintos del cartucho (desde 0x73B0, 13 bytes)
+C 0x777F DISCO: datos distintos del cartucho (desde 0x7780, 10 bytes)
+C 0x779E DISCO: datos distintos del cartucho (desde 0x779E, 4 bytes)
+C 0x77A6 DISCO: datos distintos del cartucho (desde 0x77A6, 5 bytes)
+C 0x77B6 DISCO: datos distintos del cartucho (desde 0x77BB, 4 bytes)
+C 0x77DE DISCO: datos distintos del cartucho (desde 0x77E1, 5 bytes)
+C 0x7806 DISCO: datos distintos del cartucho (desde 0x780A, 4 bytes)
+C 0x78A2 DISCO: datos distintos del cartucho (desde 0x78A5, 12 bytes)
+C 0x78BA DISCO: datos distintos del cartucho (desde 0x78BB, 11 bytes)
+C 0x7942 DISCO: datos distintos del cartucho (desde 0x7949, 4 bytes)
+C 0x795A DISCO: datos distintos del cartucho (desde 0x795C, 16 bytes)
+C 0x798F DISCO: datos distintos del cartucho (desde 0x7993, 4 bytes)
+C 0x79AF DISCO: datos distintos del cartucho (desde 0x79B0, 4 bytes)
+C 0x79B7 DISCO: datos distintos del cartucho (datos marcador_del_salto_de_longitud) (desde 0x79BC, 3 bytes)
+C 0x79D8 DISCO: datos distintos del cartucho (desde 0x79DD, 14 bytes)
+C 0x79F0 DISCO: datos distintos del cartucho (desde 0x79F4, 30 bytes)
+C 0x7A24 DISCO: datos distintos del cartucho (desde 0x7A2B, 12 bytes)
+C 0x7A5C DISCO: datos distintos del cartucho (MOTOR_DEL_SALTO) (desde 0x7A5C, 78 bytes)
+C 0x7B72 DISCO: datos distintos del cartucho (datos melodias) (desde 0x7B77, 133 bytes)
+C 0x7C22 DISCO: datos distintos del cartucho (datos melodias) (desde 0x7C23, 1 bytes)
+C 0x7C6A DISCO: datos distintos del cartucho (datos melodias) (desde 0x7C6E, 1 bytes)
+C 0x7D12 DISCO: datos distintos del cartucho (datos melodias) (desde 0x7D12, 4 bytes)
+C 0x7D69 DISCO: 1 bytes distintos del cartucho, con bytes de mas o de menos (tras PIDE_UN_SONIDO_DE_VERDAD)
+C 0x7D77 DISCO: 15 bytes distintos del cartucho, con bytes de mas o de menos | mas el 0x47
+C 0x7DC6 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x7DEC DISCO: 3 bytes distintos del cartucho, con bytes de mas o de menos (tras MUEVE_EL_SONIDO)
+C 0x7E05 DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio)
+C 0x7E1C DISCO: la misma instruccion que en la ROM, con otra direccion (lo apuntado se movio o cambio) | la primera vez viene con el bit alto puesto
+C 0x7E57 DISCO: 33 bytes distintos del cartucho, con bytes de mas o de menos | y su tira de recambio
+C 0x7E84 DISCO: 22 bytes distintos del cartucho, con bytes de mas o de menos (tras BAJA_EL_DOBLADO)
+C 0x7EA5 DISCO: 25 bytes distintos del cartucho, con bytes de mas o de menos (tras ENCHUFA_LA_TIRA_DE_RECAMBIO)
+C 0x7ECE DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)
+C 0x7FC6 DISCO: como en el cartucho; cambia la direccion (lo apuntado se movio)

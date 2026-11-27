@@ -1,0 +1,98 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konami Game Collection Vol. 2 - commented disassembly</title>
+<style>
+:root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;
+  --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+@media (prefers-color-scheme:light){:root{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;
+  --panel:#f7f6f2;--linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}}
+:root[data-theme="dark"]{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;
+  --linea:#23262e;--rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+:root[data-theme="light"]{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;--panel:#f7f6f2;
+  --linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);padding:0 1.25rem 6rem;
+  font:15px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.w{max-width:1120px;margin:0 auto}
+.n{max-width:68ch}
+h1,h2,h3,h4{font-weight:400;text-wrap:balance}
+a{color:var(--cyan)}
+img{image-rendering:pixelated;max-width:100%;height:auto;display:block}
+header.top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;
+  padding:4rem 0 2rem;text-align:center}
+header.top img{width:min(100%,642px)}
+.claim{max-width:60ch;color:var(--suave);font-size:1.05rem}
+.claim b{color:var(--tinta);font-weight:400}
+.ficha{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;width:100%;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);
+  border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:.85rem 0}
+.ficha b{color:var(--rojo);font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:center;padding:1.25rem 0;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+nav a{color:var(--suave);text-decoration:none;border-bottom:1px solid transparent}
+nav a:hover,nav a:focus{color:var(--tinta);border-bottom-color:var(--rojo)}
+nav.docs{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);
+  margin-bottom:1rem}
+section{margin-top:4.5rem;scroll-margin-top:1rem}
+section>h2{font-size:1rem;letter-spacing:.1em;text-transform:uppercase;
+  border-left:3px solid var(--rojo);padding-left:.9rem;margin:0 0 1.5rem}
+.cifras{display:grid;gap:1px;background:var(--linea);border:1px solid var(--linea);
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cifra{background:var(--panel);padding:1.1rem}
+.cifra b{display:block;font-size:1.7rem;color:var(--oro);font-weight:400;
+  font-variant-numeric:tabular-nums;line-height:1.2}
+.cifra span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--suave)}
+.hall{border-top:1px solid var(--linea);padding-top:1.75rem;margin-top:2.5rem}
+.hall:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.hall h3{margin:0 0 .75rem;font-size:1.15rem;color:var(--rojo)}
+.hall h4{color:var(--oro);margin:1.5rem 0 .5rem;font-size:.95rem}
+.hall p{margin:0 0 1rem}
+pre.asm{background:var(--panel);border-left:2px solid var(--verde);margin:1.25rem 0;
+  padding:1rem 1.1rem;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--tinta)}
+.par{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:820px){.par{grid-template-columns:1fr 1fr}}
+.par figure{margin:0}
+table{border-collapse:collapse;width:100%;margin:1.25rem 0;font-size:13px;display:block;
+  overflow-x:auto}
+th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--linea)}
+th{color:var(--suave);font-weight:400;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+td.num{font-variant-numeric:tabular-nums;color:var(--oro)}
+.nivel{margin-top:2rem}
+.nivel h3{margin:0 0 .9rem;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+.nivel em{color:var(--cyan);font-style:normal}
+.sep{color:var(--suave);margin:0 .6rem}
+.rejilla{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rejilla figure{margin:0;background:var(--panel);box-shadow:0 0 0 1px var(--linea)}
+.rejilla figcaption{display:flex;justify-content:space-between;padding:.45rem .65rem;
+  font-size:11px;color:var(--suave);border-top:1px solid var(--linea)}
+.dir{font-variant-numeric:tabular-nums;color:var(--verde)}
+footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);
+  color:var(--suave);font-size:12px}
+
+/* Aviso de trabajo en curso: tiene que verse antes que las cifras, porque un
+   100% mal leido hace mas dano que no ponerlo. */
+.aviso{background:#3a2a10;border-left:3px solid var(--oro);margin:1.5rem auto;
+  padding:1rem 1.2rem;max-width:900px;border-radius:4px}
+.aviso p{margin:0;color:var(--tinta);font-size:15px;line-height:1.65}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.5rem;margin:1.5rem 0}
+.galeria figure{margin:0}
+.galeria img{width:100%;height:auto;image-rendering:pixelated;
+  border:1px solid var(--linea);border-radius:3px}
+.galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}
+audio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}
+</style>
+<header class="top">
+  <img src="data:image/png;base64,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" alt="Konami Game Collection Vol. 2">
+  <p class="claim">Five Konami cartridges on one floppy: Konami's Boxing, Konami's Tennis, Billiards, Hyper Olympic 1 and Hyper Sports 2. They are not copies of the ROMs: Konami rebuilt them to run in RAM, removed its own anti-copy traps, changed the Billiards menu and, if an SCC sound cartridge with RAM is plugged in, loads new music for three of them.</p>
+  <p class="ficha">Konami - <b>(c) 1988</b> - RA007 - <b>1 disk</b> of 720 KB - <b>MSX</b> - Dump <b>dc3678d2</b></p>
+</header>
+<p class="ficha" style="border:1px solid var(--oro);padding:.8em 1em;margin:1.5em 0">
+<b>There are no screenshots here.</b> The disk's screens come from <b>running its loader</b> on a Z80 written for this (tools/kgc_run.py) and painting the video memory with our own code (tools/pantallas.py), and they have been compared byte for byte with openMSX's. The music comes from running the disk's own SCC sound driver.</p>
+<nav><a href="THE-DISK.html">The disk</a><a href="THE-GAMES.html">The games</a><a href="THE-MUSIC.html">The music</a><a href="THE-TEXTS.html">The texts</a><a href="THE-PICTURES.html">The pictures</a><span style="opacity:.35">|</span><a href="CURIOSITIES.html">Curiosities</a><span style="opacity:.35">|</span><a href="UNDER-THE-HOOD.html">Under the hood</a><a href="es/" style="margin-left:auto;color:var(--oro)">En castellano</a></nav>
+<section id="numbers">
+  <h2>The disk in numbers</h2>
+  <div class="cifras"><div class="cifra"><b>5</b><span>cartridge games from 1984 and 1985 on one 720 KB disk</span></div><div class="cifra"><b>14</b><span>modules that rebuild the disk byte for byte</span></div><div class="cifra"><b>210,944</b><span>bytes disassembled, everything the disk reads</span></div><div class="cifra"><b>54,167</b><span>bytes of code</span></div><div class="cifra"><b>14</b><span>tunes for the SCC cartridge, as MP3</span></div><div class="cifra"><b>40.3%</b><span>of the listing commented</span></div></div>
+</section>
+<section id="pages"><h2>What is inside</h2><div class="hall"><h3>The game</h3><ul><li><a href="THE-DISK.html">The disk</a>: how it starts, the title, the menu and the sound cartridge.</li><li><a href="THE-GAMES.html">The games</a>: the five games against their cartridges: every byte that changes and why.</li><li><a href="THE-MUSIC.html">The music</a>: the 14 SCC tunes of Boxing, Billiards and Hyper Sports 2, played by the disk's own driver.</li><li><a href="THE-TEXTS.html">The texts</a>: every text on the disk, translated, with who writes it.</li><li><a href="THE-PICTURES.html">The pictures</a>: every graphic on the disk with the routine that puts it on screen.</li></ul></div><div class="hall"><h3>Curiosities</h3><ul><li><a href="CURIOSITIES.html">Curiosities</a>: anti-copy traps switched off, a Billiards that becomes Video Hustler, bytes that come back to life and what is still not known.</li></ul></div><div class="hall"><h3>Under the hood</h3><ul><li><a href="UNDER-THE-HOOD.html">Under the hood</a>: rebuilding the disk, the sector map, the 14 modules and the tools.</li></ul></div></section>
+<footer><p>This is documentation and preservation work: the code and artwork still belong to their authors and to Konami, and the disk image is not distributed.</p></footer>

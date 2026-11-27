@@ -1,0 +1,72 @@
+B 0xC800 =====  El gancho de Hyper Sports 2 (sector 0x302 en 0xC800)  =====
+L 0xC800 interrupcion  la interrupcion del juego: el motor de sonido (motor_scc), y si el juego no esta ya dentro, sus dos rutinas de cada cuadro (0x4477 y 0x407A); vuelve sin `ei`
+C 0xC800 lee el estado del VDP
+C 0xC803 0xD506: 1 mientras se atiende
+C 0xC808 ya habia una a medias
+C 0xC809 marca: dentro
+C 0xC80A el motor de sonido
+C 0xC80D fuera
+C 0xC811 0xE005: la marca del propio juego
+C 0xC816 el juego aun no acabo su paso
+C 0xC818 marca del juego
+C 0xC819 interrupciones abiertas
+C 0xC81A rutina del juego (0x4477)
+C 0xC81D rutina del juego (0x407A)
+C 0xC821 0xE005 a cero
+C 0xC824 lee el estado del VDP
+C 0xC827 sin `ei` (los otros dos ganchos lo llevan)
+L 0xC828 suena  la orden de sonido del juego (20 llamadas y saltos a 0xC828): guarda todos los registros y va a suena_a
+C 0xC830 el trabajo
+C 0xC83B interrupciones abiertas
+L 0xC83D suena_a  con el cartucho de sonido, la orden de la imagen SCC (0x4003, A = el sonido); sin el, la de la ROM (0x7808)
+C 0xC83E el cartucho de sonido
+C 0xC843 no esta
+C 0xC845 el cartucho en la pagina 2...
+C 0xC84A ...y en la pagina 1
+C 0xC852 A = el sonido
+C 0xC853 imagen SCC: la orden de sonido
+C 0xC856 la RAM en la pagina 1
+C 0xC85E y en la pagina 2
+L 0xC867 suena_rom  sin cartucho: la orden de la ROM
+L 0xC86B suena_2  la otra orden de sonido del juego (nueve llamadas y saltos a 0xC86B): como suena, con 0x4009 de la imagen SCC o 0x780E de la ROM
+C 0xC873 el trabajo
+C 0xC87E interrupciones abiertas
+L 0xC880 suena_2_a  con el cartucho, 0x4009 de la imagen SCC; sin el, 0x780E
+C 0xC881 el cartucho de sonido
+C 0xC886 no esta
+C 0xC888 el cartucho en la pagina 2...
+C 0xC88D ...y en la pagina 1
+C 0xC895 A = el sonido
+C 0xC896 imagen SCC: la segunda orden
+C 0xC899 la RAM en la pagina 1
+C 0xC8A1 y en la pagina 2
+L 0xC8AA suena_2_rom  sin cartucho: la orden de la ROM
+L 0xC8AE motor_scc  una vez por cuadro: el motor de la imagen SCC (0x4006); sin cartucho, el de la ROM (0x7660)
+C 0xC8AF el cartucho de sonido
+C 0xC8B4 no esta: el de la ROM
+C 0xC8B7 el cartucho en la pagina 2...
+C 0xC8BC ...y en la pagina 1
+C 0xC8C4 imagen SCC: el motor, un cuadro
+C 0xC8C7 la RAM en la pagina 1
+C 0xC8CF y en la pagina 2
+L 0xC8D7 inicia_scc  la llama el juego una vez (0x4435): con el cartucho, CALSLT a 0x4000 de la imagen SCC (su arranque del sonido); sin el, el sonido 0xAE por la ROM
+C 0xC8D7 el cartucho de sonido
+C 0xC8DC no esta
+C 0xC8DE el cartucho en la pagina 2
+C 0xC8E3 IY alto = la ranura (0xD514)
+C 0xC8E7 0x4000 de la imagen SCC
+C 0xC8EB CALSLT
+C 0xC8EE la RAM en la pagina 2
+L 0xC8F6 sin_scc  sin cartucho: el sonido 0xAE, por la orden de sonido
+D 0xC8FB 0xCA00 ceros  a cero hasta el final del sector
+C 0xC828 guarda AF, BC, HL y DE...
+C 0xC82C ...y los de recambio
+C 0xC833 los saca en orden inverso
+C 0xC836 los normales
+C 0xC86B guarda AF, BC, HL y DE...
+C 0xC86F ...y los de recambio
+C 0xC876 los saca en orden inverso
+C 0xC879 los normales
+C 0xC868 0x7808
+C 0xC8AB 0x780E
+C 0xC8F8 por la orden de sonido

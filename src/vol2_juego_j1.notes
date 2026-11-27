@@ -1,0 +1,2281 @@
+# --- HEREDADO (hereda_notas.py) de CART: el mismo codigo instruccion a instruccion; numeros traducidos con los operandos casados ---
+C 0x4010 lee el estado del VDP, que es lo que reconoce la interrupcion
+L 0x4010 interrupcion  Un cuadro entero del juego; lo engancha INIT en H.KEYI
+C 0x4013 0xE01D avisa de que el VDP esta ocupado con la interrupcion
+C 0x4019 si 0xE01E esta puesto, alguien esta a medias con el VDP y no se toca
+C 0x401C lee los dos mandos y el teclado
+C 0x401F si hay menu en marcha, va por su rutina y no por la del juego
+C 0x402A 0xE060 corta el juego mientras dura un aviso
+L 0x402A interrupcion_sin_menu  No hay menu en marcha: se atiende la pista
+C 0x4033 el sonido suena en todos los cuadros, pase lo que pase
+L 0x4033 interrupcion_sonido  El sonido corre en todos los cuadros
+C 0x4037 0xE00C lo pone a uno el final de la interrupcion anterior
+C 0x4041 0xE000 es el contador de cuadros
+C 0x4046 cada 32 cuadros baja el reloj de 0xE001
+C 0x404C 0xE0E1 es otra cuenta atras, la del aviso
+C 0x4056 0xE003 dice si hay partida en marcha
+L 0x4056 interrupcion_con_partida  A partir de aqui, solo si hay partida
+C 0x405C 0xE0D9 reparte el trabajo entre cuadros: no todo cabe en uno
+C 0x4062 0xE0DA guarda la opcion elegida en el menu
+C 0x4065 la dificultad sale de la tabla de 0x5512, indexada por esa opcion
+L 0x406C interrupcion_tareas  Las nueve tareas del cuadro, en su orden
+C 0x4070 y a partir de aqui, las nueve tareas del cuadro, en orden
+C 0x4073 mueve la pelota
+C 0x407C dibuja las figuras
+C 0x407F pinta lo que haya cambiado en la pantalla
+C 0x408B si la interrupcion se ha comido el cuadro entero, vuelve a empezar
+L 0x408B interrupcion_comprueba_cuadro  Si la interrupcion se comio el cuadro, se repite
+C 0x4092 deja 0xE00C a uno para que el siguiente cuadro haga el trabajo
+L 0x4092 interrupcion_fin  Deja pedido el trabajo del cuadro siguiente
+C 0x409B nada de interrupciones hasta tener el gancho puesto
+L 0x409B init  Engancha la interrupcion, limpia la RAM y arranca el cartucho
+C 0x409C H.KEYI (0xFD9A) es el gancho de la BIOS para la interrupcion
+C 0x409F un 0xC3 es un jp, y detras va la direccion
+C 0x40A1 el manejador es 0x4010
+C 0x40B0 el primer byte a cero, y el ldir lo arrastra
+C 0x40B3 y la pila se queda justo encima de lo borrado
+C 0x40B4 0xE210 arranca con 0xB8
+C 0x40BC apaga los tres canales de tono del PSG
+C 0x40C2 registros 8, 9 y 10: los volumenes
+L 0x40C2 init_apaga_psg  Los tres volumenes del PSG a cero
+C 0x40CE el registro 15 del PSG es el que manda al puerto de los mandos
+C 0x40D5 apaga el piloto de CAPS, por si venia encendido
+C 0x40D8 modo 1 de interrupcion, el del MSX
+C 0x40ED 0xE003 a cero: todavia no hay partida
+L 0x40ED init_pantalla  Deja la pantalla en SCREEN 2 y sin sprites
+C 0x40F1 pone la pantalla en SCREEN 2
+C 0x40F4 esconde los 32 sprites
+C 0x40F8 limpia 256 bytes de 0xE020
+C 0x4107 borra la tabla de nombres a base de escribir 0 tres veces 256
+L 0x410D init_borra_nombres  Tres vueltas de 256 tiles a cero
+C 0x4115 lee el PSG para dejarlo en un estado conocido
+C 0x411D los ocho registros del VDP, de la tabla de 0x45C9
+C 0x4124 WRTVDP quiere el valor en B y el numero de registro en C
+L 0x4124 init_registros_vdp  Los ocho registros, de la tabla de 0x45C9
+C 0x412D 0xE01E libre otra vez: ya se puede usar el VDP
+C 0x4133 manda la orden 1 a la interrupcion y espera a que la haga
+C 0x4137 el guion de la portada: patrones y colores del rotulo
+C 0x413D y aqui el truco: copia 4095 bytes de VRAM a VRAM, solapados
+C 0x4140 los colores del primer tercio se replican en los otros dos
+C 0x4146 y lo mismo con los patrones, que estan en 0x2000
+C 0x414F orden 13 a la interrupcion: la musica del titulo
+C 0x4155 0xE006 dice si venimos de una partida o del arranque
+C 0x4161 0xE000 es el contador de cuadros
+L 0x4161 espera_del_titulo  Deja el rotulo puesto y va borrando la pantalla por filas
+C 0x4165 solo actua uno de cada cuatro cuadros
+C 0x4169 y adelanta el contador dos, para no repetir
+C 0x416B 0xE260 es la fila de la tabla de nombres que toca borrar
+C 0x4179 apaga los canales 3, 11 y 12 del PSG
+C 0x418E borra la fila entera
+C 0x4192 y sube una fila: 0x20 bytes menos
+C 0x4199 si se pasa por abajo, se acabo
+L 0x419D titulo_mira_el_reloj  Si el reloj se agota, entra la demostracion
+L 0x41A3 titulo_mira_el_mando  Y si se toca algo, se pasa al menu
+C 0x41AA pinta las cuatro listas de tiles del titulo
+L 0x41AA menu_de_jugadores  El PLAY SELECT: uno, dos o dobles
+C 0x41B0 0xE008 lleva el cursor de este menu
+C 0x41B8 ocho unidades de reloj para decidir
+C 0x41BD mientras haya reloj, atiende al mando
+L 0x41BD menu_jugadores_bucle  Espera mientras el reloj y el mando lo permitan
+C 0x41C6 0xE002 se queda a 1 si el jugador ha elegido de verdad
+C 0x41CF si el reloj se agota sin tocar nada, entra la demostracion
+C 0x41D8 0xE00A guarda cuantos jugadores hay
+L 0x41D8 menu_jugadores_opcion  Coge la opcion en la que quedo el cursor
+L 0x41DF menu_jugadores_guarda  La deja en 0xE00E y resalta su rotulo
+C 0x41E3 y segun eso resalta 1PLAYER, 2PLAYERS o DOUBLES
+C 0x41F2 deja la eleccion parpadeando hasta que se confirme
+L 0x41F2 menu_jugadores_confirma  Parpadea hasta que el jugador acepta
+C 0x41F6 si nadie eligio jugadores, este menu se salta
+L 0x41F6 menu_de_partido  El GAME SELECT: a cuantos juegos se juega
+C 0x41FC pinta el rotulo GAME SELECT
+C 0x4202 y debajo, otra vez las tres opciones
+C 0x4208 0xE010 lleva el cursor de este otro menu
+L 0x420F menu_partido_bucle  Lo mismo para el numero de juegos
+C 0x421A 0xE012 es el numero de juegos elegido
+C 0x421E y se copia a 0xE0DA, que es de donde lo lee la interrupcion
+C 0x4222 resalta la opcion elegida
+L 0x4231 menu_partido_confirma  Parpadea el GAME SELECT elegido
+C 0x4234 borra la tabla de nombres
+L 0x4234 monta_la_pista  Deja la pantalla del partido lista y arranca el juego
+C 0x4238 la musica de empezar
+C 0x423E el primer byte de 0x49B5 dice cuantos guiones seguidos hay
+L 0x4243 pista_bucle_guiones  Ejecuta los guiones de la pista, uno a uno
+C 0x4245 y cada uno se ejecuta con las interrupciones cortadas
+C 0x424C otra vez la replica solapada, ahora para la pista
+C 0x4263 y encima, la tabla de nombres de la pista
+C 0x4269 coloca a los jugadores donde toca
+C 0x426C 0xE03A arranca en 0xD84F
+C 0x4272 los atributos de los sprites de la derecha
+C 0x4278 OJO: pide 22 bytes y en 0x7890 solo hay 16 de datos
+C 0x427D carga los patrones de esas figuras
+L 0x4283 pista_espera_sonido  No arranca hasta que la musica calla
+C 0x4284 espera a que 0xE213 diga que ya esta todo puesto
+C 0x428B 0xE003 a uno: ya hay partida
+C 0x4291 el mando 1 se selecciona con 0x8F y el 2 con 0xCF
+L 0x4291 lee_joystick  Devuelve los ocho sentidos y el disparo del mando que se pida
+C 0x4297 el registro 15 del PSG elige que mando se lee
+L 0x4297 lee_joystick_puerto  Entra con el puerto ya elegido en E
+C 0x429C y el 14 devuelve lo que tiene
+C 0x42A1 el PSG da los bits al reves, asi que se invierten
+C 0x42A3 las filas 2, 5, 3 y 6 de la matriz son donde caen las teclas
+L 0x42A3 lee_teclado_como_mando  Las flechas y el espacio, en el formato del joystick
+C 0x42AA SNSMAT devuelve una fila entera de ocho teclas
+C 0x42AD la matriz tambien da los bits al reves
+L 0x42C5 teclado_recoloca  Rota los bits para que salgan como los del mando
+C 0x42C6 recoloca los bits para que salgan como los del mando
+C 0x42CB y arregla los dos que no encajan del todo
+L 0x42D3 teclado_bit_3  Copia el bit 3 al 1
+L 0x42D9 teclado_ultima_fila  La cuarta fila, la del disparo
+L 0x42E5 teclado_devuelve  La mascara ya montada
+L 0x42E7 lee_una_fila  Lee la fila E, la traduce, y le suma el disparo de la fila D
+C 0x42EC traduce los cuatro bits de direccion
+C 0x42F5 el disparo viene de otra fila distinta
+C 0x42FA C acumula el bit del disparo
+L 0x42FA traduce_direccion  Los cuatro bits de las flechas, a un sentido de ocho
+C 0x42FC el primer bit que sale es el de disparo
+C 0x4301 y los cuatro siguientes son las flechas
+L 0x4301 traduce_direccion_nibble  Baja los cuatro bits de las flechas
+C 0x4306 la tabla de 0x430F tiene una entrada por combinacion
+C 0x430D y se le devuelve el disparo pegado
+C 0x431F dos vueltas, una por jugador
+L 0x431F lee_los_mandos  Deja en 0xE105 y 0xE135 lo que hacen los dos jugadores
+C 0x4321 0xE105 es el mando del primero
+L 0x4324 lee_los_mandos_bucle  Una vuelta por jugador
+C 0x4327 se queda con los seis bits que importan
+C 0x432A 0xE135 es el del segundo
+C 0x4330 y el teclado tambien vale como mando del primero
+C 0x4337 se mezcla con lo que dijo el joystick
+C 0x433E el segundo jugador usa las otras teclas
+C 0x4349 y ahora, guardar tambien lo que habia antes
+C 0x434E para saber si una direccion es nueva o venia de antes
+L 0x434E lee_los_mandos_flanco  Compara con lo del cuadro anterior
+L 0x4357 lee_los_mandos_guarda  Deja lo de ahora y lo de antes
+L 0x435E lee_para_el_menu  Lo mismo, pero para moverse por las opciones
+C 0x435F el mando manda
+C 0x4364 0xE005 es lo que ve el menu
+C 0x4367 si el mando no dice nada, se prueba el teclado
+C 0x4369 las filas 7 y 8, que son las de las flechas
+C 0x4373 si no se toca nada, no hay nada que hacer
+L 0x4373 mueve_el_cursor  Sube o baja la opcion elegida, y la resalta
+C 0x437B el bit 0 marca que ya se movio con esta pulsacion
+L 0x437B cursor_ya_movido  El bit 0 dice que ya se movio con esta pulsacion
+C 0x4381 los bits 4 y 5 son disparo: eso es elegir, no mover
+C 0x4389 los bits 0 y 1 son arriba y abajo
+C 0x438B deja la marca de que ya se ha movido
+C 0x4390 la opcion baja de una en una
+C 0x4394 y el cursor sube 0x40 en la tabla de nombres
+C 0x4398 si se sale por arriba, vuelve a la tercera
+C 0x439C la opcion nueva
+L 0x439C cursor_sube  Una opcion menos, y el cursor 0x40 mas arriba
+C 0x439F dos bytes atras esta la fila del cursor
+C 0x43A4 y por el otro lado, igual
+L 0x43A4 cursor_baja  Una opcion mas
+C 0x43A7 hay tres opciones, de 1 a 3
+C 0x43B1 la opcion nueva, ya dada la vuelta
+L 0x43B1 cursor_guarda  Deja la opcion y baja el cursor
+C 0x43B4 y el cursor baja lo que toque
+L 0x43B7 pinta_el_cursor  Deja la flecha en la fila que toca
+C 0x43B9 DE sale de la variable que se le pasa
+C 0x43BC la flecha son parejas de tiles, hasta el 0xFF
+L 0x43BF pinta_el_cursor_bucle  Parejas de tiles hasta el 0xFF
+C 0x43C6 dos tiles por fila
+C 0x43CA y la siguiente fila, 0x40 mas abajo
+L 0x43DB pinta_cuatro_listas  Borra la pantalla y pinta cuatro listas seguidas
+C 0x43DC primero deja la tabla de nombres a cero
+C 0x43E0 las listas del titulo son cuatro, una detras de otra
+L 0x43E2 cuatro_listas_bucle  Las cuatro listas, una detras de otra
+L 0x43EA pinta_lista_de_tiles  Vuelca una lista de tiles en la tabla de nombres
+C 0x43EB el puerto de datos del VDP, guardado en el juego alterno
+C 0x43F1 cada entrada empieza por su direccion de VRAM
+L 0x43F4 lista_siguiente_byte  El byte que toca de la entrada
+C 0x43F5 un 0xFE es la orden de repetir
+L 0x43F5 sigue_la_lista  Entra en el bucle de la lista de tiles sin volver a colocar el puntero
+L 0x43FA lista_repite  El 0xFE: n veces el mismo byte
+C 0x43FB cuantas veces
+C 0x43FD y que byte
+C 0x4407 un 0xFF cierra la entrada
+L 0x4407 lista_fin_entrada  El 0xFF cierra la entrada
+C 0x440C y si no era ninguno de los dos, el byte va tal cual
+C 0x4411 dos 0xFF seguidos cierran la lista entera
+L 0x4411 lista_fin_lista  Y otro 0xFF seguido cierra la lista
+L 0x441A borra_la_pantalla  Deja los 768 tiles de la tabla de nombres a cero
+C 0x4421 tres vueltas
+C 0x4424 con B a cero, el djnz da 256: 3 x 256 = 768
+L 0x4424 borra_pantalla_bucle  Tres vueltas de 256
+C 0x442D 4095 bytes, uno menos que un bloque entero
+L 0x442D replica_vram  Copia de VRAM a VRAM byte a byte, y de paso replica los tercios
+C 0x4431 se guardan los dos puertos del VDP en el juego alterno
+C 0x4434 el de escritura
+C 0x4438 y el de lectura
+C 0x443A coloca el puntero de lectura
+L 0x443A replica_vram_bucle  Un byte: leer de un sitio y escribir en el otro
+C 0x4440 y saca el byte
+C 0x4443 ahora le toca al otro puntero
+C 0x4445 coloca el de escritura
+C 0x444C y lo suelta
+C 0x444F vuelve a cambiar, que el bucle sigue
+C 0x4453 el destino va 0x800 por delante del origen, asi que a mitad
+C 0x4455 de camino esta leyendo lo que el mismo acaba de escribir
+L 0x4456 manda_orden  Deja una orden en 0xE001 y no vuelve hasta que la interrupcion la hace
+C 0x4459 0xE001 es el buzon
+C 0x445A y aqui se espera a que lo vacien
+L 0x445A manda_orden_espera  Da vueltas hasta que la interrupcion vacia el buzon
+C 0x445F el primer byte dice cuantos bloques hay
+L 0x445F ejecuta_guion  El interprete de guiones: monta una pantalla entera
+L 0x4461 guion_bloque  Un bloque del guion, con su comando
+C 0x4462 y cada bloque empieza por su comando
+C 0x4465 el 0 son bytes crudos
+C 0x4468 el 1, patrones por indice
+C 0x446C el 3, pares de relleno
+C 0x446E y cualquier otro, un patron repetido
+L 0x4471 guion_siguiente_bloque  Descuenta y sigue
+C 0x4472 hasta agotar los bloques
+C 0x4475 cuantos sub-bloques
+L 0x4475 guion_bytes_crudos  Comando 0: bytes al VDP, con repeticion
+L 0x4477 guion_sub_bloque  Un sub-bloque: direccion, longitud y datos
+C 0x4478 cada uno con su direccion de VRAM
+C 0x447C y su longitud; un 0 aqui significa 256
+L 0x447E guion_byte  El byte que toca, o la orden de repetir
+C 0x447F un 0x11 es la orden de repetir
+C 0x4485 el puerto de escritura, del juego alterno
+C 0x448E descuenta del total del sub-bloque
+L 0x4491 guion_fin_sub_bloque  Descuenta el sub-bloque y sigue
+C 0x4492 y al siguiente
+L 0x4496 guion_repite_byte  El 0x11 del comando 0: N veces el mismo byte
+C 0x4497 cuantas veces
+C 0x4499 y que byte
+L 0x449B guion_repite_bucle  Suelta el mismo byte, sin pasarse del total
+C 0x44A5 el total del sub-bloque manda sobre la cuenta de repeticiones
+C 0x44A8 y si no, se repite lo que diga
+C 0x44AC cuantos grupos
+L 0x44AC guion_patrones  Comando 1: patrones pedidos por su numero
+L 0x44AD guion_patrones_grupo  Un grupo: su direccion y sus indices
+C 0x44AF la direccion de VRAM del grupo
+C 0x44B3 y aqui el numero de patron
+L 0x44B3 guion_patrones_indice  El numero de patron que toca
+C 0x44B5 la tabla vive en 0x489D
+C 0x44BC ocho bytes por patron, asi que se avanza de ocho en ocho
+L 0x44BC guion_patrones_desplaza  Ocho bytes por patron, tantas veces como el indice
+L 0x44C3 guion_patrones_sigue  Otra vuelta de ocho
+C 0x44C5 y se sueltan los ocho
+L 0x44C5 guion_patrones_suelta  Los ocho bytes del patron
+C 0x44CB hasta que aparezca un 0xFF
+L 0x44D5 guion_patrones_fin  Salta el 0xFF final y vuelve
+C 0x44D7 cuantos pares
+L 0x44D7 guion_relleno  Comando 3: una direccion y pares de cuenta y valor
+C 0x44D9 y una sola direccion para todos
+L 0x44DC guion_relleno_par  Un par de cuenta y valor
+C 0x44DE la cuenta
+C 0x44E0 y el valor
+L 0x44EA guion_patron_repetido  Cualquier otro comando: un patron, muchas veces
+C 0x44EE cuantas veces
+C 0x44F0 y de donde sale el patron
+L 0x44F6 guion_repetido_vuelta  El mismo patron, una vez mas
+C 0x44F8 ocho bytes cada vez
+C 0x44FD sin avanzar: es siempre el mismo
+L 0x4505 pon_destino  Lee una direccion de VRAM de dos bytes y deja el VDP escribiendo ahi
+L 0x450B escribe_tira  Suelta B tiles consecutivos y baja una fila
+C 0x450C coloca el puntero
+L 0x4510 escribe_tira_bucle  Tiles consecutivos, uno mas cada vez
+C 0x4517 cada tile, uno mas que el anterior
+C 0x451E y al acabar, 32 bytes mas abajo: la fila siguiente
+L 0x4524 borra_ram  Deja BC bytes a cero desde HL
+C 0x4527 el primero a mano, y el ldir arrastra
+L 0x452C esconde_sprites  Manda los 32 sprites fuera de la pantalla
+L 0x4535 espera_confirmacion  Deja el rotulo parpadeando hasta que el jugador confirme
+C 0x4536 0xE000 lleva la cuenta de cuadros
+L 0x4539 confirmacion_bucle  Espera mirando el contador y el mando
+C 0x453D el bit 3 del contador es el que hace el parpadeo
+C 0x4547 26 tiles de ancho
+L 0x4551 confirmacion_atiende  Sigue leyendo mandos mientras parpadea
+C 0x4552 mientras tanto, sigue leyendo los mandos
+C 0x4558 el bit 6 de 0xE000 dice que ya se ha confirmado
+L 0x455E suma_a_hl  HL += A, que es como se indexa todo en este cartucho
+L 0x4563 pon_escritura_con_reintento  SETWRT, y si la interrupcion se cuela, otra vez
+C 0x4564 0xE01D lo pone la interrupcion cuando toca el VDP
+C 0x4568 0xE01E avisa de que estamos a medias
+C 0x456C SETWRT de la BIOS quiere la direccion en HL
+C 0x4571 si la interrupcion movio el puntero, se repite
+L 0x457B pon_lectura  SETRD, con el mismo reintento
+C 0x4580 SETRD de la BIOS
+L 0x458C pon_escritura  SETWRT, con el mismo reintento
+C 0x4591 SETWRT de la BIOS
+L 0x459D escribe_bloque_en  Coloca el puntero y suelta B bytes desde HL
+L 0x45A0 escribe_bloque  Suelta B bytes desde HL, donde este el puntero
+C 0x45A1 el puerto de datos del VDP
+C 0x45A6 y adentro
+L 0x45AD escribe_bloque_simple  Como el anterior, con la version corta de SETWRT
+L 0x45B2 rellena_en  Coloca el puntero y repite el byte C, B veces
+L 0x45B6 rellena  Repite el byte A, B veces, donde este el puntero
+C 0x45B8 el puerto de datos del VDP, que hay que leer de la BIOS
+C 0x45BD y el mismo byte, tantas veces como diga B
+L 0x45C3 rellena_desde  Coloca el puntero y repite el byte C, B veces
+C 0x51FE 0xE0D8 dice si hay pelota en juego
+L 0x51FE mueve_la_pelota  Un paso del vuelo: avanza, rebota y decide donde cae
+C 0x5203 0xE045 corta el vuelo mientras haya un aviso en pantalla
+C 0x5208 0xE0D9 reparte el trabajo entre cuadros
+C 0x520C si toca la mitad de abajo, solo se redibuja
+C 0x520F 0xE0DB pide recalcular la trayectoria desde cero
+L 0x520F recalcula_la_trayectoria  Vuelve a montar la parabola desde los parametros del golpe
+C 0x5217 y se apaga en cuanto se atiende
+C 0x521E 0xE0D7 lleva el sentido del avance y se invierte en cada golpe
+C 0x5223 saca de la tabla los parametros de este golpe
+L 0x5226 trayectoria_desde_el_bote  Rehace la parabola tras un bote
+C 0x5229 0xE0AB es la fuerza con la que sale
+C 0x522F y 0xE0AD la componente que le toca a un eje
+C 0x5232 multiplica una por otra
+C 0x523E y lo mismo con el otro eje
+C 0x5247 0xE0B5 acumula el recorrido, y empieza a cero
+C 0x524D 0xE0D2 es el acumulador de la multiplicacion
+C 0x5255 aqui se hace la cuenta
+C 0x525E el resultado del primer eje pasa a ser el multiplicando
+C 0x5268 y otra vuelta
+C 0x5274 0xE0BB es la altura de la sombra, la que se queda en el suelo
+C 0x5278 0xE0B7 es la de la pelota; su resta ES la altura del bote
+C 0x5287 diez, que es la gravedad de este cartucho
+C 0x5298 divide para repartir el avance entre los cuadros
+C 0x529B segun el sentido, el avance suma o resta
+C 0x52A4 0xE0DD queda con la posicion nueva
+L 0x52A4 avance_con_signo  Suma o resta el avance segun el sentido
+C 0x52B4 0x54 es la altura de la red
+L 0x52BA avance_del_otro_eje  Y lo mismo por el otro eje
+C 0x52C7 el sonido de fin de punto
+L 0x52C7 la_pelota_se_para  Se acabo el punto: suena, se apunta y se recoloca
+C 0x52CC 0xE0A6 marca que la pelota ya no vuela
+C 0x52D4 sube el contador de botes
+C 0x52DA 0xE062 evita que se cuente el punto dos veces
+C 0x52E8 0xE042 dice si el punto lo gano el de arriba o el de abajo
+L 0x52F4 rozamiento  Elige cuanto frena la pelota segun donde este
+C 0x52F7 0x14 es el rozamiento normal
+C 0x52F9 0xE0C0 sube el rozamiento cuando la pelota va por el suelo
+C 0x5305 y en la hierba frena el doble
+C 0x530D 0xE04F es el saque
+C 0x5313 con lo que casi no frena
+C 0x531C y el maximo frenazo
+L 0x531C rozamiento_maximo  El frenazo mas fuerte
+C 0x531E resta el rozamiento a lo que quedaba de recorrido
+L 0x531E resta_el_rozamiento  Se lo quita a lo que quedaba de recorrido
+C 0x5321 si se pasa de cero, la pelota se para del todo
+C 0x5327 0xB3 es el tope por abajo de la pista
+L 0x5330 vuelve_a_la_trayectoria  Con lo que queda, otra parabola
+C 0x5333 0xE0D8 a cero: fuera de juego
+L 0x5333 pelota_fuera_de_juego  0xE0D8 a cero y punto cerrado
+C 0x533C y 0xE041 avisa de que hay que repartir el punto
+C 0x5341 si ya se paro, va por el otro lado
+L 0x5341 sigue_el_vuelo  Un cuadro mas de la parabola
+C 0x5347 0xE0B2 lleva la direccion del golpe
+L 0x5347 avanza_un_paso  Suma el paso del cuadro a la posicion y comprueba la red
+C 0x534A 0xE0A4 es el angulo, que va girando
+C 0x5350 intercambia los dos bytes: el alto pasa a bajo
+C 0x5359 el angulo nuevo se guarda para el cuadro siguiente
+C 0x5363 0xE0D7 vuelve a decidir el signo
+L 0x536C suma_el_paso  El paso del cuadro a la pelota y a su sombra
+C 0x536D suma el paso a la pelota
+C 0x5373 y el mismo paso a su sombra
+C 0x5378 0xE0A0 es el bloque de la velocidad que va cayendo
+C 0x537F la velocidad baja en cada cuadro
+C 0x5389 y cuando se agota, se recarga del siguiente escalon
+L 0x5389 recarga_la_velocidad  Cuando se agota, del escalon siguiente
+C 0x5391 con el resto de la division anterior
+C 0x5397 hasta que no quede acarreo
+C 0x539A 0xE0B8 es la coordenada del otro eje
+L 0x539A comprueba_los_lados  Si se sale por un lado o por el otro, punto
+C 0x539F si se sale por un lado o por el otro, punto
+C 0x53AB 0xE0B5 acumula la caida: catorce por cuadro
+C 0x53B7 0xE0B3 es la altura de salida
+C 0x53BA y otra vez el intercambio de bytes
+C 0x53C3 0xE0A7 marca si la resta salio negativa
+C 0x53C9 la altura de ahora menos lo que ha caido
+C 0x53D1 si salio al reves, se le da la vuelta y se apunta
+L 0x53D7 monta_la_altura  Deja la altura para la cuenta siguiente
+C 0x53D8 0xE0D0 recibe el resultado para la siguiente cuenta
+C 0x53E5 0xE0BF guarda el alto de la parabola
+C 0x53F1 y aqui se recupera el signo
+L 0x53F7 comprueba_la_sombra  Mira si la pelota alcanza al suelo
+C 0x53F8 0xD0 significa que la pelota no esta en la pista
+C 0x5401 compara la pelota con su sombra
+C 0x540C 0xE0A6 a uno: la pelota ha tocado el suelo
+C 0x5412 y la sombra se pone donde la pelota
+L 0x5412 pega_la_sombra  La sombra se pone donde la pelota
+C 0x5416 B contara el escalon de tamano
+L 0x5416 dibuja_la_pelota  La pinta del tamano que le toca segun lo alta que vaya
+C 0x5418 si no hay sombra, no hay pelota que pintar
+C 0x541F la altura es la pelota menos su sombra
+C 0x5427 cuanto mas alta, mas pequena se ve
+C 0x5432 0x38 es el fondo de la pista
+C 0x5438 0xE042 dice de quien es el punto
+L 0x5438 tamano_por_el_punto  Dos escalones mas cuando el punto ya esta decidido
+C 0x543F y en ese caso se salta dos escalones
+C 0x5445 sin pasar del cuarto
+C 0x5447 la tabla de 0x5528 tiene un par de punteros por escalon
+L 0x5447 busca_el_tamano  Coge el par de punteros del escalon
+C 0x544B cuatro bytes por entrada
+C 0x546A 0xD0 otra vez: fuera de la pista, nada que colocar
+L 0x546D coloca_la_pelota  Deja los atributos de los dos sprites de la pelota y su sombra
+C 0x5470 los atributos del sprite 31, el ultimo
+C 0x5476 y los del sprite 0, el primero
+C 0x5479 y, x, patron y color
+L 0x5479 pon_atributos  Deja los cuatro bytes de un sprite en la VRAM
+C 0x547E 0xE0A3 es el resto que va quedando
+L 0x547E divide_por_restas  Divide contando cuantas veces cabe, que es lo que hay sin divisor
+C 0x5482 y 0xE0A1 el divisor
+C 0x5487 mientras quepa, una vez mas
+L 0x5487 divide_vuelta  Una resta mas mientras quepa
+C 0x5489 y en cuanto no cabe, se acabo
+C 0x548E va sumando el paso de cada vuelta
+C 0x5492 la tabla vive en 0x5516
+L 0x5492 parametros_del_golpe  Saca de la tabla la fuerza y el efecto de este golpe
+C 0x5495 0xE0D6 es la clase de golpe
+C 0x5498 dos bytes por entrada
+C 0x549D 0xE0A0 recibe los tres valores
+L 0x54A8 pon_28_y_multiplica  Deja un 0x28 y entra en la multiplicacion corta
+L 0x54AA multiplica_8  Multiplica a base de desplazar y restar, ocho vueltas
+C 0x54AB ocho bits, ocho vueltas
+C 0x54AD 0xE0D2 es el acumulador
+L 0x54AD multiplica_8_vuelta  Un bit del multiplicador
+C 0x54B1 tres bytes de ancho
+C 0x54B3 desplaza el acumulador entero un bit
+L 0x54B3 multiplica_8_desplaza  Desplaza los tres bytes del acumulador
+C 0x54B6 byte a byte, con el acarreo pasando de uno a otro
+C 0x54BA 0xE0D3 es el divisor de esta vuelta
+C 0x54BE si cabe, se resta
+C 0x54C3 y se apunta el bit del cociente
+C 0x54C5 hasta agotar los ocho
+L 0x54C5 multiplica_8_sigue  Hasta agotar los ocho
+L 0x54CA multiplica_16  Lo mismo, pero con dieciseis vueltas y sumando
+C 0x54CB dieciseis bits
+L 0x54CD multiplica_16_vuelta  Un bit de los dieciseis
+C 0x54D1 desplaza los tres bytes del acumulador
+C 0x54D9 y solo suma cuando sale un uno
+C 0x54DB el sumando, empezando por el byte bajo
+C 0x54E4 y los acarreos hacia arriba
+C 0x54EC hasta las dieciseis
+L 0x54EC multiplica_16_sigue  Hasta los dieciseis
+L 0x54F0 multiplica_y_devuelve  Multiplica y deja el resultado en HL
+L 0x54FA multiplica_y_devuelve_alto  Igual, pero devuelve la parte alta
+L 0x5500 prepara_multiplicacion  Coloca el multiplicando y pone el acumulador a cero
+C 0x5503 0xE0D2 empieza siempre limpio
+C 0x555D las fichas viven todas en la pagina 0xE1
+L 0x555D turno_de_los_jugadores  Le da un cuadro a cada jugador que este en la pista
+C 0x555F con dos jugadores no hay pareja que mover
+C 0x5564 el contador de cuadros reparte el trabajo
+C 0x5567 0xE160 es el tercero
+C 0x5569 uno de cada cuatro cuadros
+C 0x556F y el cuarto solo existe en dobles
+C 0x5575 0xE190
+C 0x557A el segundo va en otro cuadro distinto
+L 0x557A turno_del_segundo  Al segundo le toca en otro cuadro
+C 0x5582 0xE100, el primero
+C 0x5587 0xE00E dice cuantos jugadores hay
+C 0x558A con uno solo, aqui se acaba
+C 0x558C 0xE130, el segundo
+L 0x558F mueve_un_jugador  Un cuadro de un jugador: decide, anda y golpea
+C 0x5592 IX es la ficha, y asi se queda hasta el final
+C 0x5594 si le toca a este, va por el camino largo
+C 0x5596 pensar, andar y pegarle a la pelota
+C 0x559C y dibujarlo
+C 0x55A2 los dos bits de arriba son hacia donde mira
+L 0x55A2 jugador_solo_mueve  Se mueve sin recargarle la postura
+C 0x55A6 mueve sin redibujar
+C 0x55AB conserva los bits de estado y le pone la cara nueva
+C 0x55B7 y coloca sus cinco sprites
+C 0x55BD andar
+L 0x55BD piensa_y_mueve  Las cuatro cosas que hace un jugador en un cuadro
+C 0x55C0 cambiar de cuadro de animacion
+C 0x55C3 elegir el dibujo
+C 0x55C6 y pegarle si toca
+L 0x55C9 anda  Lee el mando -o la maquina- y adelanta al jugador
+C 0x55CC el bit 0 marca al jugador que esta parado
+C 0x55D0 con dos jugadores, el segundo lo lleva la maquina
+C 0x55D6 se le quitan los bits de direccion
+C 0x55D9 y aqui se decide quien manda sobre este
+L 0x55D9 quien_lo_lleva  Decide si el mando o la maquina
+C 0x55DE 0xE0A8 congela a todos mientras dura una jugada
+C 0x55E3 el byte 7 de la ficha trae lo que se ha pedido
+L 0x55E3 direccion_pedida  Los cuatro bits de abajo del byte 7
+C 0x55E6 los cuatro bits de abajo son la direccion
+C 0x55E8 si no hay direccion, no anda
+C 0x55E9 y 0x0F es la combinacion imposible
+C 0x55EF 0xE060 congela la pista durante un aviso
+L 0x55FB calcula_el_paso  Saca el paso de la direccion pedida
+C 0x55FD calcula el paso
+C 0x5601 y le limpia los bits de cara
+L 0x560C salta_los_bits  Se queda con los dos de la cara
+L 0x560F solo_direccion  Se queda con los dos bits que dicen izquierda o derecha
+L 0x5613 paso_lateral  Mueve al jugador un pixel a un lado y le pone la cara
+C 0x5614 sin direccion no hay paso
+C 0x5615 a la derecha, uno mas
+C 0x5617 y mirando a la derecha
+C 0x5619 el otro bit es el otro lado
+C 0x561C mirando a la izquierda
+C 0x561E y un pixel menos
+C 0x5620 conserva el estado y le pone la cara
+L 0x5620 pon_la_cara  Conserva el estado y le pone hacia donde mira
+C 0x562A la posicion nueva
+C 0x562E el byte 6 de la ficha trae los topes por donde no puede pasar
+C 0x5638 si es humano, se le deja mas sitio
+C 0x5643 la mitad de la pista decide el limite
+C 0x564D 0x50 es la altura de la red
+L 0x5655 limite_por_la_red  El tope cambia segun de que lado de la red este
+C 0x565A 0x68 y 0x79 son dos columnas donde no se puede estar
+C 0x5666 y estos otros dos topes van segun de que lado este
+L 0x5670 compara_los_topes  Contra los dos que le tocan
+L 0x5675 topes_iguales  Si coincide con alguno, no se mueve
+C 0x5677 si se sale por un lado, no se mueve
+L 0x5677 comprueba_los_topes  Por un lado y por el otro
+C 0x567A ni por el otro
+C 0x567D en dobles hay que mirar tambien a la pareja
+C 0x5688 el companero puede estar delante o detras
+C 0x5690 se guarda todo, que hacen falta los tres pares
+L 0x5690 mira_al_companero  Saca la posicion del otro de su ficha
+C 0x5694 saca su posicion de la ficha del otro
+C 0x5696 la ficha de la pareja empieza en direccion par
+C 0x5698 su fila y su columna
+L 0x56A4 companero_delante  El companero va delante
+C 0x56A7 dieciseis de margen por cada lado: lo que ocupa una figura
+L 0x56A7 margen_de_la_figura  Dieciseis por lado, que es lo que ocupa
+C 0x56AF comprueba si chocan
+C 0x56B7 y si chocan, no se mueve
+C 0x56B8 el bit 2 marca que este cuadro se ha movido
+L 0x56B8 apunta_el_paso  Guarda la posicion nueva y arrastra la pelota
+C 0x56BC guarda la posicion nueva
+C 0x56C6 0xE0B8 es la pelota, que se arrastra con el jugador que la lleva
+C 0x56CC y 0xE0BC su sombra
+L 0x56D3 pasa_de_cuadro  Alterna la pierna cada pocos cuadros, para que ande
+C 0x56D6 el jugador parado no anima
+C 0x56DA si esta mirando a un lado, siempre anima
+C 0x56DE y si se movio en este cuadro, tambien
+C 0x56E2 si no, uno de cada ocho cuadros
+L 0x56E9 anima_si_se_movio  Solo cambia de pierna si hubo paso
+L 0x56EC pierna_siguiente  El bit 0 del byte 4 alterna
+C 0x56F0 y el bit 0 del byte 4 va cambiando: una pierna y la otra
+L 0x56F7 pierna_anterior  Y vuelve
+L 0x56FA elige_el_dibujo  Compone el numero de postura con lo que el jugador esta haciendo
+C 0x56FD el parado no cambia de dibujo
+C 0x5701 los dos bits de la cara
+C 0x5708 el byte 4 es el numero de postura
+C 0x570A se conservan los tres bits de arriba
+C 0x570E y se le meten los que dicen que esta andando
+C 0x5716 mirando a un lado
+C 0x5718 y si son los dos bits, mirando de frente
+L 0x571E junta_la_postura  El bit de la pierna con los de la cara
+C 0x571F el bit 0 es la pierna
+C 0x5725 y a la ficha
+C 0x5727 0xE060 congela durante un aviso
+L 0x5727 golpea  Prepara el golpe cuando el jugador aprieta el boton
+C 0x572D 0xE0A8 dice que hay una jugada en marcha
+L 0x5732 golpe_en_marcha  El que ya esta golpeando va por otro lado
+C 0x5735 el parado esta en medio de un golpe
+C 0x5739 los cuatro bits de arriba del byte 7 son el disparo
+C 0x5740 sin disparo, se le quita la marca
+C 0x5743 y si ya estaba golpeando, no se repite
+L 0x5743 empieza_el_golpe  Deja el estado en 7 y elige la fuerza
+C 0x5746 el bit 7 del byte 12 se apaga al empezar el golpe
+C 0x574D deja el estado en 7: golpeando
+C 0x5753 el byte 3 es la columna del jugador
+C 0x5754 0xE0B8 es donde esta la pelota
+C 0x5757 0x50 y 0xA0 parten la pista en tres
+C 0x5762 golpe corto: dos cuadros y catorce de fuerza
+L 0x5762 golpe_corto  Dos cuadros y catorce de fuerza
+C 0x5769 golpe largo: ocho cuadros y veinte de fuerza
+L 0x5769 golpe_largo  Ocho cuadros y veinte
+C 0x576E y el bit de la direccion del golpe
+L 0x576E guarda_la_fuerza  El bit de direccion con el estado
+C 0x577A el bit 3 marca al que saca
+C 0x577F otra vez, humano o maquina
+L 0x577F golpe_de_la_maquina  A la maquina se le da otro angulo
+C 0x5786 la maquina tarda ocho cuadros en soltar
+C 0x5789 y le sale con mas o menos angulo
+C 0x578E segun de que lado de la red este
+L 0x5794 cierra_el_golpe  Deja el angulo en su sitio
+C 0x5795 el bit 2: ya ha golpeado
+C 0x5798 y el angulo se mete en el byte que toca
+L 0x579E cuenta_atras_del_golpe  Va gastando los cuadros que dura el golpe
+C 0x579F un cuadro menos
+C 0x57A2 los cuatro ultimos son los del impacto
+C 0x57A6 y el dibujo avanza con ellos
+C 0x57AA apaga el bit 7 del byte 12
+L 0x57AA acaba_el_golpe  Devuelve al jugador a su postura de espera
+C 0x57B0 le quita los bits del golpe
+C 0x57B4 diez cuadros de descanso
+C 0x57BA y le deja la postura limpia
+C 0x57BE la primera ficha va a 0xE100
+L 0x57BE reparte_las_fichas  Copia las cuatro fichas de salida a la RAM
+C 0x57C1 y las cuatro salen de la tabla de 0x57EB
+C 0x57C4 cuatro jugadores
+L 0x57C6 fichas_bucle  Una ficha de 41 bytes por vuelta
+C 0x57C7 41 bytes cada uno
+C 0x57CC la siguiente ficha empieza en la decena redonda de despues
+C 0x57D5 si no son dobles, sobran dos jugadores
+C 0x57DA asi que el tercero se copia encima del segundo
+C 0x57E8 y al segundo se le pone el estado 4
+L 0x57EA fichas_fin  Con dobles no sobra ninguna
+L 0x588F lo_lleva_la_maquina  El bit 0 del byte 12 de la ficha separa al humano del rival
+L 0x5894 hay_dos_jugadores  Compara 0xE00E con 2
+L 0x589A hay_dobles  Compara 0xE00E con 3
+L 0x58A0 mueve_y_dibuja  Coloca la figura y le pone sus cinco sprites
+L 0x58A9 carga_la_postura  Descomprime en la VRAM los cinco sprites de la postura
+C 0x58AA IX es la ficha
+C 0x58AC los bytes 0x25 y 0x26 dicen a que parte de la VRAM van
+C 0x58B2 el byte 4 es el numero de postura
+C 0x58B5 dos bytes por entrada de la tabla
+C 0x58B6 y de ahi sale la descripcion de doce bytes
+C 0x58B9 CINCO sprites: una figura son cinco capas
+L 0x58BB capa_de_la_postura  Una de las cinco, descomprimida en la VRAM
+C 0x58BD cada puntero apunta a un patron comprimido
+C 0x58C1 32 bytes por capa
+C 0x58C4 la siguiente capa va 32 bytes mas alla en la VRAM
+C 0x58CA y el puntero siguiente, dos bytes mas alla
+C 0x58CF el bit 2 se apaga: ya esta cargada
+L 0x58D4 coloca_los_sprites  Suma la posicion del jugador a las cinco parejas (y,x)
+C 0x58D7 el byte 4 otra vez, la postura
+C 0x58DB la misma descripcion de doce bytes
+C 0x58DE y se salta los cinco punteros para llegar al sexto
+C 0x58E3 que apunta a las cinco parejas
+C 0x58E9 los atributos empiezan en el byte 0x10 de la ficha
+C 0x58EF cinco sprites
+C 0x58F2 los bytes 2 y 3 son la fila y la columna del jugador
+L 0x58F9 sprite_escondido  El 0xCF no lleva suma
+C 0x58FA la y de la pareja
+C 0x58FB un 0xCF la esconde, y entonces no se le suma nada
+C 0x58FF y si no, se le suma la del jugador
+L 0x5900 guarda_la_y  Y ahora la x, que si se suma siempre
+C 0x5904 y lo mismo con la x
+C 0x5909 cuatro bytes por sprite: y, x, patron y color
+C 0x590F los bytes 0x27 y 0x28 dicen donde van los atributos
+L 0x590F vuelca_los_atributos  Los veinte bytes al VDP
+C 0x5918 los veinte bytes empiezan en el 0x10
+C 0x5920 cinco sprites
+C 0x5926 de cuatro bytes cada uno
+L 0x5926 atributos_sprite  Cuatro bytes por sprite
+C 0x5928 cuatro bytes por sprite
+L 0x5928 atributos_byte  Byte a byte, al puerto de datos
+C 0x592A directos al puerto de datos
+L 0x5932 descomprime_sprite  Deja en la VRAM los 32 bytes de un sprite de 16x16
+C 0x5934 coloca el puntero de escritura
+C 0x5937 el puerto de datos del VDP
+C 0x593B 32 bytes, siempre
+C 0x593D un cero es la orden de repetir
+L 0x593D byte_comprimido  Un cero es la orden de repetir
+C 0x5941 el inc compensa el dec de la vuelta
+C 0x5943 cuantos ceros; un 0 aqui vale 256
+L 0x5944 suelta_ceros  Los ceros que diga la cuenta
+C 0x5947 si se llega al final, se acabo
+C 0x594E y si no era cero, el byte va tal cual
+L 0x594E suelta_byte  Y si no, el byte tal cual
+L 0x5950 descomprime_sigue  Hasta los 32
+L 0x5953 descomprime_fin  Devuelve lo guardado
+L 0x5956 busca_en_tabla  HL = la palabra que hay en la tabla, indexada por A
+C 0x5959 dos bytes por entrada, que el que llama ya ha doblado
+L 0x5959 busca_en_tabla_desde  Entra en la busqueda con la tabla ya puesta en HL
+C 0x595C y de la tabla sale un puntero, en little endian
+C 0x678D 0xE0A8 dice que hay una jugada viva
+L 0x678D decide_el_rival  Elige a que jugador le toca ir a por la pelota y con que golpe
+C 0x6792 0xE0A9 cuenta los botes: al segundo, ya no hay nada que hacer
+C 0x6798 0xE044 congela la decision mientras haya un aviso
+C 0x679D antes del primer bote, todos quietos
+C 0x67A3 0xE043 avisa de que la pelota viene hacia este lado
+C 0x67A8 el jugador de abajo
+L 0x67A8 rival_elige_ficha  El de arriba o el de abajo, segun el bando
+C 0x67AB y el de arriba
+C 0x67AE con dos jugadores, la pareja es la otra ficha
+C 0x67B5 0xE0D7 dice hacia donde va la pelota
+L 0x67B5 rival_elige_bando  0xE0D7 dice hacia donde va la pelota
+C 0x67BB y con eso se elige campo
+C 0x67BC el byte 4 de la ficha, con los bits de arriba
+L 0x67BC rival_mira_la_cara  Y el byte 4 hacia donde mira el jugador
+L 0x67C4 rival_manda_al_primero  Primero el que esta mas cerca
+C 0x67C5 primero el que esta mas cerca
+C 0x67C9 en dobles, tambien decide el companero
+C 0x67CD si ya esta golpeando, no se le manda otra cosa
+C 0x67D2 0x30 es lo que ocupa una ficha
+L 0x67D9 manda_a_por_la_pelota  Le dice a un jugador que vaya y con que golpe
+C 0x67DA IX es la ficha de este
+C 0x67DC el bit 7 del byte 12: ya esta a lo suyo
+C 0x67E1 humano o maquina
+C 0x67E6 0xE042 dice de quien es el punto
+C 0x67EC y si aun no ha botado, se espera
+C 0x67F1 0xE0C0 marca la pelota rodando por el suelo
+C 0x67F6 en dobles hay una comprobacion mas
+C 0x67FB el bit 4 dice que ese ya va
+L 0x67FE rival_comprueba_estado  El bit 0 separa al que juega del que mira
+C 0x67FF el bit 0 separa al que juega del que mira
+C 0x6803 saca la posicion de la pelota
+C 0x6806 el bit 3 es el que saca
+C 0x680A con el saque se acerca poco
+C 0x680E y si no, dieciseis mas
+L 0x680E rival_acerca  Dieciseis mas, para llegar con margen
+C 0x6817 el bit 5 cambia el modo de acercarse
+C 0x681E mira si ya la alcanza
+L 0x681E rival_prueba_alcance  Mira si ya la alcanza
+C 0x6822 si no llega, se acabo por este cuadro
+C 0x6823 el bit 5 del estado
+C 0x6829 0xE200 lleva las banderas del partido
+L 0x682F busca_la_franja  Parte la pista en cuatro franjas y coloca al jugador en la suya
+C 0x6834 el byte 4 es la postura
+C 0x6836 las cuatro franjas, con su ancho y su centro
+C 0x683D los cinco bits de abajo de la postura
+C 0x683F la primera franja llega hasta 8
+C 0x6848 la segunda hasta 14
+C 0x6851 la tercera hasta 20
+C 0x6855 y la cuarta el resto
+L 0x685A franja_centro  Compara con el centro de su franja
+C 0x685E si ya esta en el centro de su franja, no se mueve
+C 0x6861 y si no, se acerca
+L 0x6864 franja_ya_esta  Si ya esta, no se mueve
+C 0x6866 el bit 5 lleva a la version corta
+L 0x6866 elige_la_fuerza  Segun donde este la pelota, con cuanta fuerza le da
+C 0x686C humano o maquina, otra vez
+C 0x6873 seis y cinco de fuerza
+C 0x6878 0x70 parte la pista por la mitad
+C 0x687C y en la otra mitad, uno y cero
+C 0x6880 0xE042 dice de quien es el punto
+L 0x6880 fuerza_por_el_punto  El punto decidido cambia los limites
+C 0x6889 0x43 y 0xA0 son las dos rayas de fondo
+C 0x6893 y aqui se mira a la pareja
+L 0x6893 fuerza_mira_al_companero  0x5D bytes atras esta su posicion
+C 0x6897 0x5D bytes mas atras esta su posicion
+L 0x68A2 fuerza_signo  El bit 7 dice de que lado queda
+C 0x68A4 el bit 7 dice si la diferencia es negativa
+C 0x68A8 y en ese caso se le da la vuelta
+L 0x68A9 fuerza_escalones  Tres escalones, 0x20 y 0x40
+C 0x68AD tres escalones: 0x20 y 0x40
+L 0x68B7 fuerza_aplica  Suma el paso tantas veces como escalones
+C 0x68B8 y se suma el paso tantas veces como escalones
+L 0x68BC fuerza_suma  Una vez mas
+L 0x68BF fuerza_postura  Con la postura baja, un paso extra
+C 0x68C0 con la postura por debajo de 8, un paso mas
+L 0x68CA fuerza_fin  Y a elegir la clase de golpe
+L 0x68CC iguala  Acerca dos valores de uno en uno hasta que coinciden
+L 0x68CE iguala_vuelta  Un paso de acercamiento
+L 0x68D2 elige_el_efecto  Saca de la tabla el efecto segun donde va a caer
+C 0x68D4 los umbrales estan en 0x6AC3
+C 0x68D8 el byte 2 es la fila del jugador
+C 0x68DB 0x50 es la red
+C 0x68DF y del otro lado se usan los otros cuatro umbrales
+L 0x68E4 efecto_umbrales  Siete, y va bajando por cada uno que pase
+C 0x68E5 siete es el efecto mas fuerte
+C 0x68E7 y va bajando segun se pasa cada umbral
+C 0x68F0 0x70 es la mitad de la pista
+C 0x68F4 aqui empieza la otra escala
+C 0x68FF ocho, el otro extremo
+C 0x6901 al humano se le rebaja dos
+L 0x6901 efecto_rebaja  Al humano se le quitan dos
+C 0x6905 pero solo si lo lleva la maquina
+L 0x6905 efecto_solo_maquina  La rebaja solo vale si lo lleva la maquina
+L 0x690B clase_de_golpe  Deja en 0xE0D6 que golpe toca, mirando la altura de la pelota
+C 0x690C 0xE0D6 es lo que luego lee 0x5492
+C 0x690F 0xE0BB es la sombra
+C 0x6913 y 0xE0B7 la pelota
+C 0x6916 0xA0 es el fondo de la pista
+C 0x691F golpe 4: el de arriba del todo
+C 0x6924 la altura es la resta de las dos
+L 0x6924 golpe_por_la_altura  La altura es la pelota menos su sombra
+C 0x6925 golpe 2 por omision
+C 0x692C el bit 3 es el saque, que va aparte
+C 0x6932 pelota baja, golpe 0
+C 0x6934 hasta seis de alto
+C 0x6939 golpe 1 hasta trece
+C 0x693D 0xE0DA es la opcion de partido elegida
+C 0x6944 golpe 6 en la mas dificil
+C 0x6946 y por encima de 0x20 no se llega
+L 0x6946 golpe_tope  Por encima de 0x20 ya no hay golpe que valga
+L 0x694A golpe_ninguno  Se sale sin elegir nada
+C 0x694C golpe 3 para el humano
+L 0x694C golpe_del_humano  Al humano le tocan otros escalones
+C 0x694E entre catorce y cuarenta
+C 0x6956 y a partir de 0x1F, golpe 5
+L 0x695E saca  El saque tiene sus propias alturas
+C 0x695F la altura a la que esta la pelota
+C 0x6962 veinte de margen
+C 0x6964 0x60 parte el saque en dos
+C 0x6968 y arriba, treinta y dos
+L 0x696A saque_comprueba  Con el margen que le toque
+C 0x696E otra vez la sombra
+C 0x6976 y la altura
+C 0x6978 ocho de margen por abajo
+C 0x697A en la opcion 3 y con dos jugadores
+C 0x6986 0xE032 y 0xE033 son los tanteos de los dos
+C 0x6989 con seis puntos, el margen se va a cero
+L 0x6994 saque_sin_margen  Con seis puntos, cero margen
+L 0x6996 saque_recoloca  Ajusta la sombra si se queda corta
+C 0x699A por debajo de 0x16 la sombra se recoloca
+C 0x69A0 restandole 0x16
+C 0x69A6 y por encima de 0x19, 0x18
+L 0x69A6 saque_recoloca_alto  Y si se pasa por arriba
+C 0x69B0 E trae la clase de golpe
+L 0x69B0 parametros_del_efecto  Copia de la tabla los cuatro valores del golpe elegido
+C 0x69B2 cuatro bytes por entrada
+C 0x69B4 la tabla vive en 0x6AA7
+C 0x69BA y van a 0xE0AA, salteados de dos en dos
+C 0x69BD cuatro valores
+L 0x69BF efecto_copia  Los cuatro valores, salteados de dos en dos
+C 0x69C6 el humano no lleva correccion
+C 0x69CE 0x90 es la ficha del cuarto jugador
+C 0x69D5 0xE0B7 es la pelota
+L 0x69D5 correccion_por_la_zona  La correccion depende de por donde ande la pelota
+C 0x69D8 entre 0x40 y 0xA0 esta el centro de la pista
+C 0x69E0 y de ahi salen las correcciones de punteria
+C 0x69F0 el bit 3 es el saque, que no se corrige
+L 0x69FA correccion_minima  Dieciseis, la mas suave
+L 0x69FC aplica_la_correccion  Se le resta a 0xE0AC
+C 0x6A02 0xE0B7 otra vez, para la correccion de altura
+L 0x6A02 correccion_por_la_altura  Y otra mas si la pelota va muy baja
+C 0x6A0A por debajo de 0x28 la pelota va muy baja
+C 0x6A12 y se le rebaja el efecto veinte
+L 0x6A15 golpe_de_que_lado  El bit 5 dice de que lado sale
+C 0x6A16 el bit 5 dice de que lado sale
+C 0x6A1D con dos jugadores hay una vuelta mas
+L 0x6A1D golpe_con_dos  Con dos jugadores hay una vuelta mas
+C 0x6A23 0x30 es la ficha del segundo
+L 0x6A29 golpe_apunta  Deja pedida la trayectoria nueva
+C 0x6A2A 0xE045 corta el vuelo mientras se recalcula
+C 0x6A2D y 0xE0DB pide la trayectoria nueva
+C 0x6A31 0xE204 lleva la cuenta de golpes seguidos
+C 0x6A39 a partir de ocho, solo cuenta la paridad
+L 0x6A3C golpe_banderas  Las banderas de los dos bandos
+C 0x6A3D 0xE200 son las banderas del punto
+C 0x6A46 el bit 7 del byte 12: este ya ha golpeado
+C 0x6A4C el sonido de la raqueta
+C 0x6A52 0x15 es el efecto que no lleva sonido extra
+C 0x6A58 y si no, suena tambien el segundo
+L 0x6A5B golpe_mira_el_saque  Solo la maquina comprueba el saque
+C 0x6A62 el byte 3 es la columna del que golpea
+C 0x6A65 0x58 y 0x88 son las dos posiciones de saque
+C 0x6A6D y 0x86 la altura del saque bueno
+L 0x6A6D saque_bueno  0x86 es la altura del saque valido
+C 0x6A79 el bit 6 de las banderas marca el saque valido
+L 0x6A7E golpe_limpia  Deja las banderas del punto como estaban
+C 0x6A7F 0xE0C0 a cero: la pelota deja de rodar
+C 0x6A85 0xE043 a cero: ya no viene hacia aqui
+C 0x6A88 y 0xE0A9 reinicia la cuenta de botes
+C 0x6A8E humano o maquina
+C 0x6A94 0xE042 a cero: el punto vuelve a estar abierto
+C 0x6A97 0xE20A cuenta los golpes del humano
+C 0x6A9E y se recalcula la trayectoria
+C 0x6AA1 el byte 12 del rival sube uno
+L 0x6AA1 golpe_del_rival  Al rival se le sube el contador del byte 12
+C 0x6ACB los rectangulos estan en 0x6B09
+L 0x6ACB hay_contacto  Dice si dos cosas se tocan, comparando la distancia con un rectangulo
+C 0x6ACF cuatro bytes por entrada
+C 0x6AD4 la distancia en un eje
+C 0x6AD7 se prueba contra los dos primeros
+C 0x6ADB si ese eje ya no encaja, no hay contacto
+C 0x6ADC y ahora los otros dos bytes
+C 0x6ADE la distancia en el otro eje
+C 0x6AE0 si la resta salio negativa, va por el otro camino
+L 0x6AE0 dentro_del_margen  Comprueba que un valor cae entre dos limites, con signo
+C 0x6AE3 el bit 7 dice que el limite es negativo
+C 0x6AE7 por arriba
+C 0x6AED y por abajo
+C 0x6AF0 dentro: acarreo puesto
+C 0x6AF2 y fuera: acarreo limpio
+L 0x6AF2 margen_fuera  Acarreo limpio: no hay contacto
+C 0x6AF4 con el limite positivo no hay nada que hacer
+L 0x6AF4 margen_negativo  El mismo rango, cuando la distancia salio del otro lado
+C 0x6AF9 y aqui los dos son negativos
+C 0x6AFE se comparan al reves
+C 0x6B01 el de arriba
+L 0x6B01 margen_negativo_arriba  El limite de arriba, con los dos negativos
+C 0x6B05 y el de abajo
+L 0x6B07 margen_negativo_fuera  Y fuera
+C 0x6B25 con un solo jugador no hay nada de esto
+L 0x6B25 juega_la_maquina  Le pone al rival la pulsacion que le tocaria a un humano
+C 0x6B29 0xE060 congela durante un aviso
+C 0x6B2E primero mira si ya puede golpear
+C 0x6B31 0xE160 es el jugador de arriba
+C 0x6B35 y 0xE100 el de abajo, que es su referencia
+C 0x6B39 0xE200 son sus banderas
+C 0x6B3F en dobles hay una pareja mas
+C 0x6B43 0xE190
+L 0x6B4E busca_el_destino  Decide a que punto de la pista tiene que ir el rival
+C 0x6B4F el bit 0 de las banderas: ya tiene destino
+C 0x6B56 en dobles se reparten la pista
+C 0x6B5B el bit 4 dice que este va a por la pelota
+C 0x6B61 y el companero se queda mas atras
+L 0x6B63 destino_ya_puesto  Si ya tenia destino, se salta la decision
+C 0x6B64 el bit 2 se limpia en cada decision
+C 0x6B6B 0xE0D7 dice hacia donde va la pelota
+L 0x6B6B destino_espera  Con la pelota de frente, se queda quieto
+C 0x6B6F si viene de frente, se espera
+C 0x6B71 se limpian los bits de movimiento
+C 0x6B7F el byte 3 de las banderas es una cuenta atras
+C 0x6B81 hasta que llega a cero no se decide otra vez
+C 0x6B86 y entonces se recarga girando el byte siguiente
+L 0x6B8C destino_donde_cae  Se va a donde va a caer la pelota
+C 0x6B90 0xE0DE es donde va a caer la pelota
+C 0x6B94 0x50 es la altura a la que se coloca
+C 0x6B9B el bit 4 otra vez: quien va a por ella
+C 0x6BA3 0xE042 dice de quien es el punto
+L 0x6BA3 destino_por_el_punto  El punto decidido cambia el sitio
+C 0x6BA9 0xE0DD es la columna donde cae
+C 0x6BAC por encima de 0xC0 se planta arriba del todo
+C 0x6BB4 y por debajo de 0x42, se queda donde esta
+L 0x6BB4 destino_se_queda  Por debajo de 0x42 no se mueve
+C 0x6BB8 0xD5 es la fila de la red vista desde arriba
+L 0x6BB8 destino_a_la_red  0xD5 es la fila de la red
+C 0x6BBA 0xE0DC trae la caida ya calculada
+C 0x6BC0 sin pasarse de 0xA0
+L 0x6BC6 destino_tope  Sin pasarse de 0xA0
+L 0x6BC7 destino_margen  Diez menos, para llegar con margen
+C 0x6BC8 y diez menos, para llegar con margen
+L 0x6BCB destino_apunta  Guarda cuanto le falta
+C 0x6BD0 deja el bit 3: ya tiene a donde ir
+L 0x6BD6 destino_pulsa  Y de ahi salen las direcciones del mando
+C 0x6BD8 el byte 2 es su fila
+L 0x6BD8 apunta_al_destino  Guarda cuanto le falta al rival para llegar, con su pizca de fallo
+C 0x6BDB lo que le falta en ese eje
+C 0x6BDF y el byte 3 su columna
+C 0x6BE4 al humano no se le pone fallo
+C 0x6BE9 el registro de refresco de la memoria, que el Z80 mueve solo:
+C 0x6BEB es de donde sale el temblor de la punteria del rival
+C 0x6BEE 0xE000 es el contador de cuadros
+C 0x6BF1 y en la mitad de los cuadros no falla nada
+L 0x6BF7 fallo_del_rival  El temblor que le pone el registro R
+L 0x6BF8 apunta_el_eje  Lo que falta por el segundo eje
+C 0x6BFB el bit 0: este esta parado
+L 0x6BFB pulsa_por_el  Convierte la distancia que falta en direcciones de mando
+C 0x6C04 los tres bits de la distancia
+C 0x6C0A el eje de las filas
+C 0x6C10 y el de las columnas
+C 0x6C16 si no falta nada por ninguno, ya esta colocado
+C 0x6C1B el bit 1 es el que ya llego
+C 0x6C20 0xE0A9 lleva la cuenta de botes
+C 0x6C28 se le limpian los bits de direccion
+C 0x6C30 y el bit 0 marca que este se planta
+C 0x6C32 el byte 6 guarda lo que se pidio el cuadro anterior
+L 0x6C32 pulsacion_nueva  Compara con lo que se pidio el cuadro anterior
+L 0x6C3A pulsacion_ninguna  Sin direccion
+C 0x6C3B el bit 4 es el disparo
+L 0x6C3B pulsacion_disparo  Y el bit 4, que es el boton
+C 0x6C41 y todo junto va al byte 7, que es el que lee 0x55C9
+L 0x6C41 pulsacion_guarda  Todo junto al byte 7 de la ficha
+L 0x6C45 acerca_un_paso  Da un paso hacia el destino por un eje, y devuelve si ya llego
+C 0x6C48 0xE060 congela durante un aviso
+C 0x6C4F al humano se le dejan mas bits
+C 0x6C58 y a la maquina, siete
+L 0x6C58 paso_de_la_maquina  A la maquina se le dejan siete bits
+C 0x6C5A si no falta nada, no hay paso
+L 0x6C5A paso_ninguno  Si no falta nada, no hay paso
+C 0x6C5E el bit 7 dice hacia que lado
+L 0x6C5E paso_hacia_atras  Uno menos
+C 0x6C62 uno menos
+C 0x6C64 o uno mas, y con el paso a la mitad
+L 0x6C64 paso_hacia_delante  Uno mas, con el paso a la mitad
+C 0x6C68 0xE160, el de arriba
+L 0x6C68 puede_golpear  Mira si el rival tiene la pelota al alcance de la raqueta
+C 0x6C71 en dobles, tambien el companero
+C 0x6C75 0xE190
+C 0x6C7B 0xE0D7: si la pelota va hacia el otro lado, no hay nada que hacer
+L 0x6C7B prueba_el_alcance  Compara la pelota con la raqueta y enciende el bit 4
+C 0x6C84 la posicion de la pelota
+C 0x6C89 el bit 2 amplia el alcance
+C 0x6C91 rectangulo 1 o rectangulo 5
+L 0x6C91 alcance_prueba  Con el rectangulo que le toque
+C 0x6C97 fuera de alcance: bit 4 apagado
+L 0x6C97 alcance_no  Bit 4 apagado: no llega
+C 0x6C9A y dentro: encendido
+L 0x6C9A alcance_si  Bit 4 encendido
+C 0x6CA0 0xE0A8 dice si la jugada esta viva
+C 0x6CA6 con la jugada parada, el rival no se lanza
+L 0x6CAE alcance_ritmo  Con la jugada viva, uno de cada pocos cuadros
+C 0x6CB1 y con ella viva, uno de cada pocos cuadros
+C 0x6CB5 la sombra
+C 0x6CB9 y la pelota: su resta es la altura
+C 0x6CBD entre 0x18 y 0x28 de alto es la banda buena para pegarle
+C 0x6CC6 el de abajo
+L 0x6CC6 mira_a_la_pareja  Compara las dos fichas de un bando para no estorbarse
+C 0x6CC9 y el de arriba
+C 0x6CCC el byte 8
+C 0x6CCE 0xE0D7 elige que bando se mira
+C 0x6CD4 0xE160
+C 0x6CD8 con dos jugadores, la otra ficha es 0xE130
+C 0x6CE1 el byte 4 con los bits de arriba
+L 0x6CE1 pareja_mira_la_cara  El byte 4 con los bits de arriba
+L 0x6CE9 pareja_compara  Y se mira si estan juntos
+C 0x6CEE en dobles hay una pareja mas
+L 0x6CF7 estan_juntos  Enciende el bit 3 si los dos estan a menos de diez
+C 0x6CFA el byte 2 del primero
+C 0x6CFC y el mismo byte del otro
+C 0x6D00 la distancia entre los dos
+C 0x6D01 en valor absoluto
+L 0x6D06 juntos_al_parado  Al parado no se le toca
+C 0x6D07 al parado no se le toca
+C 0x6D0A el bit 3 se apaga
+C 0x6D0C y solo se enciende si estan a menos de diez
+C 0x6D12 esto solo pasa en dobles
+L 0x6D12 cambia_de_lado  En dobles, los dos de cada bando se intercambian el sitio
+C 0x6D19 y el de la segunda
+C 0x6D1F la otra pareja
+C 0x6D25 se guarda el de uno
+L 0x6D25 intercambia_puestos  Cambia el destino de VRAM de dos jugadores y los redibuja
+C 0x6D27 se le pone el del otro
+C 0x6D2A y al otro el del primero
+L 0x6D30 redibuja_ficha  Retrocede al principio de la ficha y le vuelca los atributos
+C 0x6D31 0x27 bytes atras esta el principio
+L 0x6D3A prepara_el_saque  Decide quien saca, de que lado, y recoloca a todos
+C 0x6D3D en individuales el turno alterna entre dos
+C 0x6D41 y en dobles, entre cuatro
+C 0x6D43 0xE042 dice si el punto ya esta cerrado
+L 0x6D43 saque_primero  Al empezar, saca el cuarto
+C 0x6D47 al empezar, saca el cuarto
+C 0x6D4B 0xE050 lleva de quien es el saque
+C 0x6D54 y va rotando
+C 0x6D57 con dos jugadores, uno menos
+L 0x6D5D saque_ajusta  Con dos jugadores, uno menos
+L 0x6D5E saque_dos_jugadores  El turno alterna de dos en dos
+L 0x6D64 saque_guarda_turno  El turno elegido
+C 0x6D67 0xE0DC en adelante, las cuatro fichas
+L 0x6D67 saque_recorre_fichas  Las cuatro, una a una
+C 0x6D6A cuatro jugadores
+C 0x6D6D 0x24 bytes hasta el byte de estado
+L 0x6D6D saque_ficha  0x24 bytes hasta el byte de estado
+C 0x6D73 se le deja el estado en 4: esperando
+C 0x6D79 diez cuadros de espera
+C 0x6D7F y la postura limpia
+C 0x6D82 ocho bytes mas alla
+C 0x6D89 al que le toca sacar se le pone a uno
+C 0x6D91 el principio de su ficha
+C 0x6D94 0x80 es el bit de un lado
+C 0x6D99 y el bit 7 del byte 2 elige entre los dos
+C 0x6D9E 0x40 es el otro
+L 0x6DA0 saque_marca_el_lado  0x80 o 0x40, segun el lado
+C 0x6DA5 y vuelta con el siguiente jugador
+L 0x6DA5 saque_siguiente_ficha  Y a por la siguiente
+C 0x6DA8 0xE20A a cero: empieza a contarse el peloteo
+C 0x6DAB si el punto no estaba cerrado, aqui se acaba
+C 0x6DB1 0xE200 y 0xE205 son las banderas de los dos bandos
+C 0x6DB7 el byte 12 del tercero dice quien lleva la iniciativa
+C 0x6DBF al que saca se le pone el bit 3
+L 0x6DBF saque_banderas  Al que saca se le pone el bit 3
+C 0x6DC2 y al otro se le limpia
+C 0x6DCB dieciseis cuadros de cuenta atras a los dos
+C 0x6DD2 0xE0E2 a cero
+C 0x6DD5 lo de abajo es solo de dobles
+C 0x6DD9 el bit 1 del turno
+C 0x6DE0 los dos del bando de abajo
+L 0x6DE0 saque_pareja_de_abajo  Los dos de abajo, a repartirse
+C 0x6DE6 se mira cual esta mas adelantado
+C 0x6DE9 y se reparten los papeles segun eso
+L 0x6DEF saque_pareja_de_arriba  Y los de arriba
+C 0x6DF2 0xE190 y 0xE160, los de arriba
+L 0x6DFF saque_reparte  Con el papel que le toca a cada uno
+L 0x6E01 quien_esta_delante  Compara el byte 2 de dos fichas
+C 0x6E05 el de la primera
+C 0x6E06 y el de la segunda
+L 0x6E09 reparte_papeles  Marca cual de los dos es el de red y cual el de fondo
+C 0x6E0F al primero se le pone el bit que le toque
+C 0x6E14 y al segundo el contrario
+C 0x6E19 invirtiendo el bit 4
+C 0x6E1F solo en dobles
+L 0x6E1F posturas_de_dobles  Deja a la pareja de arriba mirando como toca
+C 0x6E23 0xE050 dice de quien es el saque
+C 0x6E26 los dos estados posibles
+C 0x6E2F y segun el turno se intercambian
+L 0x6E32 dobles_guarda_posturas  Una para cada uno de los de arriba
+C 0x6E33 0xE160
+C 0x6E37 y 0xE190
+C 0x6E3B 0xE0DA es la opcion elegida en el GAME SELECT
+L 0x6E3B pon_la_dificultad  La dificultad sube con lo que dura el peloteo
+C 0x6E3F dos bytes por entrada
+C 0x6E41 y la tabla de 0x6E61 tiene una curva por opcion
+C 0x6E47 cinco de base
+C 0x6E4A 0xE20A cuenta los golpes que lleva el peloteo
+C 0x6E4D de dos en dos
+C 0x6E4F y a partir del golpe treinta ya no sube mas
+C 0x6E55 se busca en la curva
+L 0x6E55 dificultad_busca  El paso de la curva que toque
+C 0x6E5A 0xE204 y 0xE209 son la dificultad de cada bando
+L 0x6E97 rota_las_parejas  Cambia de sitio a los cuatro jugadores entre puntos
+C 0x6E9C 0xE160
+L 0x6E9C intercambia_la_pareja  Cambia de sitio a los dos jugadores de un bando
+C 0x6E9F y 0xE100
+C 0x6EA2 copia dieciseis bytes de una ficha a la otra
+C 0x6EAF el byte 0x27 dice a que sprites va cada uno
+C 0x6EB5 y esos si se intercambian, no se copian
+L 0x6EC2 copia_media_ficha  Los primeros dieciseis bytes de una ficha a otra
+L 0x6EC8 posicion_de_la_pelota  Devuelve en DE el destino y en BC donde esta ahora
+C 0x6ECA los bytes 2 y 3 de la ficha
+C 0x6ECD 0xE0B7 y 0xE0B8, la pelota
+L 0x6ECD donde_esta_la_pelota  Devuelve en BC la posicion de la pelota
+C 0x6ED2 0xE0B7 es donde esta la pelota
+L 0x6ED2 mira_el_juez  El juez de silla sigue la pelota con los ojos
+C 0x6ED5 B sera cual de las tres caras toca
+C 0x6ED7 0x48 y 0x78 parten la pista en tres franjas
+L 0x6EE1 juez_pinta  Los cuatro tiles de la cara, en dos filas
+C 0x6EE7 y las tres caras estan en la tabla de 0x715D
+C 0x6EEB cuatro tiles por cara
+C 0x6EF0 los dos de arriba
+C 0x6EFD que son los otros dos
+C 0x6F00 0xE045 congela mientras hay un aviso
+L 0x6F00 arbitra  Decide si el punto sigue, y quien lo gana
+C 0x6F07 0xE0D8 dice si hay pelota en juego
+C 0x6F0E 0xE0A8 dice si la jugada esta viva
+C 0x6F14 con la jugada parada, solo se repinta
+C 0x6F17 0xE0C3 lleva de quien es el saque que viene
+C 0x6F1F 0xE051 y 0xE050 llevan el turno
+C 0x6F22 0xE00E, cuantos jugadores hay
+C 0x6F2B el bit 0 dice de que lado se saca
+L 0x6F31 saque_lado_izquierdo  El bit 0 dice de que lado se saca
+C 0x6F33 0xE107 es el byte 7 del primer jugador
+C 0x6F4F 0xE05B se queda con la ficha del que saca
+L 0x6F4F saque_espera_boton  Hasta que el que saca aprieta
+C 0x6F52 el bit 4 es el disparo: aqui es donde saca
+C 0x6F57 siete bytes atras esta el byte de estado
+C 0x6F5A y se le pone el bit 1: sacando
+C 0x6F5D 0xE05D a cero
+C 0x6F61 0xE0DB pide la trayectoria nueva
+C 0x6F64 0xE0A8 a uno: la jugada arranca
+C 0x6F67 y 0xE0D7 se invierte: la pelota cambia de sentido
+L 0x6F70 saque_de_dos  Con dos jugadores el turno es mas simple
+C 0x6F71 el bit 0 del turno
+C 0x6F73 0xE107
+L 0x6F7D saque_dos_guarda  Con dos jugadores, la otra ficha
+C 0x6F7F uno de cada dos cuadros
+L 0x6F7F la_pelota_en_el_aire  Mira si el saque llega o se queda corto
+C 0x6F85 0xE05D marca el saque ya resuelto
+C 0x6F8B 0xE0BB, la sombra
+C 0x6F8E por encima de 0xB0 se le da la vuelta
+L 0x6F94 saque_corto  El saque no llega
+C 0x6F95 y 0xE0B7 la pelota, con diez de margen
+C 0x6F9D 0x60 parte la pista
+C 0x6F9F la altura a la que se queda
+C 0x6FA5 y se le baja la sombra
+L 0x6FA5 saque_baja_la_sombra  Y se le deja la altura que le toca
+C 0x6FAC 0xE0A8 a cero: la jugada se para
+C 0x6FAF 0xE05B, la ficha del que sacaba
+L 0x6FAF saque_comprueba_valido  Mira si el saque valia
+C 0x6FB2 siete bytes atras
+C 0x6FB6 el bit 0 dice si el saque valia
+L 0x6FBE punto_repinta  Recalcula y vuelve a pintar la pelota
+L 0x6FC4 pasa_la_red  Comprueba si la pelota pasa la red o se la come
+C 0x6FC7 el bit 0 de 0xE0D8: no hay pelota
+C 0x6FCA 0xE0D7 dice hacia donde va
+C 0x6FD0 0xE04F es el saque
+C 0x6FD6 0xE0B7 otra vez
+C 0x6FD9 por debajo de 0x18 ya esta en el fondo
+C 0x6FDD y se marca
+C 0x6FE1 el sonido del bote
+C 0x6FE7 0xE04C marca la red ya tocada
+L 0x6FE7 toca_la_red  Mira si la pelota se queda en la red y con que angulo llega
+C 0x6FED 0xE0B7
+C 0x6FF0 0x6C es donde esta la red
+C 0x6FF5 0x70 menos la altura da lo que le falta
+C 0x6FF8 0xE0D0 monta la cuenta
+C 0x7003 0xAA es la pendiente con la que se compara
+C 0x7005 y se multiplica
+C 0x7008 0xE0D1 trae el resultado
+C 0x700B 0xE0B8, la columna de la pelota
+C 0x7011 en valor absoluto
+C 0x7014 si no llega, pasa de largo
+C 0x7016 0xE0AC se parte por la mitad: la pelota pierde fuerza
+L 0x7016 red_frena  0xE0AC se parte por la mitad
+C 0x701A y 0xE0D6 se queda con el golpe de red
+L 0x7023 red_apunta  0xE04C: la red ya esta contada
+C 0x7024 0xE04C: la red ya esta contada
+C 0x7027 y se recargan los parametros del golpe
+C 0x702A 0xE044 congela durante un aviso
+L 0x702A bota_en_el_suelo  Comprueba el bote, y de que lado de la raya cae
+C 0x702F 0xE0C4 marca el bote ya contado
+C 0x7034 0xE0B8, la columna
+C 0x7037 entre 0x30 y 0xD0 esta la pista
+C 0x703D 0xE0BB y 0xE0B7, la sombra y la pelota
+C 0x7044 entre 0x60 y 0x66 esta la banda de la red
+C 0x704A la altura otra vez
+C 0x704B y con menos de dieciseis, roza
+C 0x7050 el bit 0 de 0xE0C4: el bote ya esta contado
+C 0x7053 0xE0AC pierde la mitad en cada bote
+L 0x7053 bote_frena  Otra vez la mitad
+C 0x705A con menos de quince ya casi no rebota
+C 0x705E 0xE0DB pide recalcular la trayectoria
+C 0x7063 el rebote corto
+C 0x7069 0xE04F es el saque
+C 0x7070 0xE044 congela mientras se resuelve
+C 0x7075 0xE0C0 marca la pelota rodando
+L 0x7075 bote_largo  La pelota sale rodando y cambia de sentido
+C 0x7079 y 0xE0D7 se invierte: el rebote cambia de sentido
+C 0x707E el rebote largo
+L 0x7084 bote_suena  Y se recalcula la trayectoria
+C 0x7086 y suena el bote
+C 0x708C 0xE044 congela durante un aviso
+L 0x708C bota_dentro_o_fuera  Mira la casilla donde cayo y decide si la pelota es buena
+C 0x7091 0xE04D marca el bote ya juzgado
+C 0x7097 esto solo se hace en el primer bote
+C 0x709C y se apunta para no repetirlo
+C 0x709E 0xE0B7, donde cayo
+C 0x70A1 0xE042 dice si el punto ya esta cerrado
+C 0x70A9 0xE051 y 0xE050 llevan el turno de saque
+L 0x70B3 bote_lado  El bit 0 dice de que lado se juzga
+C 0x70B9 0xE00E, cuantos jugadores hay
+C 0x70C2 0xE052 son los limites que se copiaron al empezar
+L 0x70C2 bote_limites  Los limites que se copiaron a 0xE052
+C 0x70C9 0x60 parte la pista por la red
+C 0x70CE el pasillo de saque de este lado va de 0x3D a 0x63
+C 0x70D5 y ahora el otro eje
+C 0x70D6 0x80 lo parte por la mitad
+C 0x70DB el lateral de un lado, de 0x4F a 0x7C
+C 0x70E1 0xE043: la pelota es buena y viene hacia aca
+L 0x70E1 bote_bueno  0xE043: la pelota entro
+C 0x70E7 y el del otro, de 0x7A a 0xAA
+L 0x70E7 bote_lateral_derecho  El pasillo de 0x7A a 0xAA
+C 0x70EF el otro medio campo, hasta 0x85
+L 0x70EF bote_medio_campo  El otro medio campo
+C 0x70F2 y desde 0x63
+C 0x70FF los limites de ese lado, de 0x47 a 0x7C
+C 0x7104 y los del otro, de 0x7A a 0xB1
+L 0x7104 bote_lateral_izquierdo  Y el de 0x7A a 0xB1
+L 0x710C bota_en_el_saque  El saque tiene su propio cuadro, y va en diagonal
+C 0x710D la posicion de la pelota
+C 0x710E por encima de 0xAA se sale por el fondo
+C 0x7111 y por debajo de 0x25, por el otro
+C 0x7114 lo que le falta hasta el fondo
+C 0x7118 0xE0D0 monta la multiplicacion
+C 0x7123 0x28 es la pendiente del pasillo de saque
+C 0x7125 y 0x3D donde empieza
+C 0x7127 0xE051 dice de que lado se saca
+C 0x712D del otro lado, otra pendiente y otro origen
+C 0x7131 y se hace la cuenta
+L 0x7131 saque_calcula  La diagonal del pasillo de saque
+C 0x7136 0xE0D1 trae el resultado
+C 0x713A si se pasa de la raya, el saque es malo
+C 0x713E diez de margen por el otro lado
+C 0x7142 0xE052, el limite guardado
+C 0x7147 0xE045 lleva la cuenta de saques
+L 0x714D saque_lado_alto  0x63 parte la pista
+C 0x714E 0xE0B7 otra vez
+C 0x7153 y 0x63 es la mitad de la pista
+L 0x7158 saque_lado_bajo  Y del otro lado, al reves
+C 0x7169 el puerto de escritura
+L 0x7169 vuelca_tiles  Suelta B bytes al puerto de datos del VDP con outi
+C 0x716D el nop da al VDP el respiro que necesita entre bytes
+L 0x716D vuelca_tiles_bucle  Un byte por vuelta, con su nop
+C 0x716E outi escribe, avanza y descuenta, todo en una
+L 0x7173 arranca_el_punto  Coloca a todos, saca, y no vuelve hasta que el punto acaba
+C 0x7174 0xE0B7 y 0xE0E0 arrancan en 0x20
+C 0x717C los puestos de individuales
+C 0x717F y en dobles, los otros
+C 0x718A la tabla de 0x771F
+C 0x718D 0xE051 a cero: primer saque
+L 0x718D punto_guarda_menu  Se queda con lo que se eligio
+C 0x7190 0xE002 dice que el jugador eligio en el menu
+C 0x7196 0xE00E se queda con cuantos jugadores hay
+C 0x719D y 0xE0DA con la opcion de partido
+C 0x71A0 con la demostracion se usan otros puestos
+C 0x71A3 0xE052 recibe los ocho
+L 0x71A3 coloca_a_todos  Copia los ocho bytes de puestos a las cuatro fichas
+C 0x71A6 dos por jugador
+C 0x71AD cuatro jugadores
+C 0x71AF 0xE102, la fila del primero
+L 0x71B2 coloca_bucle  Una ficha por vuelta
+C 0x71B3 la fila
+C 0x71B7 y la columna
+C 0x71B9 0x2F bytes hasta la ficha siguiente
+C 0x71C0 pinta el marcador
+C 0x71C3 y los rotulos del partido
+C 0x71C6 0xE049 dice si hay que recolocar
+L 0x71C6 punto_recoloca  Si toca, se recolocan todos
+C 0x71CD 0xE0E2 y 0xE04E cortan la recolocacion
+C 0x71D9 0xE051, de que lado toca sacar
+C 0x71DF 0xE053 y 0xE057 son las columnas de los dos
+C 0x71E5 0xE00E otra vez
+C 0x71EB con dos jugadores, la otra ficha
+L 0x71ED gira_al_jugador  Se le da la vuelta y se le resta 0x20
+C 0x71EE se les da la vuelta y se les resta 0x20
+C 0x71FB 0xE050, el turno
+L 0x71FB gira_por_el_turno  Con el turno decide a quien le toca girar
+C 0x71FF 0xE052 y 0xE057
+C 0x720A dos jugadores por bando
+L 0x720A gira_dos  Dos jugadores por bando
+L 0x720C gira_uno  Un jugador
+C 0x720D el mismo giro
+C 0x7216 y los dos de un bando se intercambian la columna
+C 0x721E 0xE043 dice si la pelota entro
+L 0x721E resuelve_el_punto  Suena el aviso, espera a que la pelota se pare y reparte
+C 0x7224 0xE0C0 marca la pelota rodando
+C 0x722A 0xE05A es la musica que toca
+L 0x722A punto_suena  Suena lo que 0xE05A diga
+C 0x7230 pinta el tanteo nuevo
+L 0x7230 punto_pinta  El tanteo y los rotulos nuevos
+C 0x7233 orden 1 a la interrupcion
+C 0x7238 y otra vez los rotulos
+C 0x723B 0xE0D8: no se sigue hasta que la pelota se para
+L 0x723B punto_espera_pelota  Hasta que la pelota se para
+C 0x7242 0xE003 a cero: la partida se detiene un momento
+C 0x7245 0xE0C0 otra vez
+C 0x724B y 0xE044, el aviso
+C 0x7252 los tiles de 0x774F, que le hacen sitio
+L 0x7252 sale_el_recogepelotas  La figura de la derecha va a por la pelota y vuelve
+C 0x7258 0xE03C es en que paso va
+C 0x725D le carga las posturas de la tabla de 0x776C
+C 0x7262 y suena mientras corre
+C 0x7265 espera al cuadro siguiente
+L 0x7265 recogepelotas_ida  Un cuadro de la ida
+C 0x726D con el contador puesto a mano, porque la partida esta parada
+C 0x7272 cada seis cuadros cambia de paso
+C 0x727D y alterna entre los dos de andar
+L 0x7282 recogepelotas_paso  Alterna entre los dos pasos de andar
+L 0x7285 recogepelotas_rumbo  Dos de paso, y de que lado esta la pelota
+C 0x7288 0xE0B7 dice de que lado quedo la pelota
+C 0x728B 0x63 es la mitad de la pista
+C 0x728D 0xE03A es su columna
+C 0x7292 y si es del otro lado, el paso va al reves
+L 0x7297 recogepelotas_avanza  Un paso hacia ella
+C 0x729D un paso mas
+C 0x72A3 los atributos de sus cuatro sprites
+C 0x72A9 dieciseis bytes: cuatro sprites
+C 0x72AE 0xE0B8 es la columna de la pelota
+C 0x72B3 0xE03B es su fila
+C 0x72B9 y se le acerca de dos en dos
+L 0x72BB recogepelotas_repinta  Le vuelve a colocar los sprites
+C 0x72C0 0xE0C2 guarda donde estaba la pelota
+L 0x72C0 recoge_y_vuelve  Se lleva la pelota y desanda el camino
+C 0x72C6 0xCF la esconde
+C 0x72C8 la pelota
+C 0x72CB y su sombra
+C 0x72CE le quita los sprites a la pelota
+C 0x72D1 0xE03C pasa al paso 3: la vuelta
+C 0x72D6 y otra vez sus posturas
+L 0x72D9 recogepelotas_vuelta  Un cuadro de la vuelta
+C 0x72E4 seis cuadros por paso, igual que a la ida
+C 0x72F1 pero ahora la postura se invierte
+C 0x72F7 0xE03B, su fila
+L 0x72F7 recogepelotas_sube  Deshace la fila que bajo
+C 0x72FA hasta 0xD6, que es de donde salio
+L 0x7303 recogepelotas_columna  Y la columna, hacia donde salio
+C 0x7304 dos de paso, como a la ida
+C 0x7306 0xE0C2, donde recogio la pelota
+C 0x7309 0x63 es la mitad de la pista
+C 0x730D y del otro lado, el paso al reves
+L 0x730F recogepelotas_llega  Al llegar a 0x4F, se guarda
+C 0x7310 0x4F es su sitio de siempre
+C 0x7316 y mientras anda, sus posturas
+L 0x7316 recogepelotas_pinta_vuelta  Sus sprites, otra vez
+C 0x731B los atributos de sus cuatro sprites
+L 0x731B guarda_al_recogepelotas  Al llegar a su sitio, se le quitan los sprites
+C 0x7325 0xE03C a cero: ya no esta en escena
+C 0x732B los tiles de 0x7755, que le devuelven el fondo
+C 0x7331 y suena la vuelta
+L 0x733B reparte_el_punto  Decide a quien va el punto, lo anuncia y prepara el siguiente
+C 0x733C 0xE040 es el numero de rotulo que toca
+C 0x733F borra el que hubiera
+C 0x7342 0xE046 marca la falta
+C 0x734C rotulo 4
+C 0x734F y su sonido
+C 0x7359 orden 4 a la interrupcion
+C 0x7362 0xE04A marca el punto cerrado
+L 0x7362 punto_mira_el_juego  0xE04A dice si el juego se cerro
+C 0x736A 0xE050, el turno de saque
+C 0x736D y pasa al siguiente, de cuatro en cuatro
+C 0x7374 en dobles hay que recolocar la pareja
+C 0x7377 con dos jugadores el turno alterna de dos en dos
+C 0x737D y en dobles, de cuatro en cuatro
+L 0x7383 juego_indice  Ocho bytes por bloque de puestos
+C 0x7385 ocho bytes por bloque de puestos
+C 0x7388 los puestos de individuales
+C 0x7391 y estos los de dobles
+C 0x7394 0xE050 otra vez
+C 0x739B en la mitad de los turnos se cambian de lado
+L 0x739F juego_copia_puestos  Los ocho a 0xE052
+C 0x73A3 0xE052 recibe los ocho bytes
+C 0x73AB pinta el tanteo
+C 0x73B0 orden 4 a la interrupcion
+C 0x73B5 0xE030 y 0xE031, los tanteos de los dos
+C 0x73B8 y los rotulos
+C 0x73BB 0xE048 dice si se acabo el juego
+L 0x73BB punto_mira_el_set  0xE048 dice si ademas se acabo el partido
+C 0x73C6 0xE038 cuenta los juegos ganados
+C 0x73C9 y 0xE0E0 el set
+L 0x73CC punto_siguiente  Y a por el punto que viene
+C 0x73CF 0xE003, la partida en marcha
+L 0x73CF sigue_el_partido  Vuelve a por el punto siguiente, o cierra el partido
+C 0x73D4 0xE0E0: si se acabo el set, se anuncia
+C 0x73DB 0xE002 dice si hay alguien jugando
+C 0x73DF en la demostracion, vuelta a empezar
+L 0x73DF demostracion_repite  En la demostracion, vuelta a empezar
+C 0x73E2 0xE005 es lo que se pulso
+C 0x73E5 y 0xE006 lo recuerda para el arranque
+C 0x73EB 0xE032 y 0xE035, los juegos de cada uno
+L 0x73F7 partido_suena_final  La musica de cierre
+C 0x73F8 la musica de final
+C 0x7400 rotulo 12
+L 0x7400 fin_del_partido  Rotulo de cierre y vuelta al titulo
+C 0x7408 y su musica
+C 0x740D espera a que 0xE213 diga que ha terminado de sonar
+L 0x740D final_espera_musica  Hasta que 0xE213 la deja terminar
+L 0x7413 final_vuelve_al_titulo  Orden 3 y de vuelta al principio
+C 0x7415 orden 3 a la interrupcion
+C 0x7418 y se vuelve al principio de todo
+C 0x741B 0xE038, los juegos ganados
+L 0x741B anuncia_el_set  Escribe el rotulo del set que se acaba de ganar
+C 0x741E los rotulos del set empiezan en el 9
+C 0x7428 orden 4 a la interrupcion
+C 0x742B y se limpian las dos variables
+L 0x7431 pinta_el_rotulo  Borra el rotulo de en medio y pone el que toque
+C 0x7438 la tabla de mensajes de 0x763A
+C 0x743B el 0 es el que borra
+C 0x743F y ahora el de verdad, en el mismo sitio
+C 0x7448 0xE040 dice cual
+C 0x744B dos bytes por entrada
+L 0x744B escribe_el_rotulo  Busca el mensaje en la tabla y lo vuelca
+C 0x744F y de ahi sale el puntero al texto
+C 0x7454 el puerto de datos del VDP
+C 0x7459 y lo pinta con el interprete de listas de tiles
+C 0x745E 0xE040, el rotulo que hay puesto
+L 0x745E pinta_el_tanteo  Escribe los dos tanteos, y hace parpadear el aviso de falta
+C 0x7461 el 1 es el de falta, que ademas parpadea
+C 0x7464 0xE0C0 marca la pelota rodando
+C 0x746C y suena
+C 0x746F los colores de 0x790A
+L 0x746F aviso_parpadea  Alterna los dos juegos de color del rotulo
+C 0x7475 cuatro tiles, ocho bytes cada uno
+C 0x7477 el contador de cuadros marca el ritmo
+C 0x747F cada siete cuadros se cambia
+C 0x7483 y al otro juego de colores: eso es el parpadeo
+L 0x7486 aviso_escribe_color  Suelta los ocho bytes del juego de color
+C 0x748B 0xE229 corta el parpadeo cuando acaba el aviso
+L 0x7491 tanteo_escribe  Los dos tanteos, arriba y abajo
+C 0x7498 la tabla de tanteos de 0x76D7
+C 0x749B 0xE031 es el punto que lleva
+C 0x74AA 0xE030, el otro
+C 0x74B3 0xE003: la partida sigue
+C 0x74B6 0xE060 congela la pista
+C 0x74BA 0xE0A8 a cero: la jugada se detiene
+C 0x74C0 y se limpian dieciseis bytes de 0xE250
+C 0x74CA 0xE061 lo pone la interrupcion cuando ha terminado
+L 0x74CA tanteo_espera  Hasta que 0xE061 dice que la interrupcion acabo
+C 0x74D5 orden 1 a la interrupcion
+L 0x74D5 acaba_el_juego  Anuncia el juego ganado y actualiza los juegos de cada uno
+C 0x74DC rotulo 7, el de juego ganado
+C 0x74E2 0xE048 dice si ademas se acabo el set
+C 0x74E8 la musica del juego
+L 0x74ED juego_suena  La musica del juego ganado
+C 0x74F1 espera a que termine de sonar
+C 0x74FA dos bandos
+L 0x74FA juego_marcador  Los juegos de los dos bandos
+C 0x74FF 0xE032, los juegos del primero
+L 0x7502 juego_bando  Un bando por vuelta
+C 0x7503 0xE038 cuenta los sets
+L 0x7506 juego_busca_casilla  Tres bytes por casilla del marcador
+C 0x750A tres bytes por casilla del marcador
+L 0x7510 juego_escribe_cifra  Los digitos son 0xF0 mas la cifra
+C 0x7511 los digitos son 0xF0 mas la cifra
+C 0x751C 0xE035, los del segundo
+C 0x7524 y se borra el rotulo
+C 0x752A 0xE0A0, 0x35 bytes de variables de la jugada
+L 0x752A empieza_el_punto  Deja limpias las variables del punto y coloca la pelota
+C 0x7533 0xE043, doce mas
+C 0x753B los ocho valores de arranque de 0x550A
+C 0x753E van a 0xE0B7, que es la pelota
+C 0x7545 y los cinco de 0x775B
+C 0x7548 a 0xE0AC
+C 0x754F 0xE062 a cero
+C 0x7553 0xE051 y 0xE050 llevan el turno
+C 0x755A en dobles el turno da cuatro vueltas
+C 0x755C la casilla de antes es el turno
+L 0x755C punto_lado_del_saque  El bit 0 dice de que lado se saca
+C 0x755F el bit 0 dice de que lado se saca
+C 0x7565 0xE00E, cuantos jugadores hay
+L 0x756D punto_recupera  Vuelve al principio de la tabla
+C 0x756E tres bytes hasta la tabla de columnas
+L 0x756E punto_busca_columna  Tres bytes hasta las columnas
+C 0x7571 y de ahi sale la columna del que saca
+C 0x757A 0xAA es la fila desde la que se saca
+C 0x757C con dos jugadores se mira el bit 1
+C 0x7587 y con uno, el bit 0
+L 0x7587 punto_lado_alto  El otro lado de la pista
+C 0x758B del otro lado, diez de altura
+L 0x758B punto_altura_alta  Diez de altura y 0x23 de fila
+C 0x758E y 0x23, la fila de arriba
+L 0x7590 punto_coloca_pelota  Deja la pelota y su sombra en su sitio
+C 0x7592 0xE0B7 es la pelota
+C 0x7596 su columna
+C 0x7599 y la de su sombra
+C 0x759C la fila
+C 0x75A0 la sombra, trece mas abajo
+C 0x75A5 y 0xE0D7 dice hacia donde sale
+C 0x75AA 0xE0DF a 0xFF
+C 0x75AD 0xE042 sube uno: hay punto en marcha
+C 0x75B2 0xE060 a cero: la pista se descongela
+C 0x75B6 0xE0D8 a uno: ya hay pelota
+C 0x75B9 y a colocar a todos para el saque
+C 0x75BE tres filas
+L 0x75BE pinta_tres_filas  Suelta parejas de tiles en tres filas seguidas de la VRAM
+C 0x75C3 dos tiles por fila
+L 0x75C3 tres_filas_bucle  Dos tiles, y la fila siguiente
+C 0x75CB y la fila siguiente, 0x20 bytes mas abajo
+C 0x75D5 PLY y MSX
+L 0x75D5 parpadea_el_bando  Enciende y apaga el rotulo del que le toca sacar
+C 0x75D8 o 1UP y 2UP si juegan dos personas
+L 0x75E0 bando_elige_casilla  0xE0C6 dice cual de los dos parpadea
+C 0x75E3 0xE0C6 dice cual de los dos parpadea
+C 0x75E9 tres tiles de diferencia entre uno y otro
+C 0x75F0 tres tiles
+L 0x75F0 bando_ritmo  El bit 4 del contador marca el ritmo
+C 0x75F2 el bit 4 del contador marca el ritmo
+C 0x75FA 0xE0C7 y 0xE0C8 evitan repetir el mismo paso
+C 0x7602 apagado: se escribe el tile vacio
+C 0x7607 tres tiles a cero
+L 0x760A bando_enciende  Y aqui se vuelve a escribir el rotulo
+C 0x760B y aqui el encendido
+C 0x7617 con el rotulo de verdad
+C 0x761A dos bandos
+L 0x761A pinta_los_dos_bandos  Deja los dos rotulos puestos, sin parpadeo
+C 0x761C PLY y MSX
+C 0x7622 o 1UP y 2UP con dos jugadores
+C 0x762A tres tiles cada uno
+L 0x762A bandos_bucle  Un bando por vuelta, una fila mas abajo
+C 0x7630 y el segundo una fila mas abajo
+L 0x78A0 coloca_al_recogepelotas  Le carga las posturas y le coloca sus cuatro sprites
+C 0x78A7 0xE03C es su paso
+C 0x78AB dos bytes atras estan 0xE03A y 0xE03B: su sitio
+C 0x78AF la tabla de grupos de 0x776C
+C 0x78B2 dos bytes por entrada
+C 0x78B6 el primer byte del grupo dice cuantas capas se dibujan
+L 0x78B8 recogepelotas_capa  Una de las cinco capas
+C 0x78BA y detras van los cinco punteros
+C 0x78BF un puntero con el byte alto a cero es una capa vacia
+C 0x78C2 y si no, se descomprimen sus 32 bytes
+C 0x78C5 la capa siguiente va 32 bytes mas alla
+L 0x78C5 recogepelotas_capa_sigue  Treinta y dos bytes mas alla
+C 0x78CB y el puntero siguiente, dos mas
+C 0x78D0 el sexto puntero lleva a las parejas (y,x)
+C 0x78D8 el puerto de datos del VDP
+C 0x78DD cuatro sprites
+L 0x78DF recogepelotas_sprite  Un sprite: su y, su x y lo demas
+C 0x78E0 coloca el puntero de escritura
+C 0x78E4 un 0xCF en la y esconde ese sprite
+C 0x78E8 y si no, se le suma la posicion del recogepelotas
+C 0x78EA 0xD0 es el valor que le dice al VDP que pare
+C 0x78EE asi que se cambia por 0xCF, que es la fila de al lado
+L 0x78F0 recogepelotas_suelta_y  La y ya sumada
+C 0x78F6 y ahora la x, con su suma
+L 0x78F9 recogepelotas_suelta_x  Y la x
+C 0x78FE cuatro bytes por sprite: y, x, patron y color
+C 0x7903 hasta los cuatro
+L 0x7932 reparte_el_tanteo  La cuenta del tenis: 15, 30, 40, iguales y ventaja
+C 0x7933 0xE041 pide repartir el punto
+C 0x7938 y se apaga en cuanto se atiende
+C 0x7939 0xE040 en adelante, los rotulos
+C 0x7941 0xE0C0 marca la pelota rodando
+C 0x7947 0xE042 dice si el punto seguia abierto
+C 0x794F el bit 0 de 0xE043: la pelota entro
+C 0x7953 0xE0E2 marca el punto ya repartido
+C 0x7957 0xE042 a cero
+C 0x795A rotulo 8
+C 0x7964 rotulo 7 y sonido 1
+L 0x7964 tanteo_pelota_fuera  Rotulo 7: la pelota se fue
+C 0x796E 0xE045 dice si la falta fue de saque
+C 0x7973 0xE04B se queda con quien pierde el punto
+C 0x797B y aqui la pelota que se fue fuera
+L 0x797B tanteo_mira_la_falta  Si hubo falta, otro rotulo
+C 0x7980 rotulo 5, con su sonido
+L 0x798E tanteo_pide_recolocar  0xE049 y 0xE04E lo piden
+C 0x798F 0xE049 y 0xE04E piden recolocar a todos
+C 0x7996 el bit 0 de la casilla siguiente
+L 0x7996 tanteo_sin_falta  El punto se resuelve sin aviso
+C 0x799F 0xE0C0 otra vez
+L 0x79A5 tanteo_rodando  Con la pelota rodando, otro rotulo
+L 0x79AC tanteo_apunta  Deja pedida la recolocacion
+C 0x79B1 0xE049: hay que recolocar
+C 0x79B4 0xE030 y 0xE031 son los puntos de los dos
+C 0x79BA 0xE045 dice de quien fue la falta
+C 0x79C1 0xE04B, quien pierde
+L 0x79C1 tanteo_quien_pierde  0xE04B se queda con el que lo pierde
+C 0x79C8 con dos jugadores hay que mirar el turno
+L 0x79C8 tanteo_turno  Con dos jugadores hay que mirar el turno
+C 0x79CD 0xE050, de quien es el saque
+C 0x79D9 y el que gana sube un punto
+L 0x79D9 tanteo_sube_el_punto  El que gana sube uno
+C 0x79DB con tres puntos, el juego esta al borde
+C 0x79DF si los dos van a tres, son iguales
+L 0x79E4 tanteo_mira_el_juego  Con seis, el juego esta ganado
+C 0x79E5 con seis, se acabo el juego
+C 0x79E9 el cinco es la ventaja
+C 0x79ED y si la pierde, vuelven a tres: iguales otra vez
+C 0x79F1 0xE046 avisa de la falta
+L 0x79F1 tanteo_iguales  Los dos a tres: iguales
+C 0x79F5 el cuatro es el 40
+L 0x79F5 tanteo_cuarenta  El cuatro es el 40
+C 0x79F9 y si el otro esta en tres, se va a ventaja
+L 0x7A01 tanteo_pierde_ventaja  Se vuelve al que estaba
+C 0x7A02 0xE00E, cuantos jugadores hay
+L 0x7A02 apunta_el_juego  Sube el juego al que lo gana, y mira si con eso cierra el set
+C 0x7A09 0xE050, el turno de saque
+C 0x7A13 en dobles se le da la vuelta al bando
+L 0x7A18 juego_elige_casilla  0x30 es la casilla de arriba
+C 0x7A19 0xE032 son los juegos del primero
+C 0x7A1C 0x30 es la casilla de arriba
+C 0x7A23 y 0xE035 los del segundo
+C 0x7A25 0xE0C6 dice cual de los dos rotulos parpadea
+L 0x7A25 juego_apunta  El juego sube uno en el marcador
+C 0x7A28 0xE038 es el set que se juega
+C 0x7A2F y el juego sube uno
+C 0x7A30 el cero que se va a escribir
+C 0x7A34 en ROM no pasa nada, pero en RAM ese `ret` se vuelve `nop` y cae en INIT
+C 0x7A36 0xE04A marca el juego cerrado
+C 0x7A39 con seis juegos se gana el set
+C 0x7A3B 0xE047 lo anuncia
+C 0x7A3E y en el ultimo set hay que mirar tambien al otro
+L 0x7A46 set_comprueba  Y en el ultimo, tambien al otro
+C 0x7A48 0xE048: se acabo el partido
+L 0x7A48 set_ganado  0xE048: se acabo el partido
+L 0x7A4C suena  Pide una musica o un efecto, si el momento lo permite
+C 0x7A4D los sonidos 1, 2 y 3 suenan siempre
+C 0x7A57 0xE002 dice si hay alguien jugando
+C 0x7A5B y en la demostracion, todo lo demas se calla
+L 0x7A5F sonido_reserva  Guarda los pares y va a reservar canal
+C 0x7A60 se guardan los dos pares que la melodia va a tocar
+C 0x7A62 y a reservar canal
+C 0x7A68 0xE213 es la prioridad del primer canal
+L 0x7A68 arranca_sonido  Reserva los canales que hagan falta y engancha la melodia
+C 0x7A6B tres canales por omision
+C 0x7A6E por encima de 0x81 es una musica: se lleva los tres
+C 0x7A72 y si no, es un efecto de un solo canal
+C 0x7A74 el sonido 10 es el que va en dos canales
+C 0x7A78 se prueba primero con uno
+C 0x7A88 0xE229 es la prioridad del tercero
+L 0x7A88 sonido_tercer_canal  0xE229 es la prioridad del tercero
+L 0x7A8A cabe_el_sonido  Solo deja entrar al que tenga mas prioridad que el que suena
+C 0x7A8C los seis bits de abajo son la prioridad
+C 0x7A90 y se comparan con la del que pide
+C 0x7A93 se guarda la nueva
+C 0x7A94 si el que sonaba mandaba mas, se acabo
+C 0x7A95 dos bytes por melodia
+C 0x7A96 la tabla vive en 0x7C67
+C 0x7AA0 la cuenta atras arranca en uno: suena ya
+L 0x7AA0 engancha_melodia  Deja el canal listo para empezar a leer la melodia
+C 0x7AA3 y el paso, tambien
+C 0x7AA6 la prioridad
+C 0x7AA8 y el puntero a la melodia, byte a byte
+C 0x7AAE cinco bytes mas alla esta el resto del estado
+C 0x7AB3 que empieza a cero
+C 0x7AB8 y otra vez con el canal siguiente
+L 0x7ABB sube_de_octava  El 0xFE de una melodia: cambia la octava y sigue
+C 0x7ABC el byte 9 lleva la octava
+C 0x7AC0 si llega al tope, la melodia se acaba
+L 0x7AC8 octava_vuelve_a_enganchar  Con la octava nueva, otra vez
+C 0x7AC9 el byte 2 es la prioridad, que se conserva
+C 0x7ACD y se vuelve a enganchar con la octava nueva
+C 0x7AD6 0xE210 es la copia del registro 7
+L 0x7AD6 enciende_canal  Toca el registro 7 del PSG para dejar sonar o callar un canal
+C 0x7ADA el canal 1 no se desplaza
+C 0x7AE0 y los demas, tres bits por canal
+L 0x7AE0 canal_desplaza  Tres bits por canal
+C 0x7AE3 segun D, se enciende o se apaga
+L 0x7AEA canal_enciende  Deja el bit puesto
+C 0x7AEB el bit 2 siempre puesto: el tercer canal de ruido
+L 0x7AEB canal_ruido  El bit 2, salvo que el 5 pida ruido
+C 0x7AED salvo si el bit 5 pide ruido de verdad
+C 0x7AF3 se guarda la copia
+L 0x7AF3 escribe_registro_7  Guarda la copia y la manda al registro 7 del PSG
+C 0x7AF9 y al registro 7 del PSG
+C 0x7AFC la copia del registro 7
+L 0x7AFC reproduce  Un cuadro de sonido: los tres canales, uno detras de otro
+C 0x7B03 el canal 1
+C 0x7B05 0xE211 es el estado del primero
+C 0x7B0A tres canales
+C 0x7B0C once bytes por canal
+L 0x7B0F canal_siguiente  Once bytes hasta el estado del siguiente
+C 0x7B10 el byte 2 a cero significa canal libre
+C 0x7B18 dos registros de PSG por canal
+C 0x7B1B y al estado del canal siguiente
+L 0x7B20 canal  Avanza un canal: la nota, el volumen y lo que pida la melodia
+C 0x7B21 el bit 6 pide que no suene
+C 0x7B25 y si no, se enciende
+C 0x7B29 el byte 2, la prioridad
+C 0x7B2D con el bit 7 puesto es un efecto, que va por otro lado
+C 0x7B30 el byte 0 es lo que le queda a la nota
+C 0x7B33 mientras dure, no se lee nada
+C 0x7B34 los bytes 3 y 4 son el puntero a la melodia
+L 0x7B34 canal_lee_melodia  El byte que toca de la melodia
+C 0x7B3B un 0xFE cambia de octava
+C 0x7B40 y por encima, la melodia se acaba
+C 0x7B42 el bit 7 del byte 2, otra vez
+C 0x7B49 el nibble alto manda: un 2 pone el volumen
+C 0x7B52 y el byte 1 se lo queda
+L 0x7B56 canal_mira_duracion  Un 1 en el nibble alto es la duracion
+C 0x7B57 un 1 es la duracion
+C 0x7B60 los cinco bits de abajo son el ruido
+C 0x7B65 registro 6 del PSG: el periodo del ruido
+C 0x7B6B y se enciende el canal
+C 0x7B71 el bit 6 del byte 2 es el canal de solo ruido
+L 0x7B71 canal_solo_ruido  El bit 6 es el canal que solo hace ruido
+C 0x7B78 el canal 5 es el que lo lleva
+C 0x7B7E y se guarda por donde iba la melodia
+C 0x7B88 el nibble alto es el semitono
+L 0x7B88 nota_nueva  Lee la nota de la melodia y la manda al PSG
+C 0x7B8B y el bajo, lo que dura
+C 0x7B8E el segundo byte de la nota
+C 0x7B90 se apunta por donde va la melodia
+C 0x7B97 y se manda al PSG
+C 0x7B9A el semitono queda en el nibble bajo
+L 0x7B9F arranca_la_nota  Recarga la cuenta atras y el volumen de la nota
+C 0x7BA0 el byte 1 es lo que dura
+C 0x7BA3 el byte 0 la va gastando
+C 0x7BA6 y el byte 8 va tres por delante: el ataque
+L 0x7BAD calla_el_canal  Deja el canal libre al acabarse la melodia
+C 0x7BAE el byte 9, la octava, a cero
+C 0x7BB3 se apaga
+C 0x7BB8 y el byte 2 a cero: canal libre
+C 0x7BBE el byte 0
+L 0x7BBE gasta_la_nota  Baja la cuenta atras y va apagando el volumen
+C 0x7BC1 y al llegar a cero, a por la nota siguiente
+C 0x7BC4 el byte 8 es el que dibuja la caida del volumen
+L 0x7BD4 nota_gasta_ataque  Un paso mas de la caida
+C 0x7BD7 el byte 7 es el volumen de ahora
+L 0x7BD7 nota_baja_volumen  Y el volumen, hasta cero
+C 0x7BDB y por debajo de cero, no baja mas
+L 0x7BE0 pon_volumen  Escribe el volumen del canal en el registro que le toca
+C 0x7BE2 los registros 8, 9 y 10 del PSG
+C 0x7BE8 el nibble alto manda
+L 0x7BE8 manda_de_la_melodia  Los bytes de control: vibrato, octava y ancho
+C 0x7BF1 y va al byte 0x0A
+C 0x7BF6 un 0xF es el ancho
+L 0x7BF6 melodia_ancho  Un 0xF es el ancho del vibrato
+C 0x7BFC que va al byte 6
+L 0x7C01 melodia_octava  Un 0xE la octava
+C 0x7C07 al byte 5
+C 0x7C0C el nibble bajo dice cuantos pasos
+L 0x7C0C melodia_pasos  Los pasos que se le suman
+C 0x7C0F y el paso se suma tantas veces
+C 0x7C14 uno por vuelta
+L 0x7C14 melodia_suma_paso  Uno mas
+C 0x7C19 el byte 1, la duracion
+L 0x7C19 nota_con_vibrato  La misma nota, pero con la duracion y el ataque puestos
+C 0x7C1E se apunta por donde va la melodia
+C 0x7C24 el nibble alto es el semitono
+C 0x7C2B doce semitonos tiene la escala
+C 0x7C2D el byte 7 es el volumen
+C 0x7C32 y si no llega, se coge el ancho del byte 6
+L 0x7C38 pon_la_nota  Busca el periodo del semitono y lo sube de octava
+C 0x7C3C la escala de doce vive en 0x7C5D
+C 0x7C42 el periodo de la nota
+C 0x7C45 el byte 5 es la octava
+C 0x7C4C y cada octava es doblar el periodo
+L 0x7C4C nota_dobla_octava  Cada octava es doblar el periodo
+L 0x7C4F manda_periodo  Escribe el periodo de dieciseis bits en los dos registros del canal
+C 0x7C50 primero el byte alto
+C 0x7C57 y luego el bajo
+C 0x7EE9 0xE060 solo deja pasar cuando la pista esta congelada
+L 0x7EE9 mueve_al_humano  Entre puntos, lleva al jugador de vuelta a su puesto
+C 0x7EEE 0xE100, el primero
+C 0x7EF2 0xE240 lleva su estado
+C 0x7EF6 primero mira si ya alcanza la pelota
+C 0x7EFB los cuatro bits de abajo del estado
+C 0x7EFF el bit 0
+C 0x7F05 y si no, se va a donde cae la pelota
+C 0x7F09 0xE060 otra vez
+L 0x7F09 apunta_al_puesto  Guarda cuanto le falta para llegar a su sitio
+C 0x7F0F dos filas menos
+C 0x7F11 y doce columnas
+C 0x7F15 el byte 2 es su fila
+L 0x7F15 puesto_calcula  Lo que falta por cada eje
+C 0x7F19 lo que le falta por ese eje
+C 0x7F1C y el byte 3 su columna
+C 0x7F26 se le limpian los bits de abajo del estado
+L 0x7F2A anda_hacia_el_puesto  Convierte lo que falta en direcciones de mando
+C 0x7F2B el eje de las filas
+C 0x7F31 y el de las columnas
+C 0x7F37 si no falta nada por ninguno, ya esta
+C 0x7F39 el bit 4 es el disparo
+C 0x7F3F y todo junto al byte 7 de la ficha
+L 0x7F3F puesto_guarda_pulsacion  Al byte 7, como si fuera un mando
+C 0x7F43 se apaga antes de mirar
+L 0x7F43 alcanza_la_pelota  Enciende el bit 4 si la pelota le queda a mano
+C 0x7F49 saca donde esta la pelota
+C 0x7F4C rectangulo 6, el del alcance a mano
+C 0x7F52 fuera: se queda apagado
+C 0x7F53 y dentro, encendido
+C 0x7F56 0xE060: solo mientras la pista esta congelada
+L 0x7F56 espera_a_todos  No deja seguir hasta que los cuatro estan en su sitio
+C 0x7F5B manda a cada uno a su puesto
+C 0x7F5E 0xE250 son los cuatro estados
+C 0x7F61 cuatro jugadores
+C 0x7F63 el 2 es "ya llegue"
+L 0x7F63 espera_uno  Mira si este ya llego
+C 0x7F66 y si alguno no lo esta, se espera
+C 0x7F67 tres bytes por jugador
+C 0x7F6C y cuando estan los cuatro, se limpian los dieciseis
+C 0x7F76 0xE049 a cero: ya no hay que recolocar
+C 0x7F7A y 0xE061 avisa de que ha terminado
+C 0x7F7E con dos jugadores sobran dos
+L 0x7F7E reparte_los_puestos  Da por colocados a los que no juegan
+C 0x7F85 asi que 0xE256 y 0xE259 se ponen a 2 de salida
+C 0x7F8E y con dobles, ninguno sobra
+L 0x7F8E puestos_dobles  Con dobles no sobra ninguno
+C 0x7F95 en la demostracion sobran otros dos
+C 0x7F9B 0xE100, el primero
+L 0x7F9B puestos_reparte  Los cuatro, uno a uno
+C 0x7F9F y 0xE250 su estado
+C 0x7FA2 0xE052 son los puestos que se copiaron
+C 0x7FA9 0xE130, el segundo
+C 0x7FB6 0xE160, el tercero
+C 0x7FC3 y 0xE190 el cuarto
+C 0x7FCD se le da la vuelta a la pareja de coordenadas
+L 0x7FCD lleva_a_su_puesto  Un paso de un jugador hacia el sitio que le toca
+C 0x7FD0 el estado: 0 es recien empezado
+C 0x7FD5 se le apunta el destino
+C 0x7FD9 y pasa al estado 1: andando
+C 0x7FDC el 2 es que ya llego, y entonces no se le toca
+L 0x7FDC puesto_ya_llego  Al que ya esta no se le toca
+C 0x7FE0 un paso mas
+C 0x7FE4 y cuando no falta nada, estado 2
+C 0x40A7 borra de 0xE000 a 0xE3FE con el truco del ldir solapado
+C 0x416F cuando llega a 0x386B ya no queda pantalla que borrar
+C 0x4275 a la VRAM 0x3B2C, o sea a partir del sprite 11
+C 0x441B la tabla de nombres empieza en 0x3800
+C 0x44D4 el 0xFF del ultimo grupo tambien hay que saltarlo
+C 0x452F 128 bytes con 0xCF, que es una fila que no se ve
+C 0x5423 tres escalones: 0x21, 0x0F y 0x06
+C 0x5456 el primero va a la VRAM 0x1800: el patron de la pelota
+C 0x5461 y el segundo a 0x1BE0, que es su sombra
+C 0x6B52 0x6A y 0x08 son el punto de espera
+C 0x6D16 el byte 0x27 de la primera pareja
+C 0x6EF5 y los dos de abajo, en 0x3924
+C 0x6F3E 0xE167, el del tercero
+C 0x6F46 0xE137, el del segundo
+C 0x6F4D y 0xE197 el del cuarto
+C 0x72A6 a la VRAM 0x3B3C, o sea a partir del sprite 15
+C 0x731E dieciseis bytes a 0xCF, o sea escondidos
+C 0x7432 los rotulos van a la VRAM 0x38E4
+C 0x7472 a la VRAM 0x0528, que aqui es la tabla de COLORES
+C 0x7492 el tanteo de arriba va a la VRAM 0x3919
+C 0x74A1 y el de abajo a 0x39FB
+C 0x74FC los juegos de arriba van a la VRAM 0x382E
+C 0x7519 y los de abajo a la VRAM 0x384E
+C 0x7577 0x14 de altura y 0xFF de marca
+C 0x75C0 empezando en la VRAM 0x395B
+C 0x75EE y el de abajo, en 0x3849
+C 0x761F el primero en la VRAM 0x3829
+C 0x78A1 sus atributos viven en la VRAM 0x3B2C
+C 0x78A4 y sus patrones en la 0x1960, o sea a partir del sprite 0x2C
+C 0x7A7C y si cabe, se le anaden los canales 0x4B y 0x4C
+C 0x7BEA un 0xD es el paso del vibrato
+C 0x7F00 0x7A y 0x84 son el puesto de espera
+# --- bloques y datos del cartucho, por el mapa byte a byte ---
+D 0x430F 0x431F tabla_de_bits  Un valor por cada combinacion de cuatro bits, para 0x4306
+F 0x430F 16
+D 0x43D0 0x43DB cursor_del_menu  Los tiles de la flecha, de dos en dos, hasta el 0xFF
+F 0x43D0 11
+D 0x45C9 0x45D1 registros_del_vdp  Los ocho que carga 0x411D: SCREEN 2, patrones en 0x2000 y colores en 0x0000
+F 0x45C9 8
+D 0x45D1 0x4611 pantalla_titulo  Konami's Tennis y (c)KONAMI 1984
+D 0x4611 0x462A rotulo_play_select  PLAY SELECT y la opcion 1PLAYER
+D 0x462A 0x4636 rotulo_2players  La opcion 2PLAYERS
+D 0x4636 0x4641 rotulo_doubles  La opcion DOUBLES
+D 0x4641 0x4650 rotulo_game_select  GAME SELECT, para el segundo menu
+D 0x4650 0x4662 rotulo_game_select_1  GAME SELECT con el 1
+D 0x4662 0x4674 rotulo_game_select_2  GAME SELECT con el 2
+D 0x4674 0x4686 rotulo_game_select_3  GAME SELECT con el 3
+D 0x4686 0x489D guion_de_la_portada  Lo ejecuta INIT en 0x4137: patrones y colores del rotulo
+D 0x489D 0x49B5 tabla_de_patrones  35 patrones de ocho bytes, que el comando 1 pide por indice
+F 0x489D 8
+D 0x49B5 0x4FF1 guion_de_la_pista  Un solo guion, que 0x423E ejecuta para montar la pista
+D 0x4FF1 0x51FE tiles_de_la_pista  La tabla de nombres de la pista, en el formato de 0x43EA
+D 0x550A 0x5512 datos_550a  Ocho bytes que lee 0x753B
+F 0x550A 8
+D 0x5512 0x5516 tabla_de_dificultad  Un valor por opcion de menu, que lee la interrupcion en 0x4065
+F 0x5512 4
+D 0x5516 0x5528 datos_5516  Dieciocho bytes que lee 0x5492
+F 0x5516 18
+D 0x5528 0x553C tabla_de_la_pelota  Cinco pares de punteros: la pelota crece con la altura
+F 0x5528 4
+D 0x553C 0x555D patrones_de_la_pelota  Los cinco tamanos, comprimidos para 0x5932
+D 0x57EB 0x588F fichas_de_los_jugadores  Cuatro fichas de 41 bytes, una por jugador
+F 0x57EB 41
+D 0x5961 0x59D5 tabla_de_posturas  58 punteros a descripcion; los indices 26 a 31 estan a cero
+F 0x5961 w
+D 0x59D5 0x59E1 descripcion_59d5  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x59D5 w
+D 0x59E1 0x59ED descripcion_59e1  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x59E1 w
+D 0x59ED 0x59F9 descripcion_59ed  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x59ED w
+D 0x59F9 0x5A05 descripcion_59f9  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x59F9 w
+D 0x5A05 0x5A11 descripcion_5a05  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5A05 w
+D 0x5A11 0x5A1D descripcion_5a11  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5A11 w
+D 0x5A1D 0x5A29 descripcion_5a1d  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5A1D w
+D 0x5A29 0x5A35 descripcion_5a29  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5A29 w
+D 0x5A35 0x5A41 descripcion_5a35  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5A35 w
+D 0x5A41 0x5A4D descripcion_5a41  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5A41 w
+D 0x5A4D 0x5A59 descripcion_5a4d  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5A4D w
+D 0x5A59 0x5A65 descripcion_5a59  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5A59 w
+D 0x5A65 0x5A71 descripcion_5a65  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5A65 w
+D 0x5A71 0x5A7D descripcion_5a71  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5A71 w
+D 0x5A7D 0x5A89 descripcion_5a7d  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5A7D w
+D 0x5A89 0x5A95 descripcion_5a89  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5A89 w
+D 0x5A95 0x5AA1 descripcion_5a95  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5A95 w
+D 0x5AA1 0x5AAD descripcion_5aa1  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5AA1 w
+D 0x5AAD 0x5AB9 descripcion_5aad  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5AAD w
+D 0x5AB9 0x5AC5 descripcion_5ab9  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5AB9 w
+D 0x5AC5 0x5AD1 descripcion_5ac5  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5AC5 w
+D 0x5AD1 0x5ADD descripcion_5ad1  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5AD1 w
+D 0x5ADD 0x5AE9 descripcion_5add  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5ADD w
+D 0x5AE9 0x5AF5 descripcion_5ae9  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5AE9 w
+D 0x5AF5 0x5B01 descripcion_5af5  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5AF5 w
+D 0x5B01 0x5B0D descripcion_5b01  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5B01 w
+D 0x5B0D 0x5B19 descripcion_5b0d  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5B0D w
+D 0x5B19 0x5B25 descripcion_5b19  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5B19 w
+D 0x5B25 0x5B31 descripcion_5b25  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5B25 w
+D 0x5B31 0x5B3D descripcion_5b31  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5B31 w
+D 0x5B3D 0x5B49 descripcion_5b3d  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5B3D w
+D 0x5B49 0x5B55 descripcion_5b49  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5B49 w
+D 0x5B55 0x5B61 descripcion_5b55  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5B55 w
+D 0x5B61 0x5B6D descripcion_5b61  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5B61 w
+D 0x5B6D 0x5B79 descripcion_5b6d  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5B6D w
+D 0x5B79 0x5B85 descripcion_5b79  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5B79 w
+D 0x5B85 0x5B91 descripcion_5b85  Cinco punteros a patron y uno a las parejas (y,x)
+F 0x5B85 w
+D 0x5BE2 0x5BEC parejas_5be2  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x5BE2 2
+D 0x5C0D 0x5C17 parejas_5c0d  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x5C0D 2
+D 0x5C79 0x5C83 parejas_5c79  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x5C79 2
+D 0x5CAE 0x5CB8 parejas_5cae  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x5CAE 2
+D 0x5D03 0x5D0D parejas_5d03  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x5D03 2
+D 0x5D69 0x5D73 parejas_5d69  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x5D69 2
+D 0x5DC7 0x5DD1 parejas_5dc7  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x5DC7 2
+D 0x5E2B 0x5E35 parejas_5e2b  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x5E2B 2
+D 0x5E56 0x5E60 parejas_5e56  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x5E56 2
+D 0x5EBF 0x5EC9 parejas_5ebf  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x5EBF 2
+D 0x5F0C 0x5F16 parejas_5f0c  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x5F0C 2
+D 0x5F6D 0x5F77 parejas_5f6d  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x5F6D 2
+D 0x5FD4 0x5FDE parejas_5fd4  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x5FD4 2
+D 0x6027 0x6031 parejas_6027  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x6027 2
+D 0x6078 0x6082 parejas_6078  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x6078 2
+D 0x60CE 0x60D8 parejas_60ce  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x60CE 2
+D 0x6127 0x6131 parejas_6127  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x6127 2
+D 0x618E 0x6198 parejas_618e  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x618E 2
+D 0x61BE 0x61C8 parejas_61be  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x61BE 2
+D 0x6225 0x622F parejas_6225  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x6225 2
+D 0x6280 0x628A parejas_6280  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x6280 2
+D 0x62B9 0x62C3 parejas_62b9  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x62B9 2
+D 0x6318 0x6322 parejas_6318  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x6318 2
+D 0x635F 0x6369 parejas_635f  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x635F 2
+D 0x63B4 0x63BE parejas_63b4  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x63B4 2
+D 0x63DA 0x63E4 parejas_63da  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x63DA 2
+D 0x6433 0x643D parejas_6433  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x6433 2
+D 0x6494 0x649E parejas_6494  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x6494 2
+D 0x64EF 0x64F9 parejas_64ef  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x64EF 2
+D 0x6558 0x6562 parejas_6558  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x6558 2
+D 0x65A7 0x65B1 parejas_65a7  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x65A7 2
+D 0x65F9 0x6603 parejas_65f9  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x65F9 2
+D 0x6648 0x6652 parejas_6648  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x6648 2
+D 0x669C 0x66A6 parejas_669c  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x669C 2
+D 0x66E4 0x66EE parejas_66e4  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x66E4 2
+D 0x6734 0x673E parejas_6734  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x6734 2
+D 0x6783 0x678D parejas_6783  Las cinco (y,x) de una figura, con signo; 0xCF esconde el sprite
+F 0x6783 2
+D 0x5B91 0x5B9B patron_5b91  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5B9B 0x5BB1 patron_5b9b  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5BB1 0x5BBD patron_5bb1  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5BBD 0x5BDB patron_5bbd  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5BDB 0x5BE2 patron_5bdb  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5BEC 0x5C06 patron_5bec  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5C06 0x5C0D patron_5c06  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5C17 0x5C24 patron_5c17  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5C24 0x5C3E patron_5c24  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5C3E 0x5C4B patron_5c3e  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5C4B 0x5C67 patron_5c4b  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5C67 0x5C79 patron_5c67  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5C83 0x5CA1 patron_5c83  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5CA1 0x5CAE patron_5ca1  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5CB8 0x5CDA patron_5cb8  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5CDA 0x5CF2 patron_5cda  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5CF2 0x5D03 patron_5cf2  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5D0D 0x5D1A patron_5d0d  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5D1A 0x5D36 patron_5d1a  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5D36 0x5D49 patron_5d36  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5D49 0x5D5C patron_5d49  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5D5C 0x5D69 patron_5d5c  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5D73 0x5D7F patron_5d73  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5D7F 0x5D92 patron_5d7f  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5D92 0x5D9D patron_5d92  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5D9D 0x5DB8 patron_5d9d  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5DB8 0x5DC7 patron_5db8  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5DD1 0x5DDE patron_5dd1  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5DDE 0x5DF1 patron_5dde  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5DF1 0x5E07 patron_5df1  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5E07 0x5E1D patron_5e07  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5E1D 0x5E2B patron_5e1d  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5E35 0x5E4F patron_5e35  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5E4F 0x5E56 patron_5e4f  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5E60 0x5E6D patron_5e60  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5E6D 0x5E84 patron_5e6d  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5E84 0x5E94 patron_5e84  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5E94 0x5EB0 patron_5e94  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5EB0 0x5EBF patron_5eb0  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5EC9 0x5EDE patron_5ec9  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5EDE 0x5EED patron_5ede  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5EED 0x5F05 patron_5eed  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5F05 0x5F0C patron_5f05  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5F16 0x5F23 patron_5f16  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5F23 0x5F3D patron_5f23  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5F3D 0x5F4D patron_5f3d  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5F4D 0x5F65 patron_5f4d  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5F65 0x5F6D patron_5f65  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5F77 0x5F83 patron_5f77  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5F83 0x5FA0 patron_5f83  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5FA0 0x5FB3 patron_5fa0  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5FB3 0x5FC6 patron_5fb3  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5FC6 0x5FD4 patron_5fc6  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5FDE 0x5FEA patron_5fde  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5FEA 0x5FF8 patron_5fea  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x5FF8 0x6004 patron_5ff8  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6004 0x601B patron_6004  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x601B 0x6027 patron_601b  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6031 0x603C patron_6031  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x603C 0x6053 patron_603c  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6053 0x605E patron_6053  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x605E 0x6070 patron_605e  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6070 0x6078 patron_6070  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6082 0x608C patron_6082  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x608C 0x60A1 patron_608c  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x60A1 0x60B3 patron_60a1  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x60B3 0x60C6 patron_60b3  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x60C6 0x60CE patron_60c6  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x60D8 0x60E2 patron_60d8  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x60E2 0x60F8 patron_60e2  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x60F8 0x6104 patron_60f8  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6104 0x611C patron_6104  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x611C 0x6127 patron_611c  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6131 0x6143 patron_6131  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6143 0x6168 patron_6143  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6168 0x6173 patron_6168  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6173 0x6187 patron_6173  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6187 0x618E patron_6187  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6198 0x61B7 patron_6198  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x61B7 0x61BE patron_61b7  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x61C8 0x61DA patron_61c8  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x61DA 0x61F5 patron_61da  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x61FE 0x6219 patron_61fe  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6219 0x6225 patron_6219  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x622F 0x623B patron_622f  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x623B 0x625D patron_623b  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x625D 0x6272 patron_625d  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6272 0x6280 patron_6272  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x628A 0x629F patron_628a  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x629F 0x62B2 patron_629f  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x62B2 0x62B9 patron_62b2  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x62C3 0x62CE patron_62c3  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x62CE 0x62EC patron_62ce  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x62EC 0x62FA patron_62ec  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x62FA 0x630C patron_62fa  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x630C 0x6318 patron_630c  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6322 0x6339 patron_6322  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6339 0x6343 patron_6339  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6343 0x6358 patron_6343  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6358 0x635F patron_6358  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6369 0x6373 patron_6369  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6373 0x6389 patron_6373  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6389 0x6396 patron_6389  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6396 0x63AD patron_6396  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x63AD 0x63B4 patron_63ad  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x63BE 0x63D3 patron_63be  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x63D3 0x63DA patron_63d3  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x63E4 0x63EE patron_63e4  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x63EE 0x6405 patron_63ee  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6405 0x640F patron_6405  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x640F 0x6425 patron_640f  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6425 0x6433 patron_6425  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x643D 0x6448 patron_643d  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6448 0x6462 patron_6448  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6462 0x6476 patron_6462  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6476 0x648D patron_6476  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x648D 0x6494 patron_648d  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x649E 0x64A9 patron_649e  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x64A9 0x64C1 patron_64a9  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x64C1 0x64CD patron_64c1  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x64CD 0x64E2 patron_64cd  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x64E2 0x64EF patron_64e2  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x64F9 0x6509 patron_64f9  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6509 0x6526 patron_6509  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6526 0x6534 patron_6526  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6534 0x654B patron_6534  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x654B 0x6558 patron_654b  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6562 0x6573 patron_6562  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6573 0x6589 patron_6573  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6589 0x6591 patron_6589  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6591 0x65A0 patron_6591  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x65A0 0x65A7 patron_65a0  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x65B1 0x65BA patron_65b1  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x65BA 0x65D2 patron_65ba  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x65D2 0x65DD patron_65d2  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x65DD 0x65F1 patron_65dd  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x65F1 0x65F9 patron_65f1  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6603 0x660C patron_6603  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x660C 0x6624 patron_660c  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6624 0x6631 patron_6624  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6631 0x6641 patron_6631  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6641 0x6648 patron_6641  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6652 0x665C patron_6652  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x665C 0x6671 patron_665c  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6671 0x667B patron_6671  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x667B 0x6692 patron_667b  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6692 0x669C patron_6692  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x66A6 0x66B0 patron_66a6  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x66B0 0x66C2 patron_66b0  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x66C2 0x66CB patron_66c2  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x66CB 0x66DD patron_66cb  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x66DD 0x66E4 patron_66dd  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x66EE 0x66FE patron_66ee  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x66FE 0x670E patron_66fe  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x670E 0x671A patron_670e  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x671A 0x672C patron_671a  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x672C 0x6734 patron_672c  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x673E 0x6748 patron_673e  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x6748 0x675E patron_6748  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x675E 0x676B patron_675e  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x676B 0x677C patron_676b  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x677C 0x6783 patron_677c  Un sprite de 16x16 comprimido, 32 bytes al descomprimir
+D 0x61F5 0x61FE raqueta_sin_usar  Se descomprime a un sprite valido -una raqueta pequena- pero ninguna descripcion de postura lo apunta: sobra en el cartucho
+D 0x763A 0x7654 tabla_de_mensajes  13 punteros a los rotulos del partido
+F 0x763A w
+D 0x7654 0x76D7 mensajes_del_partido  DOUBLE FAULT, IN, OUT, NET, DEUCE, GAME, LET, 1ST, 2ND, FINAL
+D 0x76D7 0x76FB tabla_de_tanteos  18 punteros, uno por punto del juego
+F 0x76D7 w
+D 0x76FB 0x76FF tanteos  Los cinco del tenis: 00, 15, 30, 40 y la A de ventaja
+D 0x76FF 0x771F puestos_individuales  Cuatro bloques de ocho: las parejas (y,x) de salida
+F 0x76FF 8
+D 0x771F 0x773F puestos_dobles  Lo mismo para el modo de dobles
+F 0x771F 8
+D 0x773F 0x774F atributos_de_la_derecha  Cuatro sprites en x=216, con los patrones 0x3C a 0x48
+F 0x773F 4
+D 0x774F 0x7755 tiles_recogepelotas_sale  Los seis tiles que le abren hueco al salir
+F 0x774F 6
+D 0x7755 0x775B tiles_recogepelotas_vuelve  Los seis que devuelven el fondo al recogerse
+F 0x7755 6
+D 0x775B 0x7760 arranque_de_la_pelota  Los cinco valores que 0x7545 copia a 0xE0AC al empezar el punto
+F 0x775B 5
+D 0x7760 0x7766 rotulos_del_marcador  PLY y MSX, los dos bandos del tanteo; la pista viene con CPU escrito y esto lo tapa
+F 0x7760 3
+D 0x7766 0x776C rotulos_de_dos_jugadores  1UP y 2UP, los que sustituyen a PLY y MSX cuando juegan dos personas
+F 0x7766 6
+D 0x776C 0x7776 tabla_de_figuras_2  5 punteros a grupo
+F 0x776C w
+D 0x7776 0x7781 grupo_7776  Cuantas capas dibujar y los cinco punteros
+D 0x7781 0x778C grupo_7781  Cuantas capas dibujar y los cinco punteros
+D 0x778C 0x7797 grupo_778c  Cuantas capas dibujar y los cinco punteros
+D 0x7797 0x77A2 grupo_7797  Cuantas capas dibujar y los cinco punteros
+D 0x77A2 0x77AD grupo_77a2  Cuantas capas dibujar y los cinco punteros
+D 0x77AD 0x77AF patron2_77ad  Un sprite de 16x16 comprimido
+D 0x77AF 0x77BF patron2_77af  Un sprite de 16x16 comprimido
+D 0x77BF 0x77C1 patron2_77bf  Un sprite de 16x16 comprimido
+D 0x77C1 0x77C3 patron2_77c1  Un sprite de 16x16 comprimido
+D 0x77C3 0x77C5 patron2_77c3  Un sprite de 16x16 comprimido
+D 0x77CB 0x77DF patron2_77cb  Un sprite de 16x16 comprimido
+D 0x77DF 0x77F1 patron2_77df  Un sprite de 16x16 comprimido
+D 0x77F1 0x77F8 patron2_77f1  Un sprite de 16x16 comprimido
+D 0x77F8 0x77FF patron2_77f8  Un sprite de 16x16 comprimido
+D 0x77FF 0x7807 patron2_77ff  Un sprite de 16x16 comprimido
+D 0x7807 0x7818 patron2_7807  Un sprite de 16x16 comprimido
+D 0x7818 0x7822 patron2_7818  Un sprite de 16x16 comprimido
+D 0x7822 0x7829 patron2_7822  Un sprite de 16x16 comprimido
+D 0x7829 0x7831 patron2_7829  Un sprite de 16x16 comprimido
+D 0x7831 0x7845 patron2_7831  Un sprite de 16x16 comprimido
+D 0x7845 0x7855 patron2_7845  Un sprite de 16x16 comprimido
+D 0x7855 0x785C patron2_7855  Un sprite de 16x16 comprimido
+D 0x785C 0x7863 patron2_785c  Un sprite de 16x16 comprimido
+D 0x7864 0x7877 patron2_7864  Un sprite de 16x16 comprimido
+D 0x7877 0x7881 patron2_7877  Un sprite de 16x16 comprimido
+D 0x7881 0x7888 patron2_7881  Un sprite de 16x16 comprimido
+D 0x7888 0x7890 patron2_7888  Un sprite de 16x16 comprimido
+D 0x7890 0x78A0 atributos_del_recogepelotas  Cuatro sprites escondidos (y=0xCF) con los patrones 0x2C a 0x38. OJO: 0x4272 pide 22 bytes y aqui solo hay 16, asi que se lleva a la VRAM los seis primeros de 0x78A0
+F 0x7890 4
+D 0x7C5D 0x7C69 escala_cromatica  Los doce semitonos, del mas grave al mas agudo
+F 0x7C5D 12
+D 0x7C69 0x7C9B tabla_de_melodias  25 punteros; 0x7A96 indexa desde 0x7C67, o sea que la entrada 0 se pisa con las dos ultimas notas y no se usa
+F 0x7C69 w
+D 0x7C9B 0x7EE9 melodias  Las musicas y los efectos del partido
+D 0x6AA7 0x6AC3 efectos_del_golpe  Cuatro bytes por clase de golpe: los que 0x69B0 copia a 0xE0AA
+F 0x6AA7 4
+D 0x6AC3 0x6ACB umbrales_del_efecto  Ocho umbrales, cuatro por cada lado de la red, que lee 0x68D4
+F 0x6AC3 4
+D 0x6B09 0x6B25 rectangulos_de_alcance  Siete rectangulos de cuatro bytes con signo, para 0x6ACB
+F 0x6B09 4
+D 0x6E61 0x6E67 tabla_de_dificultad  Un puntero por opcion del GAME SELECT
+F 0x6E61 w
+D 0x6E67 0x6E97 curvas_de_dificultad  Tres curvas de dieciseis pasos: la dificultad sube con lo que dura el peloteo
+F 0x6E67 16
+D 0x715D 0x7169 posturas_del_juez  Las tres caras del juez de silla, de 2x2 tiles: los ojos a un lado, al otro y cerrados
+F 0x715D 4
+D 0x790A 0x7932 colores_del_aviso  Dos juegos de cuatro tiles: 0x746F los alterna y asi parpadea el rotulo de falta
+F 0x790A 8
+D 0x7FE9 0x8000 relleno_final  Veintitres bytes a 0xFF: lo que sobra del cartucho
+D 0x77C5 0x77CB sin_alcanzar_77c5  Seis bytes entre patrones a los que no apunta nadie
+D 0x7863 0x7864 sin_alcanzar_7863  Un byte entre patrones al que no apunta nadie
+# --- A MANO: LO QUE EL DISCO CAMBIA AL CARTUCHO (src/vol2_juego_j1.cambios) ---
+B 0x4000 DISCO: la cabecera "AB" del cartucho, a cero: el juego va en RAM; el cargador salta a la entrada
+C 0x4000 DISCO: "AB" -> 0x00 0x00 (cabecera borrada)
+C 0x7A31 DISCO: `ld (0x409A),a` -> tres `nop`: la proteccion anticopia (en RAM borraria el `ret` del manejador de interrupcion de 0x409A)
+# --- A MANO: los tramos de datos del disco, identificados (tools/sin_identificar.py) ---
+D 0x4000 0x4010 cabecera  La cabecera del cartucho con el "AB" a cero (el juego va en RAM; el cargador salta solo a la entrada): INIT 0x409B y el resto a cero, como en el cartucho
+# --- DISCO: cada cambio de verdad (tools/comenta_cambios.py) ---
+

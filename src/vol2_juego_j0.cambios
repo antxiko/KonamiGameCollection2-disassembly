@@ -1,0 +1,5 @@
+# tools/diferencias.py: los bytes del disco que no salen del cartucho (no editar)
+0x4000 0x4002 cabecera 
+0x40B8 0x40BA gancho byte_del_guion (0x40B8)
+0x470E 0x4711 a_cero el_cuadro_del_de_la_izquierda (0x470E)
+0x6967 0x696A gancho pide_un_sonido_aunque_sea_la_demo (0x6967)

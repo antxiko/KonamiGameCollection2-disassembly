@@ -1,0 +1,5 @@
+# a mano
+!tabla 0xC1A9   # call 0xC1A9 = salto por la tabla que sigue al call (indice en A)
+!tabla_n 0xC757 5   # la tabla de los 5 juegos (indice en 0xD540)
+0xC1BE   # rutina de error de disco del arranque: 0xF323 (DISKVE) -> 0xD553 -> aqui
+0xCDC0   # rutina de error de disco de la lectura del sector 14: 0xF323 -> 0xD551 -> aqui
